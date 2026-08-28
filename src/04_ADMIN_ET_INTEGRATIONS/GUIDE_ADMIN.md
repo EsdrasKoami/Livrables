@@ -2,8 +2,23 @@
 ---
 
 ### `src/04_ADMIN_ET_INTEGRATIONS/GUIDE_DEV.md`
+---
 
-```markdown
+---
+
+## 🧪 Comment tester l'espace Admin et l'export CSV en autonomie
+
+Tu peux valider l'ensemble de ton tableau de bord et tes exports avec une liste en mémoire avant la connexion à la base de données réelle :
+
+### 1. Tester le tableau de bord Admin (`AdminDashboard.razor`)
+* Remplis une liste de test `List<ParticipantDto>` dans le code du composant[cite: 7, 8] :
+```csharp
+private List<ParticipantDto> fauxParticipants = new()
+{
+    new() { Nom = "Tremblay", Prenom = "Jean", Courriel = "jean.tremblay@test.ca", DateInscription = DateTime.Now },
+    new() { Nom = "Roy", Prenom = "Sophie", Courriel = "sophie.roy@test.ca", DateInscription = DateTime.Now.AddHours(-2) }
+};
+
 # 🛡️ Guide Module Admin & Intégrations — Jeremy Beausoleil
 
 Ce dossier centralise l'espace de gestion administrative de la Ville, l'exportation des données et les tests automatisés.

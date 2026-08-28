@@ -4,6 +4,31 @@
 ### `src/03_FRONTEND_CITOYEN/GUIDE_DEV.md`
 
 ```markdown
+---
+
+## 🧪 Comment tester tes pages immédiatement (Zéro dépendance au Backend)
+
+Tu n'as pas besoin d'attendre que l'API ou la base de données d'Esdras soient prêtes pour coder et tester tes composants Razor[cite: 8]. Tu peux utiliser des **données de test en mémoire (Mock)** directement dans ton fichier `.razor`[cite: 8, 11] :
+
+```csharp
+@code {
+    private List<ActiviteCardDto> activites = new();
+
+    protected override void OnInitialized()
+    {
+        // 1. Données de test locales pour tester immédiatement l'affichage
+        activites = new List<ActiviteCardDto>
+        {
+            new() { Id = 1, Titre = "Corvée de nettoyage Parc Pie-XII", Lieu = "Parc Pie-XII", DateHeure = DateTime.Now.AddDays(3), PlacesRestantes = 8 },
+            new() { Id = 2, Titre = "Consultation Fleuve Saint-Laurent", Lieu = "Hôtel de Ville", DateHeure = DateTime.Now.AddDays(5), PlacesRestantes = 0 }, // Doit afficher "Complet" et griser le bouton
+            new() { Id = 3, Titre = "Atelier Écologique Île Saint-Quentin", Lieu = "Île Saint-Quentin", DateHeure = DateTime.Now.AddDays(10), PlacesRestantes = 1 }
+        };
+
+        // 2. Plus tard (quand Esdras aura push l'API), tu remplaceras simplement par :
+        // activites = await Http.GetFromJsonAsync<List<ActiviteCardDto>>("api/activities");
+    }
+}
+
 # 💻 Guide Frontend Blazor — Keren Lilia Bombo
 
 Ce dossier regroupe l'ensemble des pages web citoyennes, les composants d'interface interactifs et les formulaires d'inscription[cite: 2, 3].
