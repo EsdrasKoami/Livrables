@@ -1,0 +1,269 @@
+﻿@page "/"
+@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Web.Components
+@inject ActiviteService ServiceActivite
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Calendrier des activités - Ville de Trois-Rivières</PageTitle>
+
+<div class="app-shell">
+
+    <!-- Affiche Promotionnelle Aléatoire -->
+    <AffichePromo EstVisible="@_afficherPromo"
+                  Activite="@_activiteAffiche"
+                  OnAccepter="OuvrirInscriptionAffiche"
+                  OnRefuser="() => _afficherPromo = false" />
+
+    <!-- En-tête : classe 'header-secondaire' si on est dans les détails/aide/contact -->
+    <header class="site-header @(EstSurAccueil ? "" : "header-secondaire")">
+        <div class="logo-badge-container" @onclick="AfficherAccueil">
+            <img src="/images/logo-v3r.png" alt="Ville de Trois-Rivières" class="logo-badge-img" />
+        </div>
+
+        <div class="header-inner">
+            @if (EstSurAccueil)
+            {
+                <nav class="desktop-nav">
+                    <button type="button" class="nav-btn @(_ongletActif == "avenir" ? "active" : "")" @onclick="FiltrerAVenir">
+                        Événements à venir
+                    </button>
+                    <button type="button" class="nav-btn @(_ongletActif == "populaire" ? "active" : "")" @onclick="FiltrerPopulaires">
+                        Populaires
+                    </button>
+                    <button type="button" class="nav-btn @(_vueAide ? "active" : "")" @onclick='() => { _vueAide = true; _vueContact = false; }'>
+                        Aide et soutien
+                    </button>
+                    <button type="button" class="nav-btn @(_vueContact ? "active" : "")" @onclick='() => { _vueContact = true; _vueAide = false; }'>
+                        Nous contacter
+                    </button>
+                </nav>
+
+                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile">
+                    @(_menuMobile ? "✕" : "☰")
+                </button>
+            }
+            else
+            {
+                <!-- Bouton direct de retour dans l'en-tête -->
+                <button type="button" class="nav-btn" @onclick="AfficherAccueil">
+                    ← Retour au calendrier
+                </button>
+            }
+        </div>
+
+        @if (EstSurAccueil && _menuMobile)
+        {
+            <nav class="mobile-drawer">
+                <button type="button" class="drawer-btn" @onclick="FiltrerAVenir">Événements à venir</button>
+                <button type="button" class="drawer-btn" @onclick="FiltrerPopulaires">Populaires</button>
+                <button type="button" class="drawer-btn" @onclick='() => { _vueAide = true; _vueContact = false; _menuMobile = false; }'>Aide et soutien</button>
+                <button type="button" class="drawer-btn" @onclick='() => { _vueContact = true; _vueAide = false; _menuMobile = false; }'>Nous contacter</button>
+            </nav>
+        }
+    </header>
+
+    @if (_vueAide)
+    {
+        <main class="main-body view-subpage">
+            <h2 class="section-title">Aide et soutien aux citoyens</h2>
+            <div class="card-info-box">
+                <p><strong>Ligne citoyenne :</strong> Composez le <strong>311</strong>.</p>
+                <p><strong>Courriel :</strong> 311@@v3r.net</p>
+            </div>
+        </main>
+    }
+    else if (_vueContact)
+    {
+        <main class="main-body view-subpage">
+            <h2 class="section-title">Nous contacter</h2>
+            <div class="card-info-box">
+                <p><strong>Hôtel de Ville :</strong> 1325, place de l'Hôtel-de-Ville, Trois-Rivières</p>
+                <p><strong>Téléphone :</strong> 819 374-2002</p>
+            </div>
+        </main>
+    }
+    else if (_activiteDetail != null)
+    {
+        <main class="main-body view-subpage">
+            <section class="detail-card">
+                <img src="@_activiteDetail.ImageUrl" alt="@_activiteDetail.Titre" class="detail-img" />
+                <div class="detail-content">
+                    <div class="tags">
+                        @foreach (var t in _activiteDetail.Tags)
+                        {
+                            <span class="tag">@t</span>
+                        }
+                    </div>
+                    <h2>@_activiteDetail.Titre</h2>
+                    <p class="description">@_activiteDetail.Description</p>
+                    <p>📅 @_activiteDetail.PlageHoraireTexte</p>
+                    <p>📍 @_activiteDetail.Adresse</p>
+
+                    @if (_activiteDetail.EstComplete)
+                    {
+                        <p><strong class="text-danger">Cette activité est complète.</strong></p>
+                    }
+                    else
+                    {
+                        <p><strong>Places disponibles :</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
+                    }
+
+                    <button type="button"
+                            class="btn-primaire btn-large"
+                            disabled="@_activiteDetail.EstComplete"
+                            @onclick="() => DemarrerInscription(_activiteDetail)">
+                        S'inscrire
+                    </button>
+                </div>
+            </section>
+        </main>
+    }
+    else
+    {
+        <!-- Bannière Hero Photo V3R -->
+        <div class="hero-banner">
+            <span class="hero-tag">Activités et loisirs</span>
+            <h1 class="hero-title">Calendrier des activités</h1>
+        </div>
+
+        <main class="main-body">
+            <h2 class="section-title">À venir près de chez vous</h2>
+
+            <select class="category-select" @bind="_filtreSelectionne">
+                @foreach (var cat in _categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+
+            <div class="category-pills-wrap">
+                @foreach (var cat in _categories)
+                {
+                    <button type="button" class="cat-btn @(_filtreSelectionne == cat ? "active" : "")"
+                            @onclick="() => _filtreSelectionne = cat">
+                        @cat
+                    </button>
+                }
+            </div>
+
+            <div class="activities-grid">
+                @foreach (var act in ActivitesFiltrees)
+                {
+                    <CarteActivite Activite="act"
+                                   OnDetails="act => _activiteDetail = act"
+                                   OnInscription="DemarrerInscription" />
+                }
+            </div>
+        </main>
+    }
+
+    <!-- Footer Officiel Ville de Trois-Rivières -->
+    <footer class="v3r-footer">
+        <div class="footer-col-left">
+            <img src="/images/logo-v3r.png" alt="Trois-Rivières" class="footer-logo" />
+            <div class="footer-coords">
+                <div class="footer-org">Ville de Trois-Rivières</div>
+                <div>1325, place de l'Hôtel-de-Ville, C.P. 368</div>
+                <div>Trois-Rivières, QC G9A 5H3</div>
+                <div class="footer-phone">Téléphone : 311 ou 819 374–2002</div>
+                <div>Canada ou États-Unis : 1 833 374-2002</div>
+                <div>Courriel : 311@@v3r.net</div>
+            </div>
+        </div>
+
+        <div class="footer-col-center">
+            <a href="#comms">› Communications</a>
+            <a href="#faq">› FAQ</a>
+        </div>
+
+        <div class="footer-col-right">
+            <div class="footer-social-icons">
+                <span>✉</span>
+                <span>f</span>
+                <span>📷</span>
+                <span>in</span>
+                <span>▶</span>
+            </div>
+            <div class="footer-bottom-links">
+                Intranet | Portail d'accès aux organismes | Politique de confidentialité
+            </div>
+            <div class="footer-copyright">
+                © Ville de Trois-Rivières. Tous droits réservés.
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+@code {
+    private bool _afficherPromo = true;
+    private bool _menuMobile = false;
+    private string _filtreSelectionne = "Tous";
+    private string _ongletActif = "avenir";
+    private bool _vueAide = false;
+    private bool _vueContact = false;
+
+    private Activity _activiteAffiche = new();
+    private Activity? _activiteDetail;
+
+    private bool EstSurAccueil => _activiteDetail == null && !_vueAide && !_vueContact;
+
+    private readonly List<string> _categories = new()
+    {
+        "Tous", "Bibliothèques", "Culture", "Développement économique", "Environnement",
+        "Famille", "Festivals et événements", "Participation publique", "Sport", "Vie communautaire"
+    };
+
+    private IEnumerable<Activity> ActivitesFiltrees
+    {
+        get
+        {
+            var liste = ServiceActivite.ObtenirTout().AsEnumerable();
+            if (_filtreSelectionne != "Tous")
+                liste = liste.Where(x => x.Tags.Contains(_filtreSelectionne));
+            if (_ongletActif == "populaire")
+                liste = liste.OrderByDescending(x => (double)x.InscriptionsCount / x.CapaciteMax);
+            return liste;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _activiteAffiche = ServiceActivite.ObtenirAfficheAlea();
+    }
+
+    private void AfficherAccueil()
+    {
+        _activiteDetail = null;
+        _vueAide = false;
+        _vueContact = false;
+        _ongletActif = "avenir";
+    }
+
+    private void FiltrerAVenir()
+    {
+        _ongletActif = "avenir";
+        _filtreSelectionne = "Tous";
+        AfficherAccueil();
+    }
+
+    private void FiltrerPopulaires()
+    {
+        _ongletActif = "populaire";
+        _filtreSelectionne = "Tous";
+        AfficherAccueil();
+    }
+
+    private void OuvrirInscriptionAffiche()
+    {
+        _afficherPromo = false;
+        DemarrerInscription(_activiteAffiche);
+    }
+
+    private void DemarrerInscription(Activity act)
+    {
+        Navigation.NavigateTo($"/inscription/{act.Id}");
+    }
+}

@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="app.css?v=@DateTime.Now.Ticks" />
+    <!-- 2. Bundle CSS Blazor (requis pour les composants enfants) -->
+    <link rel="stylesheet" href="EngagementCitoyen.Web.styles.css" />
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    <script src="_framework/blazor.web.js"></script>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const header = document.querySelector('.site-header');
+            if (header) {
+                if (window.scrollY > 30) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,186 @@
+﻿@using EngagementCitoyen.Web.Models
+
+@if (EstVisible && Activite != null)
+{
+    <div class="affiche-overlay">
+        <div class="affiche-popup">
+            <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="affiche-photo" />
+
+            <div class="affiche-body">
+                <span class="affiche-badge">ÉVÉNEMENT VEDETTE</span>
+
+                <h2 class="affiche-titre">@Activite.Titre</h2>
+                <p class="affiche-texte">@Activite.Description</p>
+
+                <div class="affiche-meta">
+                    <div>📅 @Activite.PlageHoraireTexte</div>
+                    <div>📍 @Activite.Adresse</div>
+                </div>
+
+                <div class="affiche-box-action">
+                    <p>Souhaitez-vous réserver votre place dès maintenant ?</p>
+                    <div class="affiche-actions">
+                        <button type="button" class="btn-affiche-oui" @onclick="OnAccepter">
+                            Oui, m'inscrire
+                        </button>
+                        <button type="button" class="btn-affiche-non" @onclick="OnRefuser">
+                            Non, voir le calendrier
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* Superposition plein écran sombre */
+    .affiche-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    /* Carte centrée avec bordure jaune/or */
+    .affiche-popup {
+        background: #ffffff;
+        width: 100%;
+        max-width: 480px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 14px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        border: 2px solid #f59e0b;
+        display: flex;
+        flex-direction: column;
+        animation: popIn 0.2s ease-out;
+    }
+
+    @@keyframes popIn {
+        from {
+            transform: scale(0.92);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .affiche-photo {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .affiche-body {
+        padding: 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .affiche-badge {
+        background: #f59e0b;
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    .affiche-titre {
+        font-size: 1.35rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin: 0 0 8px 0;
+        line-height: 1.25;
+    }
+
+    .affiche-texte {
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.45;
+        margin: 0 0 12px 0;
+    }
+
+    .affiche-meta {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #005596;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 16px;
+    }
+
+    .affiche-box-action {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px;
+        width: 100%;
+    }
+
+        .affiche-box-action p {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 0 0 12px 0;
+        }
+
+    .affiche-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-affiche-oui {
+        flex: 1;
+        padding: 11px;
+        background: #10b981;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .btn-affiche-oui:hover {
+            background: #059669;
+        }
+
+    .btn-affiche-non {
+        flex: 1;
+        padding: 11px;
+        background: #ffffff;
+        color: #475569;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .btn-affiche-non:hover {
+            background: #f1f5f9;
+        }
+</style>
+
+@code {
+    [Parameter] public bool EstVisible { get; set; } = true;
+    [Parameter] public Activity Activite { get; set; } = new();
+    [Parameter] public EventCallback OnAccepter { get; set; }
+    [Parameter] public EventCallback OnRefuser { get; set; }
+}

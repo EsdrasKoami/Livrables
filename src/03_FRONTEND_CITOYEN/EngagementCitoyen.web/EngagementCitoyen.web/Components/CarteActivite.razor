@@ -1,0 +1,56 @@
+﻿@using EngagementCitoyen.Web.Models
+
+<article class="carte">
+    <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="carte-img" />
+
+    <div class="carte-corps">
+        <div class="tags">
+            @foreach (var t in Activite.Tags)
+            {
+                <span class="tag">@t</span>
+            }
+        </div>
+
+        <div class="titre-ligne">
+            <h3>@Activite.Titre</h3>
+            <div class="places">
+                @if (Activite.EstComplete)
+                {
+                    <span class="badge-complet">COMPLET</span>
+                }
+                else
+                {
+                    <span class="dispo">@Activite.PlacesRestantes</span>
+                    <span class="total">/ @Activite.CapaciteMax</span>
+                    <small>places dispo.</small>
+                }
+            </div>
+        </div>
+
+        <div class="info-ligne">
+            <span>📅 @Activite.PlageHoraireTexte</span>
+        </div>
+
+        <div class="info-ligne">
+            <span>📍 @Activite.Adresse</span>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn-secondaire" @onclick="() => OnDetails.InvokeAsync(Activite)">
+                En savoir plus
+            </button>
+            <button type="button"
+                    class="btn-primaire"
+                    disabled="@Activite.EstComplete"
+                    @onclick="() => OnInscription.InvokeAsync(Activite)">
+                S'inscrire
+            </button>
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter] public Activity Activite { get; set; } = new();
+    [Parameter] public EventCallback<Activity> OnDetails { get; set; }
+    [Parameter] public EventCallback<Activity> OnInscription { get; set; }
+}
