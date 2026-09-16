@@ -1,4 +1,7 @@
 using EngagementCitoyen.Components;
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +10,14 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapControllers();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
