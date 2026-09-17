@@ -21,8 +21,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<ActiviteService>();
 
-// Tâche de fond : Nettoyage automatique des réservations temporaires expirées
-builder.Services.AddHostedService<ReservationCleanupWorker>();
+// Tâches de fond : Nettoyage automatique des réservations et Conformité Loi 25
+builder.Services.AddHostedService<TacheNettoyageReservations>();
+builder.Services.AddHostedService<TacheRetentionLoi25>();
 
 var app = builder.Build();
 
@@ -30,7 +31,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    DbInitializer.Initialize(context);
+    InitialiseurDb.Initialiser(context);
 }
 
 // Swagger en mode Développement

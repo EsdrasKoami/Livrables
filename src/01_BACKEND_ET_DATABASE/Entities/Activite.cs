@@ -1,16 +1,70 @@
-﻿namespace EngagementCitoyen.Backend.Entities;
+using System.ComponentModel.DataAnnotations;
+using EngagementCitoyen.Backend.Enums;
 
+namespace EngagementCitoyen.Backend.Entities;
+
+/// <summary>
+/// 1. Entité : Activité
+/// Stocke les informations relatives aux événements ou corvées proposés par la Ville.
+/// </summary>
 public class Activite
 {
     public int Id { get; set; }
+
+    [Required(ErrorMessage = "Le nom de l'activité est obligatoire.")]
+    [MaxLength(100, ErrorMessage = "Le titre ne peut pas dépasser 100 caractères.")]
     public string Titre { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "La description est obligatoire.")]
     public string Description { get; set; } = string.Empty;
-    public DateTime DateDebut { get; set; }
+
+    // Date et heure de début de l'activité (exigence : DateHeure)
+    [Required]
+    public DateTime DateHeure { get; set; }
+
+    // Alias pour la compatibilité avec le frontend existant
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public DateTime DateDebut
+    {
+        get => DateHeure;
+        set => DateHeure = value;
+    }
+
     public DateTime DateFin { get; set; }
-    public string Adresse { get; set; } = string.Empty;
+
+    // Adresse ou nom du parc/lieu (exigence : Lieu - String(255))
+    [Required(ErrorMessage = "Le lieu est obligatoire.")]
+    [MaxLength(255, ErrorMessage = "Le lieu ne peut pas dépasser 255 caractères.")]
+    public string Lieu { get; set; } = string.Empty;
+
+    // Alias pour la compatibilité avec le frontend existant
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string Adresse
+    {
+        get => Lieu;
+        set => Lieu = value;
+    }
+
+    // Nombre total de places offertes (exigence : CapaciteMax)
+    [Required]
+    [Range(1, 10000, ErrorMessage = "La capacité doit être d'au moins 1 place.")]
     public int CapaciteMax { get; set; }
-    public string ImageUrl { get; set; } = string.Empty;
-    public string Tags { get; set; } = string.Empty; // Stocké sous forme sérialisée (ex: "Culture,Sport")
+
+    // Statut : Ouverte, Complète, Annulée, Passée (exigence : Enum)
+    public StatutActivite Statut { get; set; } = StatutActivite.Ouverte;
+
+    // Référence vers un visuel illustratif (exigence : ImageRef - String(URL))
+    public string? ImageRef { get; set; }
+
+    // Alias pour la compatibilité avec le frontend existant
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string ImageUrl
+    {
+        get => ImageRef ?? string.Empty;
+        set => ImageRef = value;
+    }
+
+    public string Tags { get; set; } = string.Empty;
 
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

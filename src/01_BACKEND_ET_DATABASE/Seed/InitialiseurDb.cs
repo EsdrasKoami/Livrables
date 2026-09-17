@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EngagementCitoyen.Backend.Seed;
 
-public static class DbInitializer
+public static class InitialiseurDb
 {
-    public static void Initialize(AppDbContext context)
+    public static void Initialiser(AppDbContext context)
     {
         // S'assurer que les tables de la BD sont créées et à jour
         context.Database.Migrate();
@@ -119,28 +119,32 @@ public static class DbInitializer
         {
             new Citoyen
             {
-                NomComplet = "Jean Tremblay",
+                Prenom = "Jean",
+                Nom = "Tremblay",
                 Courriel = "jean.tremblay@email.ca",
                 Telephone = "819-370-1122",
                 DateCreation = DateTime.UtcNow.AddMonths(-2)
             },
             new Citoyen
             {
-                NomComplet = "Sophie Roy",
+                Prenom = "Sophie",
+                Nom = "Roy",
                 Courriel = "sophie.roy@email.ca",
                 Telephone = "819-375-4433",
                 DateCreation = DateTime.UtcNow.AddMonths(-1)
             },
             new Citoyen
             {
-                NomComplet = "Marc Gagnon",
+                Prenom = "Marc",
+                Nom = "Gagnon",
                 Courriel = "marc.gagnon@email.ca",
                 Telephone = "819-691-8899",
                 DateCreation = DateTime.UtcNow.AddDays(-15)
             },
             new Citoyen
             {
-                NomComplet = "Camille Bouchard",
+                Prenom = "Camille",
+                Nom = "Bouchard",
                 Courriel = "camille.bouchard@email.ca",
                 Telephone = "819-244-5566",
                 DateCreation = DateTime.UtcNow.AddDays(-5)
@@ -193,5 +197,37 @@ public static class DbInitializer
 
         context.Inscriptions.AddRange(inscriptions);
         context.SaveChanges();
+
+        // 4. Utilisateurs de test (Section 4 : Gestionnaires Admin)
+        if (!context.Utilisateurs.Any())
+        {
+            var admin = new Utilisateur
+            {
+                Identifiant = "gestionnaire@v3r.net",
+                MotDePasseHash = "AQAAAAEAACcQAAAAEJ...", // Hash simulé pour les tests
+                Role = "Gestionnaire"
+            };
+            context.Utilisateurs.Add(admin);
+            context.SaveChanges();
+        }
+
+        // 5. Logs Audit initiaux (Section 5 : Traçabilité)
+        if (!context.LogsAudit.Any())
+        {
+            context.LogsAudit.Add(new LogAudit
+            {
+                Action = "Initialisation Système",
+                EntiteConcernee = "Système",
+                Details = "Initialisation de la base de données et des activités par défaut de la Ville de Trois-Rivières.",
+                DateAction = DateTime.UtcNow,
+                Auteur = "Système"
+            });
+            context.SaveChanges();
+        }
     }
+}
+
+public static class DbInitializer
+{
+    public static void Initialize(AppDbContext context) => InitialiseurDb.Initialiser(context);
 }

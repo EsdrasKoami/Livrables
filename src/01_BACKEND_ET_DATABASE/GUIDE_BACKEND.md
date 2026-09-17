@@ -1,25 +1,31 @@
-﻿# ⚙️ Guide Backend & Base de Données — Esdras Amedjiko
+# ⚙️ Guide Backend & Base de Données — Esdras Amedjiko
 
 Ce dossier regroupe la persistance des données, la logique métier critique et l'exposition des routes API REST pour le frontend et l'administration[cite: 4, 8].
 
 ---
 
-## 1. Structure de ton Dossier
+## 1. Structure du Dossier Backend
 ```text
 01_BACKEND_ET_DATABASE/
-├── Controllers/         # Endpoints REST (ActivitiesController.cs, RegistrationsController.cs)
-├── DTOs/                # Objets de transfert de données (ActivityDto.cs, RegisterRequest.cs)
-├── Entities/            # Tables de la base (Activite.cs, Citoyen.cs, Inscription.cs)
-├── Enums/               # StatutActivite.cs, StatutInscription.cs[cite: 6]
-├── Data/                # AppDbContext.cs (Configurations Fluent API et index uniques)[cite: 4, 6]
-├── Migrations/          # Historique des migrations générées par EF Core
-├── Services/            # Logique métier pure (ActivityService.cs, RegistrationService.cs)
-├── BackgroundJobs/      # Tâche de fond Loi 25 (Loi25RetentionWorker.cs)[cite: 4]
-└── Seed/                # Données de test initiales (DbInitializer.cs)
+├── Controllers/         # Contrôleurs API (ActivitesController.cs, InscriptionsController.cs, LogsAuditController.cs)
+├── DTOs/                # Objets de transfert (ActiviteDto.cs, DemandeInscriptionDto.cs, ConfirmationInscriptionDto.cs, ReservationTemporaireDto.cs, ReponseInscriptionDto.cs)
+├── Entities/            # Tables Ville de Trois-Rivières (Activite.cs, Citoyen.cs, Inscription.cs, Utilisateur.cs, LogAudit.cs)
+├── Enums/               # Énumérations métier (StatutActivite.cs, StatutInscription.cs)
+├── Data/                # Contexte EF Core (AppDbContext.cs avec contraintes, relations et index)
+├── Migrations/          # Migrations EF Core de la base SQLite
+├── BackgroundJobs/      # Tâches d'arrière-plan (TacheRetentionLoi25.cs, TacheNettoyageReservations.cs)
+└── Seed/                # Données initiales trifluviennes (InitialiseurDb.cs)
+```
 
-2. Workflow : Comment ajouter une nouvelle fonctionnalité Backend ?Modifier ou créer l'entité : Ajoute les champs nécessaires dans Entities/[cite: 6].Mettre à jour la base : Lance une migration EF Core dans le terminal (dotnet ef migrations add NomFeature puis dotnet ef database update).Coder la logique métier : Développe la méthode dans Services/ (ex. calcul de places, vérification des 24h). 
-Créer ou ajuster le contrôleur : Expose le endpoint HTTP dans Controllers/ en retournant un code d'état explicite (200 OK, 201 Created, 400 Bad Request, 409 Conflict).
-Communiquer avec l'équipe : Partage l'URL de la route (GET /api/... ou POST /api/...) et le format JSON attendu à Keren et Jeremy.
+## 2. Dictionnaire de données conforme Ville de Trois-Rivières
+1. **Activité** : `Id`, `Titre` (max 100), `Description`, `DateHeure` (DateTime), `Lieu` (max 255), `CapaciteMax` (Int), `Statut` (Ouverte, Complète, Annulée, Passée), `ImageRef` (URL).
+2. **Citoyen** : `Id`, `Nom`, `Prenom`, `Courriel` (unique), `Telephone`, `DateCreation`.
+3. **Inscription** : `Id`, `ID_Activite` (FK Activité), `ID_Citoyen` (FK Citoyen), `DateInscription`, `Statut` (Confirmée, Annulée + EnAttente/Expirée).
+4. **Utilisateur (Admin)** : `Id`, `Identifiant` (unique), `MotDePasseHash`, `Role` (Gestionnaire).
+5. **Logs Audit** : `Id`, `Action`, `EntiteConcernee`, `EntiteId`, `Details`, `DateAction`, `Auteur`.
 
-3. Comment tester tes ajouts ?Via Swagger / OpenAPI : Lance l'application avec F5 ou dotnet run et navigue sur https://localhost:7001/swagger pour tester directement tes endpoints avec des données JSON sans passer par le frontend.Via SQLite Explorer : Ouvre le fichier .db généré pour vérifier que les tables s'alimentent correctement et que les contraintes d'unicité bloquent les doublons.  
-Via les tests unitaires : Exécute dotnet test pour t'assurer que les calculs de capacité restent étanches.  
+## 3. Règles d'Affaires Implémentées
+- **Gel de place 10 min** (Ticketmaster style) : Réservation temporaire avec jeton sécurisé `JetonReservation` (`ReservationToken`) et libération automatique par `TacheNettoyageReservations`.
+- **Règle RA-DEL-01** : Fermeture automatique des inscriptions 24 heures avant le début de l'activité.
+- **Rétention Loi 25** : Anonymisation automatique des données d'inscription (Nom, Courriel, etc.) 30 jours après la tenue de l'activité via `TacheRetentionLoi25`.
+- **Traçabilité Section 5** : Journalisation automatique dans `LogsAudit` lors de la création ou de l'annulation d'une activité.  

@@ -25,6 +25,7 @@ namespace EngagementCitoyen.Web.Migrations
 
                     b.Property<string>("Adresse")
                         .IsRequired()
+                        .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("CapaciteMax")
@@ -44,17 +45,59 @@ namespace EngagementCitoyen.Web.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Statut")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Tags")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Titre")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.ToTable("Activites");
+                });
+
+            modelBuilder.Entity("EngagementCitoyen.Backend.Entities.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Auteur")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateAction")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EntiteConcernee")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("EntiteId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateAction");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("EngagementCitoyen.Backend.Entities.Citoyen", b =>
@@ -121,6 +164,34 @@ namespace EngagementCitoyen.Web.Migrations
                     b.HasIndex("ActiviteId", "CitoyenId");
 
                     b.ToTable("Inscriptions");
+                });
+
+            modelBuilder.Entity("EngagementCitoyen.Backend.Entities.Utilisateur", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Identifiant")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MotDePasseHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Identifiant")
+                        .IsUnique();
+
+                    b.ToTable("Utilisateurs");
                 });
 
             modelBuilder.Entity("EngagementCitoyen.Backend.Entities.Inscription", b =>

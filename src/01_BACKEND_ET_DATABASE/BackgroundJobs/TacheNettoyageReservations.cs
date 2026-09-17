@@ -7,13 +7,16 @@ using EngagementCitoyen.Backend.Enums;
 
 namespace EngagementCitoyen.Backend.BackgroundJobs;
 
-public class ReservationCleanupWorker : BackgroundService
+/// <summary>
+/// Tâche d'arrière-plan de libération des réservations temporaires (10 minutes)
+/// </summary>
+public class TacheNettoyageReservations : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
-    private readonly ILogger<ReservationCleanupWorker> _logger;
-    private readonly TimeSpan _checkInterval = TimeSpan.FromMinutes(1);
+    private readonly ILogger<TacheNettoyageReservations> _logger;
+    private readonly TimeSpan _intervalleVerification = TimeSpan.FromMinutes(1);
 
-    public ReservationCleanupWorker(IServiceProvider serviceProvider, ILogger<ReservationCleanupWorker> logger)
+    public TacheNettoyageReservations(IServiceProvider serviceProvider, ILogger<TacheNettoyageReservations> logger)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -21,7 +24,7 @@ public class ReservationCleanupWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("ReservationCleanupWorker démarré (surveillance des réservations expirées)...");
+        _logger.LogInformation("TacheNettoyageReservations démarrée (surveillance des réservations expirées)...");
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -44,7 +47,7 @@ public class ReservationCleanupWorker : BackgroundService
                     }
 
                     await context.SaveChangesAsync(stoppingToken);
-                    _logger.LogInformation("{Count} réservations expirées ont été libérées automatiquement.", expirees.Count);
+                    _logger.LogInformation("{Count} réservations temporaires expirées ont été libérées automatiquement.", expirees.Count);
                 }
             }
             catch (Exception ex)
@@ -52,7 +55,15 @@ public class ReservationCleanupWorker : BackgroundService
                 _logger.LogError(ex, "Erreur lors du cycle de nettoyage des réservations expirées.");
             }
 
-            await Task.Delay(_checkInterval, stoppingToken);
+            await Task.Delay(_intervalleVerification, stoppingToken);
         }
+    }
+}
+
+public class ReservationCleanupWorker : TacheNettoyageReservations
+{
+    public ReservationCleanupWorker(IServiceProvider serviceProvider, ILogger<TacheNettoyageReservations> logger)
+        : base(serviceProvider, logger)
+    {
     }
 }

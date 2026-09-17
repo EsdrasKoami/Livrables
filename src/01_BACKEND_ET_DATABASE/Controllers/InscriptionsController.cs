@@ -9,20 +9,22 @@ using EngagementCitoyen.Backend.Enums;
 namespace EngagementCitoyen.Backend.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class RegistrationsController : ControllerBase
+[Route("api/inscriptions")]
+[Route("api/registrations")]
+public class InscriptionsController : ControllerBase
 {
     private readonly AppDbContext _context;
 
-    public RegistrationsController(AppDbContext context)
+    public InscriptionsController(AppDbContext context)
     {
         _context = context;
     }
 
-    // POST: api/registrations/activities/5/hold
+    // POST: api/inscriptions/activites/5/reserver (ou api/registrations/activities/5/hold)
     // Étape 1 du gel de place : réserve temporairement une place pendant 10 minutes
+    [HttpPost("activites/{id:int}/reserver")]
     [HttpPost("activities/{id:int}/hold")]
-    [ProducesResponseType(typeof(HoldResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ReservationTemporaireDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> HoldSeat(int id)
@@ -38,6 +40,12 @@ public class RegistrationsController : ControllerBase
 
         var maintenant = DateTime.UtcNow;
 
+        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        if (activite.DateHeure <= maintenant.AddHours(24))
+        {
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
         // Règle des places réelles bloquées (Confirmées + Gelées actives)
         int placesOccupees = await _context.Inscriptions.CountAsync(i =>
             i.ActiviteId == id &&
@@ -49,7 +57,7 @@ public class RegistrationsController : ControllerBase
             return BadRequest(new { message = "Activité complète ou toutes les places sont temporairement réservées. Veuillez réessayer dans quelques minutes." });
         }
 
-        // Création du gel temporaire
+        // Création du gel temporaire de 10 minutes
         var expiration = maintenant.AddMinutes(10);
         var hold = new Inscription
         {
@@ -64,7 +72,7 @@ public class RegistrationsController : ControllerBase
         _context.Inscriptions.Add(hold);
         await _context.SaveChangesAsync();
 
-        var response = new HoldResponseDto
+        var response = new ReservationTemporaireDto
         {
             ReservationToken = hold.ReservationToken,
             ActiviteId = activite.Id,
@@ -77,15 +85,16 @@ public class RegistrationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = hold.Id }, response);
     }
 
-    // POST: api/registrations/confirm
+    // POST: api/inscriptions/confirmer (ou api/registrations/confirm)
     // Étape 2 : Confirme la réservation temporaire avec les coordonnées du citoyen
+    [HttpPost("confirmer")]
     [HttpPost("confirm")]
-    [ProducesResponseType(typeof(RegistrationResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status408RequestTimeout)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> ConfirmRegistration([FromBody] ConfirmRegistrationRequest request)
+    public async Task<IActionResult> ConfirmRegistration([FromBody] ConfirmationInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -115,17 +124,28 @@ public class RegistrationsController : ControllerBase
             return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 10 minutes est écoulé. La place a été libérée." });
         }
 
+        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        if (inscription.Activite.DateHeure <= DateTime.UtcNow.AddHours(24))
+        {
+            inscription.Statut = StatutInscription.Annulee;
+            await _context.SaveChangesAsync();
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
         // --- FLUX CITOYEN (Recherche ou Création) ---
         var courrielNormalise = request.Courriel.Trim().ToLower();
 
         var citoyen = await _context.Citoyens
             .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
 
+        var (nom, prenom) = request.ObtenirIdentite();
+
         if (citoyen == null)
         {
             citoyen = new Citoyen
             {
-                NomComplet = request.NomComplet.Trim(),
+                Nom = nom,
+                Prenom = prenom,
                 Courriel = courrielNormalise,
                 Telephone = request.Telephone?.Trim() ?? string.Empty,
                 DateCreation = DateTime.UtcNow
@@ -133,6 +153,13 @@ public class RegistrationsController : ControllerBase
 
             _context.Citoyens.Add(citoyen);
             await _context.SaveChangesAsync();
+        }
+        else
+        {
+            // Mise à jour éventuelle des coordonnées
+            if (!string.IsNullOrWhiteSpace(nom)) citoyen.Nom = nom;
+            if (!string.IsNullOrWhiteSpace(prenom)) citoyen.Prenom = prenom;
+            if (!string.IsNullOrWhiteSpace(request.Telephone)) citoyen.Telephone = request.Telephone.Trim();
         }
 
         // Contrôle de doublon : 1 seule inscription confirmée par citoyen pour une activité
@@ -155,7 +182,7 @@ public class RegistrationsController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        var response = new RegistrationResponseDto
+        var response = new ReponseInscriptionDto
         {
             InscriptionId = inscription.Id,
             ActiviteId = inscription.ActiviteId,
@@ -173,13 +200,13 @@ public class RegistrationsController : ControllerBase
         return Ok(response);
     }
 
-    // POST: api/registrations (Inscription directe en une étape)
+    // POST: api/inscriptions (ou api/registrations) : Inscription directe
     [HttpPost]
-    [ProducesResponseType(typeof(RegistrationResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> RegisterDirect([FromBody] RegisterRequest request)
+    public async Task<IActionResult> RegisterDirect([FromBody] DemandeInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -195,6 +222,12 @@ public class RegistrationsController : ControllerBase
         }
 
         var maintenant = DateTime.UtcNow;
+
+        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        if (activite.DateHeure <= maintenant.AddHours(24))
+        {
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
 
         // Contrôle des places réellement bloquées
         int placesOccupees = await _context.Inscriptions.CountAsync(i =>
@@ -213,11 +246,14 @@ public class RegistrationsController : ControllerBase
         var citoyen = await _context.Citoyens
             .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
 
+        var (nom, prenom) = request.ObtenirIdentite();
+
         if (citoyen == null)
         {
             citoyen = new Citoyen
             {
-                NomComplet = request.NomComplet.Trim(),
+                Nom = nom,
+                Prenom = prenom,
                 Courriel = courrielNormalise,
                 Telephone = request.Telephone?.Trim() ?? string.Empty,
                 DateCreation = maintenant
@@ -252,7 +288,7 @@ public class RegistrationsController : ControllerBase
         _context.Inscriptions.Add(inscription);
         await _context.SaveChangesAsync();
 
-        var response = new RegistrationResponseDto
+        var response = new ReponseInscriptionDto
         {
             InscriptionId = inscription.Id,
             ActiviteId = activite.Id,
@@ -270,9 +306,9 @@ public class RegistrationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
     }
 
-    // GET: api/registrations/5
+    // GET: api/inscriptions/5 (ou api/registrations/5)
     [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(RegistrationResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(int id)
     {
@@ -287,7 +323,7 @@ public class RegistrationsController : ControllerBase
             return NotFound(new { message = $"Inscription #{id} introuvable." });
         }
 
-        var response = new RegistrationResponseDto
+        var response = new ReponseInscriptionDto
         {
             InscriptionId = inscription.Id,
             ActiviteId = inscription.ActiviteId,
@@ -305,9 +341,10 @@ public class RegistrationsController : ControllerBase
         return Ok(response);
     }
 
-    // GET: api/registrations/activity/5
+    // GET: api/inscriptions/activite/5 (ou api/registrations/activity/5)
+    [HttpGet("activite/{activiteId:int}")]
     [HttpGet("activity/{activiteId:int}")]
-    [ProducesResponseType(typeof(List<RegistrationResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(List<ReponseInscriptionDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByActivity(int activiteId)
     {
         var inscriptions = await _context.Inscriptions
@@ -315,7 +352,7 @@ public class RegistrationsController : ControllerBase
             .Include(i => i.Activite)
             .Include(i => i.Citoyen)
             .Where(i => i.ActiviteId == activiteId)
-            .Select(i => new RegistrationResponseDto
+            .Select(i => new ReponseInscriptionDto
             {
                 InscriptionId = i.Id,
                 ActiviteId = i.ActiviteId,

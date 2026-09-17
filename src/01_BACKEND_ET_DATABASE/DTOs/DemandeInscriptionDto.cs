@@ -1,0 +1,47 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace EngagementCitoyen.Backend.DTOs;
+
+/// <summary>
+/// Demande d'inscription directe citoyenne
+/// </summary>
+public class DemandeInscriptionDto
+{
+    [Required(ErrorMessage = "L'identifiant de l'activité est obligatoire.")]
+    public int ActiviteId { get; set; }
+
+    public string? Nom { get; set; }
+    public string? Prenom { get; set; }
+
+    public string NomComplet { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Le courriel est obligatoire.")]
+    [EmailAddress(ErrorMessage = "Le format du courriel est invalide.")]
+    public string Courriel { get; set; } = string.Empty;
+
+    public string Telephone { get; set; } = string.Empty;
+
+    public (string Nom, string Prenom) ObtenirIdentite()
+    {
+        if (!string.IsNullOrWhiteSpace(Nom) && !string.IsNullOrWhiteSpace(Prenom))
+        {
+            return (Nom.Trim(), Prenom.Trim());
+        }
+
+        var source = !string.IsNullOrWhiteSpace(NomComplet) ? NomComplet.Trim() : (Nom ?? Prenom ?? string.Empty).Trim();
+        var parts = source.Split(' ', 2);
+        if (parts.Length == 2)
+        {
+            return (parts[1].Trim(), parts[0].Trim());
+        }
+        return (source, string.Empty);
+    }
+}
+
+public class RegisterRequest : DemandeInscriptionDto
+{
+}
+
+public class InscriptionDirecteRequete : DemandeInscriptionDto
+{
+}
