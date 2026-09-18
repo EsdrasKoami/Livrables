@@ -1,0 +1,29 @@
+namespace EngagementCitoyen.Backend.DTOs
+{
+    /// <summary>
+    /// DTO officiel pour la fiche de détails d'une activité municipale
+    /// Conforme au devis de la Ville de Trois-Rivières et aux Règles d'Affaires
+    /// </summary>
+    public class ActiviteDetailDto
+    {
+        public int Id { get; set; }
+        public string Titre { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime DateHeure { get; set; }
+        public string Lieu { get; set; } = string.Empty;
+        public int CapaciteMax { get; set; }
+        public int PlacesRestantes { get; set; }
+        public string Statut { get; set; } = string.Empty;
+        public string? ImageRef { get; set; }
+
+        // Fermeture automatique 24 heures avant le début
+        public bool InscriptionsFermees { get; set; }
+    }
+}
+
+namespace EngagementCitoyen.Shared.DTOs
+{
+    public class ActiviteDetailDto : EngagementCitoyen.Backend.DTOs.ActiviteDetailDto
+    {
+    }
+}

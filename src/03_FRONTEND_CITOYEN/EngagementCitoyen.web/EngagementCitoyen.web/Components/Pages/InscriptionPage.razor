@@ -1,4 +1,4 @@
-﻿@page "/inscription/{ActiviteId:int}"
+@page "/inscription/{ActiviteId:int}"
 @using EngagementCitoyen.Web.Models
 @using EngagementCitoyen.Web.Services
 @inject ActiviteService ServiceActivite
@@ -112,7 +112,7 @@
     {
         try
         {
-            ServiceActivite.Inscrire(ActiviteId);
+            ServiceActivite.Inscrire(ActiviteId, _formModel.NomComplet, _formModel.Courriel, _formModel.Telephone);
             _inscriptionReussie = true;
         }
         catch (Exception ex)

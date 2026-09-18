@@ -10,13 +10,18 @@ public class DemandeInscriptionDto
     [Required(ErrorMessage = "L'identifiant de l'activité est obligatoire.")]
     public int ActiviteId { get; set; }
 
-    public string? Nom { get; set; }
-    public string? Prenom { get; set; }
+    [Required(ErrorMessage = "Le nom est obligatoire")]
+    [MinLength(2, ErrorMessage = "Le nom doit comporter au moins 2 caractères.")]
+    public string Nom { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Le prénom est obligatoire")]
+    [MinLength(2, ErrorMessage = "Le prénom doit comporter au moins 2 caractères.")]
+    public string Prenom { get; set; } = string.Empty;
 
     public string NomComplet { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le courriel est obligatoire.")]
-    [EmailAddress(ErrorMessage = "Le format du courriel est invalide.")]
+    [Required(ErrorMessage = "L'adresse courriel est obligatoire ")]
+    [EmailAddress(ErrorMessage = "Le format du courriel est invalide")]
     public string Courriel { get; set; } = string.Empty;
 
     public string Telephone { get; set; } = string.Empty;

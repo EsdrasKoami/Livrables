@@ -1,100 +1,132 @@
-﻿using EngagementCitoyen.Web.Models;
+using EngagementCitoyen.Web.Models;
+using EngagementCitoyen.Backend.Data;
+using EngagementCitoyen.Backend.Entities;
+using EngagementCitoyen.Backend.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace EngagementCitoyen.Web.Services;
 
+/// <summary>
+/// Service d'accès aux activités municipales branché sur SQLite et l'API
+/// </summary>
 public class ActiviteService
 {
-    private readonly List<Activity> _activites = new()
-    {
-        new Activity
-        {
-            Id = 1,
-            Titre = "Soirée estivale en musique",
-            Description = "Spectacle musical au bord de l'eau avec des artistes trifluviens.",
-            Date = new DateTime(2026, 6, 14, 19, 0, 0),
-            DateFin = new DateTime(2026, 6, 14, 22, 30, 0),
-            Adresse = "123 Rue Principale",
-            CapaciteMax = 100,
-            InscriptionsCount = 24,
-            ImageUrl = "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=700&q=80",
-            Tags = new() { "Culture", "Festivals et événements" }
-        },
-        new Activity
-        {
-            Id = 2,
-            Titre = "Corvée citoyenne au parc",
-            Description = "Nettoyage écologique des berges et sensibilisation environnementale.",
-            Date = new DateTime(2026, 6, 20, 9, 30, 0),
-            DateFin = new DateTime(2026, 6, 20, 14, 0, 0),
-            Adresse = "Île Saint-Quentin, Trois-Rivières",
-            CapaciteMax = 20,
-            InscriptionsCount = 20, // Activité complète pour test
-            ImageUrl = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80",
-            Tags = new() { "Environnement", "Vie communautaire" }
-        },
-        new Activity
-        {
-            Id = 3,
-            Titre = "Club de lecture et heure du conte",
-            Description = "Découvertes littéraires pour petits et grands.",
-            Date = new DateTime(2026, 6, 25, 10, 0, 0),
-            DateFin = new DateTime(2026, 6, 25, 12, 0, 0),
-            Adresse = "520 Rue Cécile",
-            CapaciteMax = 30,
-            InscriptionsCount = 12,
-            ImageUrl = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=700&q=80",
-            Tags = new() { "Bibliothèques", "Famille" }
-        },
-        new Activity
-        {
-            Id = 4,
-            Titre = "Midi-conférence gens d'affaires",
-            Description = "Réseautage et développement commercial régional.",
-            Date = new DateTime(2026, 7, 2, 11, 30, 0),
-            DateFin = new DateTime(2026, 7, 2, 14, 0, 0),
-            Adresse = "1620 Rue Notre-Dame Centre",
-            CapaciteMax = 60,
-            InscriptionsCount = 40,
-            ImageUrl = "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=700&q=80",
-            Tags = new() { "Développement économique" }
-        }
-    };
+    private readonly AppDbContext _context;
 
-    private readonly List<Activity> _affichesPromos = new()
+    public ActiviteService(AppDbContext context)
     {
-        new Activity
-        {
-            Id = 91,
-            Titre = "Grand Festival Sonore",
-            Description = "Trois jours de concerts électrisants en plein air sur les rives du fleuve Saint-Laurent.",
-            Date = new DateTime(2026, 7, 17, 18, 0, 0),
-            DateFin = new DateTime(2026, 7, 17, 23, 0, 0),
-            Adresse = "Parc Portuaire, Rue du Fleuve",
-            CapaciteMax = 500,
-            InscriptionsCount = 412,
-            ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
-            Tags = new() { "Festivals et événements", "Culture" }
-        }
-    };
-
-    public List<Activity> ObtenirTout() => _activites;
-
-    public Activity ObtenirAfficheAlea()
-    {
-        int position = Random.Shared.Next(_affichesPromos.Count);
-        return _affichesPromos[position];
+        _context = context;
     }
 
-    public void Inscrire(int activiteId)
+    /// <summary>
+    /// Récupère la liste réelle des activités depuis la base de données
+    /// </summary>
+    public List<Activity> ObtenirTout()
     {
-        Activity? cible = _activites.Find(a => a.Id == activiteId) ?? _affichesPromos.Find(a => a.Id == activiteId);
+        var maintenant = DateTime.UtcNow;
 
-        if (cible == null)
-            throw new InvalidOperationException("Activité introuvable.");
+        var entites = _context.Activites
+            .AsNoTracking()
+            .Include(a => a.Inscriptions)
+            .OrderBy(a => a.DateHeure)
+            .ToList();
 
-        if (cible.EstComplete)
-            throw new InvalidOperationException("Cette activité est complète.");
+        return entites.Select(a =>
+        {
+            int count = a.Inscriptions.Count(i =>
+                i.Statut == StatutInscription.Confirmee ||
+                (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant));
 
-        cible.InscriptionsCount++;
+            return new Activity
+            {
+                Id = a.Id,
+                Titre = a.Titre,
+                Description = a.Description,
+                Date = a.DateHeure,
+                DateFin = a.DateFin,
+                Adresse = a.Lieu,
+                CapaciteMax = a.CapaciteMax,
+                InscriptionsCount = count,
+                ImageUrl = a.ImageRef ?? string.Empty,
+                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList()
+            };
+        }).ToList();
+    }
+
+    /// <summary>
+    /// Sélectionne une activité aléatoire pour l'affiche promotionnelle
+    /// </summary>
+    public Activity ObtenirAfficheAlea()
+    {
+        var liste = ObtenirTout();
+        if (!liste.Any()) return new Activity();
+        return liste[Random.Shared.Next(liste.Count)];
+    }
+
+    /// <summary>
+    /// Enregistre une inscription citoyenne réelle dans la base de données SQLite
+    /// </summary>
+    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null)
+    {
+        var maintenant = DateTime.UtcNow;
+        var activite = _context.Activites.Find(activiteId);
+        if (activite == null)
+            throw new InvalidOperationException($"Activité #{activiteId} introuvable.");
+
+        // Fermeture automatique 24h avant le début
+        if (activite.DateHeure <= maintenant.AddHours(24))
+            throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
+
+        // Vérification de la disponibilité en temps réel
+        int placesOccupees = _context.Inscriptions.Count(i =>
+            i.ActiviteId == activiteId &&
+            (i.Statut == StatutInscription.Confirmee ||
+             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+
+        if (placesOccupees >= activite.CapaciteMax)
+            throw new InvalidOperationException("Désolé, l'activité vient d'afficher complet.");
+
+        // Recherche ou création du citoyen
+        var courrielNorm = (courriel ?? "citoyen@v3r.local").Trim().ToLower();
+        var citoyen = _context.Citoyens.FirstOrDefault(c => c.Courriel == courrielNorm);
+
+        // Unicité de l'inscription
+        if (citoyen != null && _context.Inscriptions.Any(i => i.ActiviteId == activiteId && i.CitoyenId == citoyen.Id && i.Statut == StatutInscription.Confirmee))
+        {
+            throw new InvalidOperationException("Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel.");
+        }
+
+        if (citoyen == null)
+        {
+            var source = !string.IsNullOrWhiteSpace(nomComplet) ? nomComplet.Trim() : "Citoyen Trifluvien";
+            var parts = source.Split(' ', 2);
+            string prenom = parts[0].Trim();
+            string nom = parts.Length > 1 ? parts[1].Trim() : prenom;
+
+            citoyen = new Citoyen
+            {
+                Prenom = prenom,
+                Nom = nom,
+                Courriel = courrielNorm,
+                Telephone = telephone?.Trim() ?? string.Empty,
+                DateCreation = maintenant
+            };
+            _context.Citoyens.Add(citoyen);
+            _context.SaveChanges();
+        }
+
+        // Création de l'inscription confirmée
+        var inscription = new EngagementCitoyen.Backend.Entities.Inscription
+        {
+            ActiviteId = activiteId,
+            CitoyenId = citoyen.Id,
+            DateInscription = maintenant,
+            DateExpiration = maintenant,
+            Statut = StatutInscription.Confirmee,
+            ReservationToken = Guid.NewGuid().ToString("N")
+        };
+
+        _context.Inscriptions.Add(inscription);
+        _context.SaveChanges();
     }
 }

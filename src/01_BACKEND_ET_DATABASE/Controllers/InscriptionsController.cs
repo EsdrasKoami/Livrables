@@ -40,7 +40,7 @@ public class InscriptionsController : ControllerBase
 
         var maintenant = DateTime.UtcNow;
 
-        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        // Fermeture automatique 24h avant le début de l'activité
         if (activite.DateHeure <= maintenant.AddHours(24))
         {
             return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
@@ -52,9 +52,10 @@ public class InscriptionsController : ControllerBase
             (i.Statut == StatutInscription.Confirmee ||
              (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
 
+        // Vérification de la disponibilité des places
         if (placesOccupees >= activite.CapaciteMax)
         {
-            return BadRequest(new { message = "Activité complète ou toutes les places sont temporairement réservées. Veuillez réessayer dans quelques minutes." });
+            return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
         }
 
         // Création du gel temporaire de 10 minutes
@@ -124,7 +125,7 @@ public class InscriptionsController : ControllerBase
             return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 10 minutes est écoulé. La place a été libérée." });
         }
 
-        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        // Fermeture automatique 24h avant le début de l'activité
         if (inscription.Activite.DateHeure <= DateTime.UtcNow.AddHours(24))
         {
             inscription.Statut = StatutInscription.Annulee;
@@ -162,7 +163,7 @@ public class InscriptionsController : ControllerBase
             if (!string.IsNullOrWhiteSpace(request.Telephone)) citoyen.Telephone = request.Telephone.Trim();
         }
 
-        // Contrôle de doublon : 1 seule inscription confirmée par citoyen pour une activité
+        // Unicité d'inscription : 1 seule inscription confirmée par citoyen pour une activité
         bool dejaInscrit = await _context.Inscriptions.AnyAsync(i =>
             i.Id != inscription.Id &&
             i.ActiviteId == inscription.ActiviteId &&
@@ -171,7 +172,7 @@ public class InscriptionsController : ControllerBase
 
         if (dejaInscrit)
         {
-            return Conflict(new { message = "Ce citoyen est déjà inscrit à cette activité." });
+            return Conflict(new { message = "Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel." });
         }
 
         // Validation finale de l'inscription
@@ -223,7 +224,7 @@ public class InscriptionsController : ControllerBase
 
         var maintenant = DateTime.UtcNow;
 
-        // RÈGLE RA-DEL-01 : Fermeture automatique 24h avant le début de l'activité
+        // Fermeture automatique 24h avant le début de l'activité
         if (activite.DateHeure <= maintenant.AddHours(24))
         {
             return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
@@ -235,9 +236,10 @@ public class InscriptionsController : ControllerBase
             (i.Statut == StatutInscription.Confirmee ||
              (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
 
+        // Vérification de la disponibilité des places
         if (placesOccupees >= activite.CapaciteMax)
         {
-            return BadRequest(new { message = "Cette activité est complète ou toutes les places sont temporairement réservées." });
+            return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
         }
 
         // Flux Citoyen
@@ -245,6 +247,20 @@ public class InscriptionsController : ControllerBase
 
         var citoyen = await _context.Citoyens
             .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
+
+        // Unicité d'inscription
+        if (citoyen != null)
+        {
+            bool dejaInscrit = await _context.Inscriptions.AnyAsync(i =>
+                i.ActiviteId == request.ActiviteId &&
+                i.CitoyenId == citoyen.Id &&
+                i.Statut == StatutInscription.Confirmee);
+
+            if (dejaInscrit)
+            {
+                return Conflict(new { message = "Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel." });
+            }
+        }
 
         var (nom, prenom) = request.ObtenirIdentite();
 
@@ -261,17 +277,6 @@ public class InscriptionsController : ControllerBase
 
             _context.Citoyens.Add(citoyen);
             await _context.SaveChangesAsync();
-        }
-
-        // Contrôle de doublon
-        bool dejaInscrit = await _context.Inscriptions.AnyAsync(i =>
-            i.ActiviteId == request.ActiviteId &&
-            i.CitoyenId == citoyen.Id &&
-            i.Statut == StatutInscription.Confirmee);
-
-        if (dejaInscrit)
-        {
-            return Conflict(new { message = "Ce citoyen est déjà inscrit à cette activité." });
         }
 
         // Création directe de l'inscription confirmée

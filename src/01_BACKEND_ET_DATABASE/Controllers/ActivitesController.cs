@@ -82,8 +82,9 @@ public class ActivitesController : ControllerBase
     }
 
     // GET: api/activites/5 (ou api/activities/5)
+    // Retourne le DTO détaillé officiel (ActiviteDetailDto) selon le devis de la Ville
     [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(ActiviteDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ActiviteDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(int id)
     {
@@ -107,6 +108,10 @@ public class ActivitesController : ControllerBase
         var a = item.Entite;
         var count = item.InscriptionsCount;
 
+        // Disponibilité en temps réel (Capacité - Inscriptions)
+        var placesRestantes = Math.Max(0, a.CapaciteMax - count);
+
+        // Détermination du statut de l'activité
         string statutTexte;
         if (a.Statut == StatutActivite.Annulee)
         {
@@ -116,7 +121,7 @@ public class ActivitesController : ControllerBase
         {
             statutTexte = "Passée";
         }
-        else if (count >= a.CapaciteMax)
+        else if (placesRestantes <= 0)
         {
             statutTexte = "Complète";
         }
@@ -125,19 +130,24 @@ public class ActivitesController : ControllerBase
             statutTexte = "Ouverte";
         }
 
-        var dto = new ActiviteDto
+        // Fermeture automatique 24 heures avant le début
+        bool inscriptionsFermees = (a.DateHeure <= maintenant.AddHours(24)) ||
+                                   placesRestantes <= 0 ||
+                                   statutTexte == "Annulée" ||
+                                   statutTexte == "Passée";
+
+        var dto = new ActiviteDetailDto
         {
             Id = a.Id,
             Titre = a.Titre,
             Description = a.Description,
-            DateDebut = a.DateHeure,
-            DateFin = a.DateFin,
-            Adresse = a.Lieu,
+            DateHeure = a.DateHeure,
+            Lieu = a.Lieu,
             CapaciteMax = a.CapaciteMax,
-            InscriptionsCount = count,
+            PlacesRestantes = placesRestantes,
             Statut = statutTexte,
-            ImageUrl = a.ImageRef ?? string.Empty,
-            Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+            ImageRef = a.ImageRef,
+            InscriptionsFermees = inscriptionsFermees
         };
 
         return Ok(dto);

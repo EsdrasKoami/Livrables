@@ -26,6 +26,6 @@ Ce dossier regroupe la persistance des données, la logique métier critique et 
 
 ## 3. Règles d'Affaires Implémentées
 - **Gel de place 10 min** (Ticketmaster style) : Réservation temporaire avec jeton sécurisé `JetonReservation` (`ReservationToken`) et libération automatique par `TacheNettoyageReservations`.
-- **Règle RA-DEL-01** : Fermeture automatique des inscriptions 24 heures avant le début de l'activité.
+- **Fermeture des inscriptions** : Fermeture automatique des inscriptions 24 heures avant le début de l'activité.
 - **Rétention Loi 25** : Anonymisation automatique des données d'inscription (Nom, Courriel, etc.) 30 jours après la tenue de l'activité via `TacheRetentionLoi25`.
 - **Traçabilité Section 5** : Journalisation automatique dans `LogsAudit` lors de la création ou de l'annulation d'une activité.  

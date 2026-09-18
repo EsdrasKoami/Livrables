@@ -9,8 +9,18 @@ public static class InitialiseurDb
 {
     public static void Initialiser(AppDbContext context)
     {
-        // S'assurer que les tables de la BD sont créées et à jour
-        context.Database.Migrate();
+        // Auto-réparation du schéma SQLite : garantit que les colonnes DateHeure, Lieu, ImageRef existent
+        try
+        {
+            context.Database.EnsureCreated();
+            _ = context.Activites.Select(a => a.DateHeure).FirstOrDefault();
+        }
+        catch
+        {
+            // Si un ancien fichier .db avec un schéma obsolète était présent, le réinitialiser proprement
+            context.Database.EnsureDeleted();
+            context.Database.EnsureCreated();
+        }
 
         // Si des activités existent déjà, on ne réinsère pas
         if (context.Activites.Any())

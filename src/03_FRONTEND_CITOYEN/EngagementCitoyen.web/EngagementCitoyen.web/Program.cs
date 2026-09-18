@@ -5,11 +5,25 @@ using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Seed;
 using EngagementCitoyen.Backend.BackgroundJobs;
 
+using EngagementCitoyen.Frontend.Services;
+using Microsoft.AspNetCore.Components;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Étape 2 : Configuration du CORS pour autoriser les clients Blazor et externes
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowBlazorClient", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 // Configuration de la base de données SQLite avec EF Core
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -19,7 +33,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<ActiviteService>();
+builder.Services.AddScoped<ActiviteService>();
+
+// Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
+builder.Services.AddScoped(sp =>
+{
+    var nav = sp.GetService<NavigationManager>();
+    var baseUri = nav?.BaseUri ?? "http://localhost:5229/";
+    return new HttpClient { BaseAddress = new Uri(baseUri) };
+});
+builder.Services.AddScoped<ActiviteApiClient>();
 
 // Tâches de fond : Nettoyage automatique des réservations et Conformité Loi 25
 builder.Services.AddHostedService<TacheNettoyageReservations>();
@@ -48,6 +71,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowBlazorClient");
 
 app.UseStaticFiles();
 app.UseAntiforgery();
