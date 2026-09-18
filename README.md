@@ -51,13 +51,13 @@ Ce projet implémente un babillard municipal interactif permettant la consultati
 
 2. **Lancer le projet :**
    ```bash
-   dotnet run --project src/03_FRONTEND_CITOYEN/EngagementCitoyen.web/EngagementCitoyen.web
+   dotnet run --project src/03_FRONTEND_CITOYEN
    ```
    *(La base de données SQLite `EngagementCitoyen.db` et les données de test sont automatiquement créées et alimentées au premier démarrage)*
 
-3. **Ou se placer directement dans le dossier de l'application :**
+3. **Ou se placer directement dans le dossier frontend :**
    ```bash
-   cd src/03_FRONTEND_CITOYEN/EngagementCitoyen.web/EngagementCitoyen.web
+   cd src/03_FRONTEND_CITOYEN
    dotnet run
    ```
 

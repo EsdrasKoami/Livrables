@@ -28,4 +28,4 @@ echo ""
   fi
 ) &
 
-dotnet run --project src/03_FRONTEND_CITOYEN/EngagementCitoyen.web/EngagementCitoyen.web
+dotnet run --project src/03_FRONTEND_CITOYEN

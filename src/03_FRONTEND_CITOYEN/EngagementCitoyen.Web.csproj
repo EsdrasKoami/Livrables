@@ -20,7 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\..\01_BACKEND_ET_DATABASE\**\*.cs" LinkBase="Backend" />
+    <Compile Include="..\01_BACKEND_ET_DATABASE\**\*.cs" LinkBase="Backend" />
+    <Compile Include="..\04_ADMIN_ET_INTEGRATIONS\**\*.cs" LinkBase="Admin" />
   </ItemGroup>
 
 </Project>
