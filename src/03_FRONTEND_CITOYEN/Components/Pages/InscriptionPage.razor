@@ -61,22 +61,23 @@
                 <EditForm Model="@_formModel" OnValidSubmit="ConfirmerInscription">
                     <DataAnnotationsValidator />
 
-                    <div class="form-group">
-                        <label>Nom complet *</label>
-                        <InputText class="form-control" @bind-Value="_formModel.NomComplet" placeholder="Ex: Jean Tremblay" />
-                        <ValidationMessage For="@(() => _formModel.NomComplet)" class="validation-msg" />
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label>Prénom *</label>
+                            <InputText class="form-control" @bind-Value="_formModel.Prenom" placeholder="Ex: Jean" />
+                            <ValidationMessage For="@(() => _formModel.Prenom)" class="validation-msg" />
+                        </div>
+                        <div class="form-group">
+                            <label>Nom *</label>
+                            <InputText class="form-control" @bind-Value="_formModel.Nom" placeholder="Ex: Tremblay" />
+                            <ValidationMessage For="@(() => _formModel.Nom)" class="validation-msg" />
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <label>Courriel *</label>
                         <InputText class="form-control" type="email" @bind-Value="_formModel.Courriel" placeholder="jean.tremblay@courriel.ca" />
                         <ValidationMessage For="@(() => _formModel.Courriel)" class="validation-msg" />
-                    </div>
-
-                    <div class="form-group">
-                        <label>Téléphone *</label>
-                        <InputText class="form-control" @bind-Value="_formModel.Telephone" placeholder="819 123-4567" />
-                        <ValidationMessage For="@(() => _formModel.Telephone)" class="validation-msg" />
                     </div>
 
                     <div class="actions" style="margin-top: 24px;">
@@ -112,7 +113,7 @@
     {
         try
         {
-            ServiceActivite.Inscrire(ActiviteId, _formModel.NomComplet, _formModel.Courriel, _formModel.Telephone);
+            ServiceActivite.Inscrire(ActiviteId, $"{_formModel.Prenom} {_formModel.Nom}".Trim(), _formModel.Courriel, _formModel.Telephone ?? string.Empty);
             _inscriptionReussie = true;
         }
         catch (Exception ex)

@@ -3,7 +3,7 @@ chcp 65001 > nul
 title Portail Engagement Citoyen - Ville de Trois-Rivières
 
 echo =========================================================================
-echo   🏛️  PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIERES
+echo   PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIERES
 echo =========================================================================
 echo   Simulation Agile - Cegep de Trois-Rivieres ^& Ville de Trois-Rivieres
 echo.

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # =========================================================================
-#   🏛️  PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIÈRES
-#   Script de démarrage multiplateforme (Linux, macOS, Git Bash)
+#   PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIERES
+#   Script de demarrage multiplateforme (Linux, macOS, Git Bash)
 # =========================================================================
 
 echo "========================================================================="
-echo "  🏛️  PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIÈRES"
+echo "  PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIERES"
 echo "========================================================================="
 echo "  [Architecture Backend & DB]      : ESDRAS AMEDJIKO"
 echo "  [Frontend Blazor & Réactif]      : KEREN LILIA BOMBO"

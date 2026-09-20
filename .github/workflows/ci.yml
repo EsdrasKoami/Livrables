@@ -1,0 +1,38 @@
+name: Integration Continue (CI) - Ville de Trois-Rivieres
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    name: Compilation et Verification Qualite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperation du code source
+        uses: actions/checkout@v4
+
+      - name: Configuration de l environnement .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restauration des dependances NuGet
+        run: dotnet restore EngagementCitoyen.sln
+
+      - name: Compilation de la solution (Release)
+        run: dotnet build EngagementCitoyen.sln --configuration Release --no-restore
+
+      - name: Execution des tests unitaires
+        run: |
+          if compgen -G "tests/*/*.csproj" > /dev/null; then
+            dotnet test --configuration Release --no-build --verbosity normal
+          else
+            echo "Validation de compilation reussie. Projet de tests a integrer."
+          fi
+
+      - name: Audit de securite des dependances
+        run: dotnet list package --vulnerable --include-transitive || true
