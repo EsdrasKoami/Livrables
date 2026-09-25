@@ -1,3 +1,17 @@
+:root {
+    /* TYPOGRAPHIES OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 3) */
+    --font-titles: 'Alumni Sans', sans-serif;
+    --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* COULEURS OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 4) */
+    --v3r-blue: #0076D5;       /* PMS 2195 officiel */
+    --v3r-blue-hover: #005fad;
+    --v3r-green: #68B545;      /* PMS 360 officiel */
+    --v3r-green-hover: #559938;
+    --v3r-dark-blue: #0B2341;  /* PMS 289 officiel */
+    --v3r-light-blue: #78C6E0; /* PMS 630 officiel */
+}
+
 * {
     box-sizing: border-box;
 }
@@ -5,9 +19,24 @@
 html, body {
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
     background-color: #f1f5f9;
     color: #0f172a;
+    line-height: 1.5;
+}
+
+/* TYPOGRAPHIE OFFICIELLE DES TITRES (Alumni Sans Extra Bold / Medium) */
+h1, h2, h3, h4, h5, h6,
+.hero-title, .section-title, .affiche-titre {
+    font-family: var(--font-titles);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+/* ACCESSIBILITE WCAG 2.1 AA : FOCUS CLAVIER VISIBLE (Guide p. 9-10) */
+:focus-visible {
+    outline: 3px solid var(--v3r-blue) !important;
+    outline-offset: 2px !important;
 }
 
 /* CONTENEUR GLOBAL */
@@ -22,14 +51,15 @@ html, body {
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
 }
 
-/* EN-T�TE STICKY & LOGO ANIM� AU SCROLL */
+/* EN-TÊTE STICKY & LOGO ANIMÉ AU SCROLL (Guide de normes graphiques V3R) */
 .site-header {
     background: #ffffff;
     position: sticky;
     top: 0;
-    z-index: 200;
-    border-bottom: 1px solid #e2e8f0;
-    transition: all 0.3s ease-in-out;
+    z-index: 1200;
+    border-bottom: 1.5px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
 .header-inner {
@@ -38,38 +68,60 @@ html, body {
     align-items: center;
     padding: 12px 24px;
     position: relative;
-    min-height: 68px;
+    min-height: 76px;
+    transition: all 0.3s ease;
 }
 
+/* Badge officiel du logo : parfaitement intégré et centré dans la barre de navigation */
 .logo-badge-container {
     position: absolute;
-    top: 0;
-    left: 24px;
-    background: #ffffff;
-    padding: 12px 16px 16px 16px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    z-index: 210;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 20px;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    z-index: 1210;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .logo-badge-img {
-    width: 110px;
+    width: 65px;
     height: auto;
+    max-height: 58px;
+    object-fit: contain;
     display: block;
-    transition: width 0.3s ease-in-out;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* R�duction d�clench�e par le script scroll de App.razor */
+/* Réduction au défilement */
+.site-header.scrolled {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.site-header.scrolled .header-inner {
+    min-height: 60px;
+    padding: 6px 20px;
+}
+
 .site-header.scrolled .logo-badge-container {
-    padding: 6px 12px 10px 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    background: transparent;
 }
 
 .site-header.scrolled .logo-badge-img {
-    width: 68px;
+    width: 50px;
+    max-height: 46px;
 }
 
 /* NAVIGATION */
@@ -91,7 +143,7 @@ html, body {
 }
 
     .nav-btn.active {
-        color: #005596;
+        color: var(--v3r-blue);
     }
 
         .nav-btn.active::after {
@@ -101,7 +153,7 @@ html, body {
             left: 0;
             right: 0;
             height: 3px;
-            background-color: #005596;
+            background-color: var(--v3r-blue);
             border-radius: 2px;
         }
 
@@ -111,11 +163,25 @@ html, body {
     justify-content: center;
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 6px;
-    width: 42px;
-    height: 42px;
-    font-size: 1.4rem;
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    font-size: 1.25rem;
     cursor: pointer;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.header-right-mobile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (min-width: 900px) {
+    .header-right-mobile {
+        display: none;
+    }
 }
 
 .mobile-drawer {
@@ -123,6 +189,8 @@ html, body {
     flex-direction: column;
     background: #ffffff;
     border-top: 1px solid #e2e8f0;
+    position: relative;
+    z-index: 1205;
 }
 
 .drawer-btn {
@@ -151,16 +219,26 @@ html, body {
     }
 }
 
-/* BANNI�RE HERO AVEC IMAGE SOMBRE */
+/* BANNIÈRE HERO AVEC IMAGE SOMBRE */
 .hero-banner {
     background: linear-gradient(rgba(10, 40, 20, 0.72), rgba(10, 40, 20, 0.80)), url('https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
     color: #ffffff;
-    padding: 70px 24px 36px 160px;
+    padding: 45px 24px 36px 115px;
 }
 
 @media (max-width: 768px) {
+    .logo-badge-container {
+        left: 16px;
+        padding: 0;
+    }
+
+    .logo-badge-img {
+        width: 56px;
+        max-height: 52px;
+    }
+
     .hero-banner {
-        padding: 95px 20px 28px 20px;
+        padding: 30px 20px 24px 20px;
     }
 }
 
@@ -175,20 +253,180 @@ html, body {
 }
 
 .hero-title {
-    font-size: 2.25rem;
-    font-weight: 900;
+    font-size: 2.85rem;
+    font-weight: 800;
     margin: 0;
 }
 
-/* SECTION PRINCIPALE & FILTRES */
+/* SECTION PRINCIPALE & FILTRE DE PROXIMITÉ */
 .main-body {
     padding: 30px;
     flex: 1;
 }
 
+/* CARTE DE PROXIMITÉ & FILTRE DE RAYON (Max 50 km) */
+.proximite-filtre-card {
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(0, 118, 213, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.proximite-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.proximite-titre strong {
+    font-size: 1.1rem;
+    color: #0f172a;
+    display: block;
+    font-weight: 800;
+}
+
+.proximite-subtitle {
+    color: #64748b;
+    font-size: 0.82rem;
+    display: block;
+    margin-top: 2px;
+}
+
+.secteur-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.secteur-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.secteur-select {
+    padding: 8px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #1e293b;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.secteur-select:focus {
+    outline: none;
+    border-color: var(--v3r-blue);
+}
+
+/* Slider de rayon */
+.rayon-slider-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rayon-slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    color: #334155;
+}
+
+.rayon-slider-header strong {
+    color: var(--v3r-blue);
+    font-weight: 800;
+}
+
+.rayon-compteur {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.rayon-range-input {
+    width: 100%;
+    height: 10px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    outline: none;
+    cursor: pointer;
+    accent-color: var(--v3r-blue);
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 6px 0;
+}
+
+.rayon-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--v3r-blue);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 51, 102, 0.35);
+    border: 2px solid #ffffff;
+    transition: transform 0.1s ease;
+}
+
+.rayon-range-input::-webkit-slider-thumb:hover,
+.rayon-range-input::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+}
+
+.rayon-pills-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.rayon-pill {
+    padding: 6px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rayon-pill:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #1e293b;
+}
+
+.rayon-pill.active {
+    background: var(--v3r-blue);
+    border-color: var(--v3r-blue);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 118, 213, 0.3);
+}
+
 .section-title {
-    font-size: 1.6rem;
-    font-weight: 900;
+    font-size: 1.95rem;
+    font-weight: 800;
     margin: 0 0 20px 0;
     color: #0f172a;
 }
@@ -202,6 +440,8 @@ html, body {
     border: 2px solid #cbd5e1;
     border-radius: 30px;
     margin-bottom: 24px;
+    background: #ffffff;
+    color: #1e293b;
 }
 
 .category-pills-wrap {
@@ -239,7 +479,7 @@ html, body {
     }
 }
 
-/* GRILLE ET CARTES D'ACTIVIT�S */
+/* GRILLE ET CARTES D'ACTIVITÉS */
 .activities-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -273,6 +513,43 @@ html, body {
     height: 195px;
     object-fit: cover;
     display: block;
+}
+
+.tags-distance-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.badge-distance {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+}
+
+.no-results-box {
+    text-align: center;
+    padding: 36px 20px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.no-results-box p {
+    color: #64748b;
+    font-size: 1rem;
+    margin-bottom: 16px;
 }
 
 .carte-corps {
@@ -353,6 +630,12 @@ html, body {
     margin: 4px 0;
 }
 
+.info-ligne strong {
+    color: #1e293b;
+    font-weight: 700;
+    margin-right: 2px;
+}
+
 .actions {
     display: flex;
     gap: 10px;
@@ -364,8 +647,8 @@ html, body {
     flex: 1;
     padding: 10px;
     background: #ffffff;
-    border: 1.5px solid #005596;
-    color: #005596;
+    border: 1.5px solid var(--v3r-blue);
+    color: var(--v3r-blue);
     border-radius: 8px;
     font-size: 0.95rem;
     font-weight: 700;
@@ -375,7 +658,7 @@ html, body {
 .btn-primaire {
     flex: 1;
     padding: 10px;
-    background: #005596;
+    background: var(--v3r-blue);
     border: none;
     color: #ffffff;
     border-radius: 8px;
@@ -384,7 +667,7 @@ html, body {
     cursor: pointer;
 }
 
-    /* BOUTON D�SACTIV� : RESTE EN GRIS */
+    /* BOUTON DÉSACTIVÉ : RESTE EN GRIS */
     .btn-primaire:disabled {
         background-color: #cbd5e1 !important;
         color: #64748b !important;
@@ -392,11 +675,11 @@ html, body {
         cursor: not-allowed !important;
     }
 
-/* D�TAILS & VUES AIDE/CONTACT */
+/* DÉTAILS & VUES AIDE/CONTACT */
 .btn-retour {
     background: none;
     border: none;
-    color: #005596;
+    color: var(--v3r-blue);
     font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
@@ -441,9 +724,9 @@ html, body {
 
 /* FOOTER OFFICIEL */
 .v3r-footer {
-    background-color: #ebedef;
-    border-top: 1px solid #d9e0e4;
-    color: #334155;
+    background-color: var(--v3r-dark-blue);
+    border-top: 1px solid #1e3a5f;
+    color: #e2e8f0;
     padding: 36px 28px 24px 28px;
     margin-top: auto;
     display: flex;
@@ -488,7 +771,7 @@ html, body {
 .footer-phone {
     font-weight: 800;
     font-size: 1.05rem;
-    color: #1e293b;
+    color: #ffffff;
     margin: 4px 0;
 }
 
@@ -500,7 +783,7 @@ html, body {
 }
 
     .footer-col-center a {
-        color: #334155;
+        color: #94a3b8;
         text-decoration: none;
     }
 
@@ -531,29 +814,42 @@ html, body {
     }
 }
 
-.footer-social-icons span {
+.footer-social-icons span,
+.social-icon-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     background: #334155;
     color: #ffffff;
     border-radius: 50%;
     font-size: 0.85rem;
-    font-weight: bold;
     cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.social-icon-link:hover {
+    background: #0076d5;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 118, 213, 0.4);
+}
+
+.social-icon-link svg {
+    display: block;
 }
 
 .footer-bottom-links {
     font-size: 0.8rem;
-    color: #64748b;
+    color: #94a3b8;
     margin-bottom: 6px;
 }
 
 .footer-copyright {
     font-size: 0.8rem;
-    color: #64748b;
+    color: #94a3b8;
 }
 
 /* FORMULAIRES */
@@ -590,14 +886,1111 @@ html, body {
     font-size: 0.8rem;
 }
 
-/* Neutralisation du logo uniquement sur les vues secondaires */
-.site-header.header-secondaire .logo-badge-container {
-    position: static;
-    box-shadow: none;
-    padding: 0;
-    background: transparent;
+/* BOUTONS DE RETOUR AU CALENDRIER (PRIORITÉ MOBILE ET ERGONOMIE) */
+.btn-header-retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f0f7ff;
+    border: 1.5px solid #bfdbfe;
+    color: var(--v3r-blue);
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    min-height: 40px;
 }
 
-.site-header.header-secondaire .logo-badge-img {
+.btn-header-retour:hover,
+.btn-header-retour:focus-visible {
+    background: var(--v3r-blue);
+    color: #ffffff;
+    border-color: var(--v3r-blue);
+    box-shadow: 0 4px 12px rgba(0, 118, 213, 0.25);
+    transform: translateY(-1px);
+}
+
+.btn-retour-fleche {
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.btn-retour-libelle {
+    font-weight: 700;
+}
+
+.btn-retour-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #1e3a8a;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: all 0.2s ease;
+    width: auto;
+    min-height: 44px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.btn-retour-mobile:hover,
+.btn-retour-mobile:focus-visible {
+    background: #eef6fc;
+    border-color: var(--v3r-blue);
+    color: var(--v3r-blue);
+    box-shadow: 0 3px 8px rgba(0, 85, 150, 0.12);
+}
+
+/* EN-TÊTE SECONDAIRE (Formulaire, Détails, Aide, Contact) */
+.site-header.header-secondaire .header-inner {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 12px 24px;
+    min-height: 68px;
+}
+
+.site-header.header-secondaire.scrolled .header-inner {
+    min-height: 52px;
+    padding: 6px 20px;
+}
+
+/* FORMULAIRE EN LONGUEUR & PRIORISATION MOBILE */
+.form-en-longueur {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.form-en-longueur .form-group {
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.form-en-longueur .form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.form-en-longueur .form-control {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 1rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-en-longueur .form-control:focus {
+    outline: none;
+    border-color: var(--v3r-blue);
+    box-shadow: 0 0 0 3px rgba(0, 85, 150, 0.15);
+}
+
+.form-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    width: 100%;
+}
+
+.btn-submit-mobile {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 48px;
+}
+
+.btn-cancel-mobile {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.activite-recap-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--v3r-blue);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #334155;
+}
+
+.recap-ligne {
+    margin-bottom: 4px;
+}
+
+.recap-ligne:last-child {
+    margin-bottom: 0;
+}
+
+.recap-dispo {
+    color: #059669;
+    font-weight: 800;
+}
+
+/* OPTIMISATIONS PRIORITAIRES SMARTPHONE */
+@media (max-width: 600px) {
+    .site-header {
+        border-bottom-width: 1px;
+    }
+
+    .header-inner {
+        padding: 8px 14px;
+        min-height: 60px;
+    }
+
+    .site-header.scrolled .header-inner {
+        min-height: 48px;
+        padding: 4px 12px;
+    }
+
+    .logo-badge-container {
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0;
+        box-shadow: none;
+        border: none;
+    }
+
+    .logo-badge-img {
+        width: 40px;
+        max-height: 38px;
+    }
+
+    .site-header.scrolled .logo-badge-container {
+        padding: 0;
+    }
+
+    .site-header.scrolled .logo-badge-img {
+        width: 34px;
+        max-height: 32px;
+    }
+
+    .btn-header-retour {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        gap: 5px;
+        min-height: 36px;
+    }
+
+    .btn-retour-mobile {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 14px;
+        font-size: 0.92rem;
+        margin-bottom: 14px;
+    }
+
+    .main-body {
+        padding: 16px 14px;
+    }
+
+    .proximite-filtre-card {
+        padding: 14px 12px;
+        margin-bottom: 20px;
+    }
+
+    .proximite-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .secteur-select-wrap {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .secteur-select {
+        flex: 1;
+        max-width: 68%;
+    }
+
+    .rayon-slider-header {
+        font-size: 0.88rem;
+    }
+
+    .hero-banner {
+        padding: 24px 14px 20px 14px;
+    }
+
+    .hero-title {
+        font-size: 1.7rem;
+        line-height: 1.2;
+    }
+
+    .carte-corps {
+        padding: 14px;
+    }
+
+    .actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .actions .btn-primaire,
+    .actions .btn-secondaire {
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .footer-col-left {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+/* =========================================================
+   BONUS & EXIGENCES NOUVELLES (CARTE, RECHERCHE, AGENDA, LOI 25)
+   ========================================================= */
+
+/* BOUTON BILINGUE (FR / EN) */
+.lang-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1.5px solid var(--v3r-blue);
+    color: var(--v3r-blue);
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.lang-toggle-btn:hover {
+    background: var(--v3r-blue);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 85, 150, 0.2);
+}
+
+.lang-toggle-btn-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f7ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 8px;
+    color: var(--v3r-blue);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 6px 12px;
+    height: 38px;
+    margin: 0;
+    width: auto;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.lang-toggle-btn-mobile:hover {
+    background: var(--v3r-blue);
+    color: #ffffff;
+    border-color: var(--v3r-blue);
+}
+
+/* BARRE DE RECHERCHE ET SÉLECTEUR DE VUE */
+.recherche-et-vue-ligne {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.recherche-box {
+    position: relative;
+    flex: 1;
+    min-width: 250px;
+}
+
+.recherche-input {
+    width: 100%;
+    padding: 12px 38px 12px 14px;
+    font-size: 0.95rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.recherche-input::-webkit-search-cancel-button,
+.recherche-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.recherche-input:focus {
+    outline: none;
+    border-color: var(--v3r-blue);
+    box-shadow: 0 0 0 3px rgba(0, 85, 150, 0.15);
+}
+
+.recherche-clear-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.recherche-clear-btn:hover {
+    color: #334155;
+}
+
+.vue-toggle-group {
+    display: inline-flex;
+    align-items: center;
+    background: #e2e8f0;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+}
+
+.vue-toggle-btn {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #475569;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    box-sizing: border-box;
+}
+
+.vue-toggle-pin-btn {
+    padding: 8px 12px;
+}
+
+.icon-pin-fb {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.vue-toggle-btn.active {
+    background: #ffffff;
+    color: var(--v3r-blue);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* BOUTON PROXIMITÉ CTA */
+.btn-proximite-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    min-height: 38px;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.btn-proximite-cta:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: var(--v3r-blue);
+    transform: translateY(-1px);
+}
+
+.btn-proximite-cta.active {
+    background: #eff6ff;
+    border-color: var(--v3r-blue);
+    color: var(--v3r-blue);
+    box-shadow: 0 0 0 2px rgba(0, 118, 213, 0.2);
+}
+
+.carte-img-container {
+    position: relative;
+    width: 100%;
+}
+
+/* Badge style Facebook "À proximité" en haut à gauche de l'image de la carte */
+.badge-en-haut-proximite {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    letter-spacing: -0.2px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Barre informative lorsque le filtre de proximité est actif */
+.proximite-active-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin: 10px 0 16px 0;
+    flex-wrap: wrap;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.proximite-active-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1e3a8a;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.proximite-active-dot {
+    color: #0076D5;
+    font-size: 0.8rem;
+}
+
+.btn-reinitialiser-proximite {
+    background: #ffffff;
+    border: 1px solid #93c5fd;
+    color: #1e3a8a;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.btn-reinitialiser-proximite:hover {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+}
+
+@media (max-width: 680px) {
+    .recherche-et-vue-ligne {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .recherche-box {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .vue-toggle-group {
+        width: 100%;
+        display: flex;
+    }
+
+    .vue-toggle-btn {
+        flex: 1;
+    }
+
+    .btn-proximite-cta {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* CARTE INTERACTIVE LEAFLET */
+.carte-interactive-container {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.leaflet-map-box {
+    width: 100%;
+    height: 480px;
+    min-height: 350px;
+    background: #e2e8f0;
+}
+
+.carte-interactive-legend {
+    display: block;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+/* BOUTONS D'AJOUT À L'AGENDA */
+.agenda-box-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 18px;
+}
+
+.agenda-box-section h4 {
+    margin: 0 0 12px 0;
+    font-size: 0.95rem;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.agenda-btns-wrap {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-agenda-google {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1.5px solid #4285f4;
+    color: #1a73e8;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 140px;
+}
+
+.btn-agenda-google:hover {
+    background: #4285f4;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+}
+
+.btn-agenda-ics {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1.5px solid #0078d4;
+    color: #0078d4;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 140px;
+}
+
+.btn-agenda-ics:hover {
+    background: #0078d4;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 120, 212, 0.3);
+}
+
+/* SUGGESTIONS D'ACTIVITÉS SIMILAIRES */
+.similaires-box-section {
+    margin-top: 24px;
+}
+
+.similaires-box-section h4 {
+    margin: 0 0 12px 0;
+    font-size: 1rem;
+    color: #1e293b;
+    font-weight: 800;
+}
+
+.similaires-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.similaire-card {
+    display: flex;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.similaire-card:hover {
+    border-color: var(--v3r-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.similaire-thumb {
     width: 65px;
+    height: 65px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.similaire-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    overflow: hidden;
+}
+
+.similaire-info strong {
+    font-size: 0.88rem;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.similaire-info small {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.similaire-places {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #10b981;
+}
+
+/* LOI 25 QUÉBEC */
+.loi25-notice-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0 18px 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #475569;
+}
+
+.loi25-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.loi25-text strong {
+    display: block;
+    color: #1e293b;
+    margin-bottom: 2px;
+}
+
+/* CONFIRMATION CARD */
+.confirmation-card-success {
+    background: #ffffff;
+    border: 1.5px solid #10b981;
+    border-radius: 14px;
+    padding: 28px 22px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.1);
+}
+
+.confirmation-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    background: #d1fae5;
+    color: #059669;
+    font-size: 1.8rem;
+    font-weight: 900;
+    border-radius: 50%;
+    margin-bottom: 14px;
+}
+
+/* =========================================================
+   STYLE FACEBOOK : PROXIMITÉ, LIEU MINI-MAP ET MODAL GÉO
+   ========================================================= */
+
+/* 1. Badge d'image "À proximité" sur la grille (Style Facebook) */
+.carte-img-container, .detail-img-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.badge-fb-proximite {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    z-index: 10;
+    letter-spacing: -0.2px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* 2. Barre de distance avec bonhomme qui marche (Style Facebook) */
+.detail-fb-distance-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #334155;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.fb-walk-icon {
+    font-size: 1.15rem;
+}
+
+/* 3. Section Lieu avec mini-carte capsule (Style Facebook) */
+.detail-section-lieu {
+    margin: 20px 0;
+}
+
+.detail-lieu-titre {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 10px 0;
+}
+
+.detail-mini-map-capsule {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detail-mini-map-capsule:hover {
+    transform: scale(1.01);
+    box-shadow: 0 4px 14px rgba(0, 85, 150, 0.15);
+}
+
+.detail-mini-map-canvas {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.detail-mini-map-badge-info {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    pointer-events: none;
+}
+
+.detail-lieu-adresse {
+    margin: 8px 0 0 0;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+/* 4. Modal de permission de géolocalisation */
+.geo-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+    animation: fadeInModal 0.2s ease-out;
+}
+
+.geo-modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 26px 22px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.geo-modal-icon {
+    width: 54px;
+    height: 54px;
+    background: #e0f2fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px auto;
+}
+
+.geo-modal-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.geo-modal-box p {
+    margin: 0 0 20px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.geo-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.geo-modal-actions .btn-primaire,
+.geo-modal-actions .btn-secondaire {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+@keyframes fadeInModal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 5. VUE PLEIN ÉCRAN DE LA CARTE DE LIEU (STYLE FACEBOOK MARKETPLACE) */
+.grande-carte-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #ffffff;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    animation: fadeInModal 0.2s ease-out;
+}
+
+.grande-carte-header {
+    height: 60px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    z-index: 10001;
+}
+
+.grande-carte-btn-retour {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+    border-radius: 50%;
+    transition: background 0.15s ease;
+}
+
+.grande-carte-btn-retour:hover {
+    background: #f1f5f9;
+}
+
+.grande-carte-titre {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 12px;
+}
+
+.grande-carte-info-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #0064e0;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.grande-carte-canvas {
+    flex: 1;
+    width: 100%;
+    height: calc(100vh - 60px);
+    background: #e2e8f0;
+}
+
+.grande-carte-bottom-card {
+    position: absolute;
+    bottom: 24px;
+    left: 16px;
+    right: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e2e8f0;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.grande-carte-bottom-info strong {
+    font-size: 1rem;
+    color: #0f172a;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.grande-carte-bottom-info p {
+    font-size: 0.88rem;
+    color: #475569;
+    margin: 0 0 4px 0;
+}
+
+.grande-carte-bottom-info small {
+    font-size: 0.82rem;
+    color: #005596;
+    font-weight: 600;
+}
+
+/* CARTE INTERACTIVE LEAFLET (Page principale) */
+.carte-interactive-container {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    margin: 16px 0 24px 0;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.leaflet-map-box {
+    width: 100%;
+    height: 480px;
+    background: #e2e8f0;
+    position: relative;
+    z-index: 1;
+}
+
+.carte-interactive-legend {
+    display: block;
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 0.85rem;
+    text-align: center;
 }

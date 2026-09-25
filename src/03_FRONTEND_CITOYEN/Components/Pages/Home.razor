@@ -1,121 +1,259 @@
-﻿@page "/"
+@page "/"
 @using EngagementCitoyen.Web.Models
 @using EngagementCitoyen.Web.Services
 @using EngagementCitoyen.Web.Components
 @inject ActiviteService ServiceActivite
+@inject SessionStateService SessionState
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 @rendermode InteractiveServer
 
-<PageTitle>Calendrier des activités - Ville de Trois-Rivières</PageTitle>
+<PageTitle>@(SessionState.EstAnglais ? "Activities Calendar - City of Trois-Rivières" : "Calendrier des activités - Ville de Trois-Rivières")</PageTitle>
 
 <div class="app-shell">
 
-    <!-- Affiche Promotionnelle Aléatoire -->
+    <!-- Affiche Promotionnelle Aléatoire au démarrage / redémarrage de la page -->
     <AffichePromo EstVisible="@_afficherPromo"
                   Activite="@_activiteAffiche"
                   OnAccepter="OuvrirInscriptionAffiche"
-                  OnRefuser="() => _afficherPromo = false" />
+                  OnRefuser="FermerPromo" />
 
-    <!-- En-tête : classe 'header-secondaire' si on est dans les détails/aide/contact -->
-    <header class="site-header @(EstSurAccueil ? "" : "header-secondaire")">
-        <div class="logo-badge-container" @onclick="AfficherAccueil">
-            <img src="/images/logo-v3r.png" alt="Ville de Trois-Rivières" class="logo-badge-img" />
-        </div>
-
+    <!-- En-tête officiel Ville de Trois-Rivières -->
+    <!-- En-tête officiel Ville de Trois-Rivières -->
+    <header class="site-header">
         <div class="header-inner">
-            @if (EstSurAccueil)
-            {
-                <nav class="desktop-nav">
-                    <button type="button" class="nav-btn @(_ongletActif == "avenir" ? "active" : "")" @onclick="FiltrerAVenir">
-                        Événements à venir
-                    </button>
-                    <button type="button" class="nav-btn @(_ongletActif == "populaire" ? "active" : "")" @onclick="FiltrerPopulaires">
-                        Populaires
-                    </button>
-                    <button type="button" class="nav-btn @(_vueAide ? "active" : "")" @onclick='() => { _vueAide = true; _vueContact = false; }'>
-                        Aide et soutien
-                    </button>
-                    <button type="button" class="nav-btn @(_vueContact ? "active" : "")" @onclick='() => { _vueContact = true; _vueAide = false; }'>
-                        Nous contacter
-                    </button>
-                </nav>
+            <div class="logo-badge-container" @onclick="AfficherAccueil" title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" />
+            </div>
+            <nav class="desktop-nav">
+                <button type="button" class="nav-btn @(_ongletActif == "avenir" && EstSurAccueil ? "active" : "")" @onclick="FiltrerAVenir">
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="nav-btn @(_ongletActif == "populaire" && EstSurAccueil ? "active" : "")" @onclick="FiltrerPopulaires">
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="nav-btn @(_vueAide ? "active" : "")" @onclick='() => { _vueAide = true; _vueContact = false; _activiteDetail = null; _afficherGrandeCarteLieu = false; _menuMobile = false; }'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="nav-btn @(_vueContact ? "active" : "")" @onclick='() => { _vueContact = true; _vueAide = false; _activiteDetail = null; _afficherGrandeCarteLieu = false; _menuMobile = false; }'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+                <button type="button" class="lang-toggle-btn" @onclick="BasculerLangue" title="Changer de langue / Switch language">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+            </nav>
 
-                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile">
+            <div class="header-right-mobile">
+                <button type="button" class="lang-toggle-btn-mobile" @onclick="BasculerLangue">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
                     @(_menuMobile ? "✕" : "☰")
                 </button>
-            }
-            else
-            {
-                <!-- Bouton direct de retour dans l'en-tête -->
-                <button type="button" class="nav-btn" @onclick="AfficherAccueil">
-                    ← Retour au calendrier
-                </button>
-            }
+            </div>
         </div>
 
-        @if (EstSurAccueil && _menuMobile)
+        @if (_menuMobile)
         {
             <nav class="mobile-drawer">
-                <button type="button" class="drawer-btn" @onclick="FiltrerAVenir">Événements à venir</button>
-                <button type="button" class="drawer-btn" @onclick="FiltrerPopulaires">Populaires</button>
-                <button type="button" class="drawer-btn" @onclick='() => { _vueAide = true; _vueContact = false; _menuMobile = false; }'>Aide et soutien</button>
-                <button type="button" class="drawer-btn" @onclick='() => { _vueContact = true; _vueAide = false; _menuMobile = false; }'>Nous contacter</button>
+                <button type="button" class="drawer-btn" @onclick="FiltrerAVenir">
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="drawer-btn" @onclick="FiltrerPopulaires">
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => { _vueAide = true; _vueContact = false; _activiteDetail = null; _afficherGrandeCarteLieu = false; _menuMobile = false; }'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => { _vueContact = true; _vueAide = false; _activiteDetail = null; _afficherGrandeCarteLieu = false; _menuMobile = false; }'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
             </nav>
         }
     </header>
 
+    @if (_afficherModalGeo)
+    {
+        <!-- Modal de demande de partage de localisation style Facebook (fermeture uniquement par bouton) -->
+        <div class="geo-modal-backdrop">
+            <div class="geo-modal-box">
+                <div class="geo-modal-icon">
+                    <svg class="icon-pin-fb" viewBox="0 0 24 24" width="36" height="36" fill="#005596" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                    </svg>
+                </div>
+                <h3>@(SessionState.EstAnglais ? "Share your location?" : "Partager votre localisation ?")</h3>
+                <p>
+                    @(SessionState.EstAnglais 
+                        ? "Would you like to share your location to find citizen activities near you and display distance information?" 
+                        : "Acceptez-vous de partager votre localisation pour découvrir les activités à proximité de chez vous et afficher les distances précises ?")
+                </p>
+                <div class="geo-modal-actions">
+                    <button type="button" class="btn-primaire" @onclick="AccepterGeolocalisation">
+                        @(SessionState.EstAnglais ? "Allow Location" : "Autoriser la localisation")
+                    </button>
+                    <button type="button" class="btn-secondaire" @onclick="RefuserGeolocalisation">
+                        @(SessionState.EstAnglais ? "Not now" : "Plus tard")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (_afficherGrandeCarteLieu && _activiteDetail != null)
+    {
+        <!-- Vue plein écran de la carte de lieu (Style Facebook Marketplace) -->
+        <div class="grande-carte-modal">
+            <header class="grande-carte-header">
+                <button type="button" class="grande-carte-btn-retour" @onclick="FermerGrandeCarteLieu" aria-label="Retour">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h2 class="grande-carte-titre">@_activiteDetail.Titre</h2>
+                <div class="grande-carte-info-badge" title="OpenStreetMap">ℹ</div>
+            </header>
+            
+            <div id="grande-carte-lieu-v3r" class="grande-carte-canvas"></div>
+
+            <div class="grande-carte-bottom-card">
+                <div class="grande-carte-bottom-info">
+                    <strong>@_activiteDetail.Titre</strong>
+                    <p>@_activiteDetail.Adresse</p>
+                    <small>@_activiteDetail.PlageHoraireTexte</small>
+                </div>
+                @if (!_activiteDetail.EstComplete)
+                {
+                    <button type="button" class="btn-primaire btn-submit-mobile" @onclick="() => DemarrerInscription(_activiteDetail)">
+                        @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
     @if (_vueAide)
     {
         <main class="main-body view-subpage">
-            <h2 class="section-title">Aide et soutien aux citoyens</h2>
+            <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
+                <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
+            </button>
+            <h2 class="section-title">@(SessionState.EstAnglais ? "Citizen Help and Support" : "Aide et soutien aux citoyens")</h2>
             <div class="card-info-box">
-                <p><strong>Ligne citoyenne :</strong> Composez le <strong>311</strong>.</p>
-                <p><strong>Courriel :</strong> 311@@v3r.net</p>
+                <p><strong>@(SessionState.EstAnglais ? "Citizen line:" : "Ligne citoyenne :")</strong> @(SessionState.EstAnglais ? "Dial 311 or 819 374-2002." : "Composez le 311 ou le 819 374–2002.")</p>
+                <p><strong>@(SessionState.EstAnglais ? "Email:" : "Courriel :")</strong> 311@@v3r.net</p>
+                <p><strong>@(SessionState.EstAnglais ? "Office hours:" : "Heures d'ouverture :")</strong> Lundi au vendredi de 8h30 à 16h30</p>
             </div>
         </main>
     }
     else if (_vueContact)
     {
         <main class="main-body view-subpage">
-            <h2 class="section-title">Nous contacter</h2>
+            <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
+                <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
+            </button>
+            <h2 class="section-title">@(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")</h2>
             <div class="card-info-box">
-                <p><strong>Hôtel de Ville :</strong> 1325, place de l'Hôtel-de-Ville, Trois-Rivières</p>
-                <p><strong>Téléphone :</strong> 819 374-2002</p>
+                <p><strong>@(SessionState.EstAnglais ? "City Hall:" : "Hôtel de Ville :")</strong> 1325, place de l'Hôtel-de-Ville, Trois-Rivières, QC G9A 5H3</p>
+                <p><strong>@(SessionState.EstAnglais ? "Phone:" : "Téléphone :")</strong> 819 374-2002 / 1 833 374-2002</p>
+                <p><strong>@(SessionState.EstAnglais ? "Email:" : "Courriel :")</strong> 311@@v3r.net</p>
             </div>
         </main>
     }
     else if (_activiteDetail != null)
     {
         <main class="main-body view-subpage">
+            <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
+                <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
+            </button>
             <section class="detail-card">
-                <img src="@_activiteDetail.ImageUrl" alt="@_activiteDetail.Titre" class="detail-img" />
-                <div class="detail-content">
-                    <div class="tags">
-                        @foreach (var t in _activiteDetail.Tags)
-                        {
-                            <span class="tag">@t</span>
-                        }
+                <div class="detail-img-wrap">
+                    <img src="@_activiteDetail.ImageUrl" alt="@_activiteDetail.Titre" class="detail-img" />
+                </div>
+
+                <!-- Distance style Facebook en bas de l'image (affiché UNIQUEMENT si localisation partagée) -->
+                @if (SessionState.LocalisationPartagee)
+                {
+                    <div class="detail-fb-distance-bar">
+                        <span>@(SessionState.EstAnglais ? "Nearby" : "À proximité") · @_activiteDetail.DistanceTexte</span>
                     </div>
+                }
+
+                <div class="detail-content">
+                    <div class="tags-distance-ligne">
+                        <div class="tags">
+                            @foreach (var t in _activiteDetail.Tags)
+                            {
+                                <span class="tag">@t</span>
+                            }
+                        </div>
+                    </div>
+
                     <h2>@_activiteDetail.Titre</h2>
                     <p class="description">@_activiteDetail.Description</p>
-                    <p>📅 @_activiteDetail.PlageHoraireTexte</p>
-                    <p>📍 @_activiteDetail.Adresse</p>
+                    <p><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @_activiteDetail.PlageHoraireTexte</p>
+
+                    <!-- Section LIEU avec mini-carte capsule style Facebook -->
+                    <div class="detail-section-lieu">
+                        <h3 class="detail-lieu-titre">@(SessionState.EstAnglais ? "Location" : "Lieu")</h3>
+                        <div class="detail-mini-map-capsule" @onclick="OuvrirGrandeCarteLieu" title="@(SessionState.EstAnglais ? "Click to view full map" : "Cliquer pour voir la carte agrandie")">
+                            <div id="detail-mini-map-v3r" class="detail-mini-map-canvas"></div>
+                            <div class="detail-mini-map-badge-info" title="OpenStreetMap">ℹ</div>
+                        </div>
+                        <p class="detail-lieu-adresse">@_activiteDetail.Adresse</p>
+                    </div>
 
                     @if (_activiteDetail.EstComplete)
                     {
-                        <p><strong class="text-danger">Cette activité est complète.</strong></p>
+                        <p><strong class="text-danger">@(SessionState.EstAnglais ? "This activity is full." : "Cette activité est complète.")</strong></p>
                     }
                     else
                     {
-                        <p><strong>Places disponibles :</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
+                        <p><strong>@(SessionState.EstAnglais ? "Available places:" : "Places disponibles :")</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
                     }
 
-                    <button type="button"
-                            class="btn-primaire btn-large"
-                            disabled="@_activiteDetail.EstComplete"
-                            @onclick="() => DemarrerInscription(_activiteDetail)">
-                        S'inscrire
-                    </button>
+                    <div class="detail-actions-ligne">
+                        <button type="button"
+                                class="btn-primaire btn-submit-mobile"
+                                disabled="@_activiteDetail.EstComplete"
+                                @onclick="() => DemarrerInscription(_activiteDetail)">
+                            @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
+                        </button>
+                    </div>
+
+                    <!-- BONUS : Ajouter au calendrier -->
+                    <div class="agenda-box-section">
+                        <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
+                        <div class="agenda-btns-wrap">
+                            <a href="@ObtenirLienGoogleCalendar(_activiteDetail)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
+                                Google Agenda
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- BONUS : Suggestions d'activités similaires -->
+                    @{
+                        var similaires = ObtenirActivitesSimilaires(_activiteDetail);
+                    }
+                    @if (similaires.Any())
+                    {
+                        <div class="similaires-box-section">
+                            <h4>@(SessionState.EstAnglais ? "Similar activities you might like:" : "Activités similaires qui pourraient vous intéresser :")</h4>
+                            <div class="similaires-grid">
+                                @foreach (var sim in similaires)
+                                {
+                                    <div class="similaire-card" @onclick="() => OuvrirDetailsActivite(sim)">
+                                        <img src="@sim.ImageUrl" alt="@sim.Titre" class="similaire-thumb" />
+                                        <div class="similaire-info">
+                                            <strong>@sim.Titre</strong>
+                                            <small>@sim.PlageHoraireTexte</small>
+                                            <span class="similaire-places">@sim.PlacesRestantes place(s) dispo.</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
                 </div>
             </section>
         </main>
@@ -124,14 +262,67 @@
     {
         <!-- Bannière Hero Photo V3R -->
         <div class="hero-banner">
-            <span class="hero-tag">Activités et loisirs</span>
-            <h1 class="hero-title">Calendrier des activités</h1>
+            <span class="hero-tag">@(SessionState.EstAnglais ? "Activities & Leisure" : "Activités et loisirs")</span>
+            <h1 class="hero-title">@(SessionState.EstAnglais ? "Citizen Activities Calendar" : "Calendrier des activités")</h1>
         </div>
 
         <main class="main-body">
-            <h2 class="section-title">À venir près de chez vous</h2>
+            <!-- BONUS : Barre de Recherche en direct par mot-clé & Toggle Vue Grille / Carte -->
+            <div class="recherche-et-vue-ligne">
+                <div class="recherche-box">
+                    <input type="text"
+                           class="recherche-input"
+                           autocomplete="off"
+                           spellcheck="false"
+                           placeholder="@(SessionState.EstAnglais ? "Search by keyword, location, theme..." : "Rechercher par mot-clé, lieu, thème...")"
+                           value="@_rechercheTexte"
+                           @oninput="OnRechercheInput"
+                           aria-label="Rechercher une activité" />
+                    @if (!string.IsNullOrEmpty(_rechercheTexte))
+                    {
+                        <button type="button" class="recherche-clear-btn" @onclick='() => _rechercheTexte = string.Empty' title="Effacer la recherche">✕</button>
+                    }
+                </div>
 
-            <select class="category-select" @bind="_filtreSelectionne">
+                <div class="vue-toggle-group">
+                    <button type="button" class="vue-toggle-btn @(!_vueCarte ? "active" : "")" @onclick="() => BasculerVue(false)" title="@(SessionState.EstAnglais ? "List View" : "Vue Liste")" aria-label="Liste">
+                        @(SessionState.EstAnglais ? "List" : "Liste")
+                    </button>
+                    <button type="button" class="vue-toggle-btn vue-toggle-pin-btn @(_vueCarte ? "active" : "")" @onclick="() => CliquerBoutonCarte()" title="@(SessionState.EstAnglais ? "Interactive Map" : "Carte interactive")" aria-label="Carte interactive">
+                        <svg class="icon-pin-fb" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="button" class="btn-proximite-cta @(_filtreProximiteActif ? "active" : "")" @onclick="CliquerBoutonProximite" title="@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Click to revert to full list" : "Cliquer pour revenir à la liste complète") : (SessionState.EstAnglais ? "Find activities nearby" : "Trouver les activités à proximité"))">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="22" y1="12" x2="18" y2="12" />
+                        <line x1="6" y1="12" x2="2" y2="12" />
+                        <line x1="12" y1="6" x2="12" y2="2" />
+                        <line x1="12" y1="22" x2="12" y2="18" />
+                    </svg>
+                    <span>@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Nearby (Active) ✕" : "À proximité (Actif) ✕") : (SessionState.EstAnglais ? "Activities nearby" : "Activités à proximité"))</span>
+                </button>
+            </div>
+
+            @if (_filtreProximiteActif)
+            {
+                <div class="proximite-active-bar">
+                    <div class="proximite-active-info">
+                        <span class="proximite-active-dot">●</span>
+                        <span>@(SessionState.EstAnglais ? "Showing activities closest to your location." : "Affichage des activités les plus proches de chez vous.")</span>
+                    </div>
+                    <button type="button" class="btn-reinitialiser-proximite" @onclick="() => _filtreProximiteActif = false" title="Revenir à la liste initiale">
+                        ✕ @(SessionState.EstAnglais ? "Back to initial list" : "Revenir à la liste initiale")
+                    </button>
+                </div>
+            }
+
+            <h2 class="section-title" style="margin-top: 18px;">@(SessionState.EstAnglais ? "Activity Categories" : "Catégories d'activités")</h2>
+
+            <select class="category-select" @bind="_filtreSelectionne" aria-label="Sélectionner une catégorie">
                 @foreach (var cat in _categories)
                 {
                     <option value="@cat">@cat</option>
@@ -148,21 +339,47 @@
                 }
             </div>
 
-            <div class="activities-grid">
-                @foreach (var act in ActivitesFiltrees)
+            @if (_vueCarte)
+            {
+                <!-- BONUS : Vue Carte Interactive OpenStreetMap Leaflet -->
+                <div class="carte-interactive-container">
+                    <div id="carte-activites-v3r" class="leaflet-map-box"></div>
+                    <small class="carte-interactive-legend">
+                        @(SessionState.EstAnglais ? "Click on pins to view activity details and register." : "Cliquez sur un marqueur pour consulter les détails et vous inscrire.")
+                    </small>
+                </div>
+            }
+            else
+            {
+                @if (!ActivitesFiltrees.Any())
                 {
-                    <CarteActivite Activite="act"
-                                   OnDetails="act => _activiteDetail = act"
-                                   OnInscription="DemarrerInscription" />
+                    <div class="no-results-box">
+                        <p>@(SessionState.EstAnglais ? "No activity found for the current selection." : "Aucune activité trouvée pour la sélection en cours.")</p>
+                        <button type="button" class="btn-secondaire" @onclick='() => { _filtreSelectionne = "Tous"; _rechercheTexte = string.Empty; }'>
+                            @(SessionState.EstAnglais ? "Reset search" : "Réinitialiser la recherche")
+                        </button>
+                    </div>
                 }
-            </div>
+                else
+                {
+                    <div class="activities-grid">
+                        @foreach (var act in ActivitesFiltrees)
+                        {
+                            <CarteActivite Activite="act"
+                                           LocalisationPartagee="@SessionState.LocalisationPartagee"
+                                           OnDetails="OuvrirDetailsActivite"
+                                           OnInscription="DemarrerInscription" />
+                        }
+                    </div>
+                }
+            }
         </main>
     }
 
     <!-- Footer Officiel Ville de Trois-Rivières -->
     <footer class="v3r-footer">
         <div class="footer-col-left">
-            <img src="/images/logo-v3r.png" alt="Trois-Rivières" class="footer-logo" />
+            <img src="/images/logo-v3r.svg" alt="Trois-Rivières" class="footer-logo" />
             <div class="footer-coords">
                 <div class="footer-org">Ville de Trois-Rivières</div>
                 <div>1325, place de l'Hôtel-de-Ville, C.P. 368</div>
@@ -174,17 +391,32 @@
         </div>
 
         <div class="footer-col-center">
-            <a href="#comms">› Communications</a>
-            <a href="#faq">› FAQ</a>
+            <a href="https://www.v3r.net/a-propos-de-la-ville/communications" target="_blank" rel="noopener noreferrer">› Communications</a>
+            <a href="https://www.v3r.net/faq" target="_blank" rel="noopener noreferrer">› FAQ</a>
         </div>
 
         <div class="footer-col-right">
             <div class="footer-social-icons">
-                <span>✉</span>
-                <span>f</span>
-                <span>📷</span>
-                <span>in</span>
-                <span>▶</span>
+                <a href="https://www.facebook.com/villedetroisrivieres" target="_blank" rel="noopener noreferrer" title="Facebook - Ville de Trois-Rivières" class="social-icon-link">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                </a>
+                <a href="https://www.instagram.com/v3r_officiel/" target="_blank" rel="noopener noreferrer" title="Instagram - Ville de Trois-Rivières" class="social-icon-link">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </a>
+                <a href="https://www.linkedin.com/company/ville-de-trois-rivieres" target="_blank" rel="noopener noreferrer" title="LinkedIn - Ville de Trois-Rivières" class="social-icon-link">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                    </svg>
+                </a>
+                <a href="https://www.youtube.com/@@villedetroisrivieres" target="_blank" rel="noopener noreferrer" title="YouTube - Ville de Trois-Rivières" class="social-icon-link">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                </a>
             </div>
             <div class="footer-bottom-links">
                 Intranet | Portail d'accès aux organismes | Politique de confidentialité
@@ -204,11 +436,22 @@
     private string _ongletActif = "avenir";
     private bool _vueAide = false;
     private bool _vueContact = false;
+    private string _rechercheTexte = string.Empty;
+    private bool _vueCarte = false;
+    private bool _afficherModalGeo = false;
+    private bool _demandeDepuisBoutonProximite = false;
+    private bool _filtreProximiteActif = false;
+    private bool _doitInitialiserMiniCarte = false;
+    private bool _afficherGrandeCarteLieu = false;
+    private bool _doitInitialiserGrandeCarte = false;
+
+    private double _userLatitude = 46.3432;
+    private double _userLongitude = -72.5429;
 
     private Activity _activiteAffiche = new();
     private Activity? _activiteDetail;
 
-    private bool EstSurAccueil => _activiteDetail == null && !_vueAide && !_vueContact;
+    private bool EstSurAccueil => _activiteDetail == null && !_vueAide && !_vueContact && !_afficherGrandeCarteLieu;
 
     private readonly List<string> _categories = new()
     {
@@ -216,27 +459,292 @@
         "Famille", "Festivals et événements", "Participation publique", "Sport", "Vie communautaire"
     };
 
-    private IEnumerable<Activity> ActivitesFiltrees
+    // Calcul en temps réel : filtré par catégorie et mot-clé, trié directement par date chronologique
+    private List<Activity> ActivitesFiltrees
     {
         get
         {
-            var liste = ServiceActivite.ObtenirTout().AsEnumerable();
+            var liste = ServiceActivite.ObtenirTout(_userLatitude, _userLongitude).AsEnumerable();
+
+            // 1. Filtrage par catégorie
             if (_filtreSelectionne != "Tous")
+            {
                 liste = liste.Where(x => x.Tags.Contains(_filtreSelectionne));
-            if (_ongletActif == "populaire")
-                liste = liste.OrderByDescending(x => (double)x.InscriptionsCount / x.CapaciteMax);
-            return liste;
+            }
+
+            // 2. Filtrage par mot-clé de recherche
+            if (!string.IsNullOrWhiteSpace(_rechercheTexte))
+            {
+                var q = _rechercheTexte.Trim().ToLowerInvariant();
+                liste = liste.Where(x =>
+                    x.Titre.ToLowerInvariant().Contains(q) ||
+                    x.Description.ToLowerInvariant().Contains(q) ||
+                    x.Adresse.ToLowerInvariant().Contains(q) ||
+                    x.Tags.Any(t => t.ToLowerInvariant().Contains(q)));
+            }
+
+            // 3. Rangement direct : si le filtre proximité est actif, tri par proximité
+            if (_filtreProximiteActif)
+            {
+                liste = liste.OrderBy(x => x.DistanceKm).ThenBy(x => x.Date);
+            }
+            else if (_ongletActif == "populaire")
+            {
+                liste = liste.OrderByDescending(x => (double)x.InscriptionsCount / x.CapaciteMax)
+                             .ThenBy(x => x.Date);
+            }
+            else
+            {
+                // Rangement automatique par date croissante (liste initiale)
+                liste = liste.OrderBy(x => x.Date).ThenBy(x => x.DistanceKm);
+            }
+
+            return liste.ToList();
         }
     }
 
     protected override void OnInitialized()
     {
-        _activiteAffiche = ServiceActivite.ObtenirAfficheAlea();
+        // Initialiser position selon l'état de session
+        _userLatitude = SessionState.UserLatitude;
+        _userLongitude = SessionState.UserLongitude;
+
+        // L'affiche flash promo apparaît uniquement au démarrage ou redémarrage complet de la page
+        if (!SessionState.PromoAfficheeOuFermee)
+        {
+            _activiteAffiche = ServiceActivite.ObtenirAfficheAlea();
+            _afficherPromo = true;
+            SessionState.PromoAfficheeOuFermee = true;
+        }
+        else
+        {
+            _afficherPromo = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_vueCarte)
+        {
+            await InitialiserCarteAsync();
+        }
+
+        if (_activiteDetail != null && _doitInitialiserMiniCarte)
+        {
+            _doitInitialiserMiniCarte = false;
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.defilerHautPage");
+            }
+            catch { }
+
+            await Task.Delay(150);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserMiniCarteLieu", "detail-mini-map-v3r", _activiteDetail.Latitude, _activiteDetail.Longitude, _activiteDetail.Titre);
+            }
+            catch
+            {
+                // Tolérance
+            }
+        }
+
+        if (_afficherGrandeCarteLieu && _doitInitialiserGrandeCarte && _activiteDetail != null)
+        {
+            _doitInitialiserGrandeCarte = false;
+            await Task.Delay(100);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserGrandeCarteLieu", "grande-carte-lieu-v3r", _activiteDetail.Latitude, _activiteDetail.Longitude, _activiteDetail.Titre, _activiteDetail.Adresse);
+            }
+            catch
+            {
+                // Tolérance
+            }
+        }
+    }
+
+    private void OuvrirGrandeCarteLieu()
+    {
+        if (_activiteDetail != null)
+        {
+            _afficherGrandeCarteLieu = true;
+            _doitInitialiserGrandeCarte = true;
+            StateHasChanged();
+        }
+    }
+
+    private void FermerGrandeCarteLieu()
+    {
+        _afficherGrandeCarteLieu = false;
+        _doitInitialiserGrandeCarte = false;
+        StateHasChanged();
+    }
+
+    private async Task OuvrirDetailsActivite(Activity act)
+    {
+        _activiteDetail = act;
+        _doitInitialiserMiniCarte = true;
+        StateHasChanged();
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("window.defilerHautPage");
+        }
+        catch { }
+    }
+
+    private async Task CliquerBoutonProximite()
+    {
+        if (_filtreProximiteActif)
+        {
+            // Déjà actif : un clic le désactive et revient à la liste initiale !
+            _filtreProximiteActif = false;
+            _vueCarte = false;
+            StateHasChanged();
+            return;
+        }
+
+        if (!SessionState.DemandeLocalisationTraitee && !SessionState.LocalisationPartagee)
+        {
+            _demandeDepuisBoutonProximite = true;
+            _afficherModalGeo = true;
+        }
+        else if (!SessionState.LocalisationPartagee)
+        {
+            _demandeDepuisBoutonProximite = true;
+            _afficherModalGeo = true;
+        }
+        else
+        {
+            // Déjà autorisé : activation du filtre
+            _filtreProximiteActif = true;
+            _vueCarte = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CliquerBoutonCarte()
+    {
+        _demandeDepuisBoutonProximite = false;
+        if (!SessionState.DemandeLocalisationTraitee && !SessionState.LocalisationPartagee)
+        {
+            _afficherModalGeo = true;
+        }
+        else
+        {
+            await BasculerVue(true);
+        }
+    }
+
+    private async Task AccepterGeolocalisation()
+    {
+        _afficherModalGeo = false;
+        SessionState.DemandeLocalisationTraitee = true;
+        SessionState.LocalisationPartagee = true;
+
+        try
+        {
+            var res = await JSRuntime.InvokeAsync<GpsResultDto>("window.obtenirPositionGps");
+            if (res != null && res.Success)
+            {
+                _userLatitude = res.Lat;
+                _userLongitude = res.Lon;
+                SessionState.UserLatitude = res.Lat;
+                SessionState.UserLongitude = res.Lon;
+            }
+        }
+        catch
+        {
+            // Position par défaut
+        }
+
+        if (_demandeDepuisBoutonProximite)
+        {
+            _demandeDepuisBoutonProximite = false;
+            _filtreProximiteActif = true;
+            _vueCarte = false; // Reste en vue liste pour voir les activités à proximité
+        }
+        else
+        {
+            await BasculerVue(true);
+        }
+        StateHasChanged();
+    }
+
+    private async Task RefuserGeolocalisation()
+    {
+        _afficherModalGeo = false;
+        SessionState.DemandeLocalisationTraitee = true;
+        SessionState.LocalisationPartagee = false;
+
+        if (!_demandeDepuisBoutonProximite)
+        {
+            await BasculerVue(true);
+        }
+        _demandeDepuisBoutonProximite = false;
+        StateHasChanged();
+    }
+
+    private async Task BasculerVue(bool carte)
+    {
+        _vueCarte = carte;
+        if (!_vueCarte)
+        {
+            // Clic sur "Liste" : désactive le filtre pour revenir à la liste complète
+            _filtreProximiteActif = false;
+        }
+        if (_vueCarte)
+        {
+            await Task.Delay(100);
+            await InitialiserCarteAsync();
+        }
+    }
+
+    private async Task InitialiserCarteAsync()
+    {
+        try
+        {
+            var points = ActivitesFiltrees.Select(a => new
+            {
+                id = a.Id,
+                titre = a.Titre,
+                date = a.PlageHoraireTexte,
+                lieu = a.Adresse,
+                lat = a.Latitude,
+                lon = a.Longitude,
+                places = a.PlacesRestantes,
+                estComplet = a.EstComplete,
+                tag = a.Tags.FirstOrDefault() ?? "Activité"
+            }).ToList();
+
+            await JSRuntime.InvokeVoidAsync("window.initialiserCarteActivites", "carte-activites-v3r", points, _userLatitude, _userLongitude);
+        }
+        catch
+        {
+            // Tolérance si Leaflet se charge
+        }
+    }
+
+    private void BasculerLangue()
+    {
+        SessionState.BasculerLangue();
+    }
+
+    private void OnRechercheInput(ChangeEventArgs e)
+    {
+        _rechercheTexte = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void FermerPromo()
+    {
+        _afficherPromo = false;
+        SessionState.PromoAfficheeOuFermee = true;
     }
 
     private void AfficherAccueil()
     {
         _activiteDetail = null;
+        _doitInitialiserMiniCarte = false;
         _vueAide = false;
         _vueContact = false;
         _ongletActif = "avenir";
@@ -258,12 +766,48 @@
 
     private void OuvrirInscriptionAffiche()
     {
-        _afficherPromo = false;
+        FermerPromo();
         DemarrerInscription(_activiteAffiche);
     }
 
     private void DemarrerInscription(Activity act)
     {
         Navigation.NavigateTo($"/inscription/{act.Id}");
+    }
+
+    private List<Activity> ObtenirActivitesSimilaires(Activity? actuelle)
+    {
+        if (actuelle == null) return new();
+        var categorie = actuelle.Tags.FirstOrDefault() ?? string.Empty;
+        return ServiceActivite.ObtenirTout(_userLatitude, _userLongitude)
+            .Where(a => a.Id != actuelle.Id && (string.IsNullOrEmpty(categorie) || a.Tags.Contains(categorie)))
+            .Take(3)
+            .ToList();
+    }
+
+    private string ObtenirLienGoogleCalendar(Activity? act)
+    {
+        if (act == null) return "#";
+        var debut = act.Date.ToString("yyyyMMddTHHmmss");
+        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
+        var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
+        var details = Uri.EscapeDataString(act.Description);
+        var lieu = Uri.EscapeDataString(act.Adresse);
+        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
+    }
+
+    private async Task TelechargerIcs(Activity? act)
+    {
+        if (act == null) return;
+        var debut = act.Date.ToString("yyyyMMddTHHmmss");
+        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
+        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.Titre, act.Description, act.Adresse, debut, fin);
+    }
+
+    public class GpsResultDto
+    {
+        public bool Success { get; set; }
+        public double Lat { get; set; }
+        public double Lon { get; set; }
     }
 }

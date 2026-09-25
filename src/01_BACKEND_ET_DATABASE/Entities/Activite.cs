@@ -66,5 +66,9 @@ public class Activite
 
     public string Tags { get; set; } = string.Empty;
 
+    // Coordonnées GPS pour le calcul de proximité et filtre par rayon (Trois-Rivières / Mauricie)
+    public double Latitude { get; set; } = 46.3432;
+    public double Longitude { get; set; } = -72.5429;
+
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

@@ -16,6 +16,9 @@ namespace EngagementCitoyen.Backend.DTOs
         public string Statut { get; set; } = string.Empty;
         public string? ImageRef { get; set; }
 
+        public double Latitude { get; set; } = 46.3432;
+        public double Longitude { get; set; } = -72.5429;
+
         // Fermeture automatique 24 heures avant le début
         public bool InscriptionsFermees { get; set; }
     }

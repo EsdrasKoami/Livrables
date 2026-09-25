@@ -4,10 +4,20 @@ namespace EngagementCitoyen.Web.Models;
 
 public class Inscription
 {
-    [Required(ErrorMessage = "Le prénom est obligatoire.")]
+    public const string NomRegexPattern = @"^[a-zA-ZÀ-ÿ\u00C0-\u017F]+([ '-][a-zA-ZÀ-ÿ\u00C0-\u017F]+)*$";
+    public const string CourrielRegexPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+    public const string TelephoneRegexPattern = @"^(\+?[0-9]{1,3}[-.\s]?)?(\(?[0-9]{3}\)?[-.\s]?)?[0-9]{3}[-.\s]?[0-9]{4}$";
+
+    [Required(ErrorMessage = "Le prénom est obligatoire.", AllowEmptyStrings = false)]
+    [MinLength(2, ErrorMessage = "Le prénom doit comporter au moins 2 caractères.")]
+    [MaxLength(50, ErrorMessage = "Le prénom ne doit pas dépasser 50 caractères.")]
+    [RegularExpression(NomRegexPattern, ErrorMessage = "Le prénom ne peut contenir que des lettres, tirets et apostrophes (pas de chiffres ni de caractères spéciaux).")]
     public string Prenom { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Le nom est obligatoire.")]
+    [Required(ErrorMessage = "Le nom est obligatoire.", AllowEmptyStrings = false)]
+    [MinLength(2, ErrorMessage = "Le nom doit comporter au moins 2 caractères.")]
+    [MaxLength(50, ErrorMessage = "Le nom ne doit pas dépasser 50 caractères.")]
+    [RegularExpression(NomRegexPattern, ErrorMessage = "Le nom ne peut contenir que des lettres, tirets et apostrophes (pas de chiffres ni de caractères spéciaux).")]
     public string Nom { get; set; } = string.Empty;
 
     public string NomComplet
@@ -22,10 +32,13 @@ public class Inscription
         }
     }
 
-    [Required(ErrorMessage = "L'adresse courriel est obligatoire.")]
-    [EmailAddress(ErrorMessage = "Veuillez entrer une adresse courriel valide.")]
+    [Required(ErrorMessage = "L'adresse courriel est obligatoire.", AllowEmptyStrings = false)]
+    [MaxLength(100, ErrorMessage = "L'adresse courriel ne doit pas dépasser 100 caractères.")]
+    [EmailAddress(ErrorMessage = "Veuillez entrer une adresse courriel valide (ex: citoyen@domaine.ca).")]
+    [RegularExpression(CourrielRegexPattern, ErrorMessage = "Veuillez entrer une adresse courriel valide (ex: citoyen@domaine.ca).")]
     public string Courriel { get; set; } = string.Empty;
 
-    // Non obligatoire dans le MVP
+    [MaxLength(20, ErrorMessage = "Le numéro de téléphone ne doit pas dépasser 20 caractères.")]
+    [RegularExpression(TelephoneRegexPattern, ErrorMessage = "Format de téléphone invalide (ex: 819-555-1234).")]
     public string? Telephone { get; set; }
 }

@@ -1,14 +1,22 @@
-﻿@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Models
 
 <article class="carte">
-    <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="carte-img" />
+    <div class="carte-img-container">
+        <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="carte-img" />
+        @if (LocalisationPartagee && Activite.DistanceKm <= 15)
+        {
+            <span class="badge-en-haut-proximite">À proximité</span>
+        }
+    </div>
 
     <div class="carte-corps">
-        <div class="tags">
-            @foreach (var t in Activite.Tags)
-            {
-                <span class="tag">@t</span>
-            }
+        <div class="tags-distance-ligne">
+            <div class="tags">
+                @foreach (var t in Activite.Tags)
+                {
+                    <span class="tag">@t</span>
+                }
+            </div>
         </div>
 
         <div class="titre-ligne">
@@ -28,11 +36,11 @@
         </div>
 
         <div class="info-ligne">
-            <span>📅 @Activite.PlageHoraireTexte</span>
+            <strong>Date :</strong> <span>@Activite.PlageHoraireTexte</span>
         </div>
 
         <div class="info-ligne">
-            <span>📍 @Activite.Adresse</span>
+            <strong>Lieu :</strong> <span>@Activite.Adresse</span>
         </div>
 
         <div class="actions">
@@ -51,6 +59,7 @@
 
 @code {
     [Parameter] public Activity Activite { get; set; } = new();
+    [Parameter] public bool LocalisationPartagee { get; set; } = false;
     [Parameter] public EventCallback<Activity> OnDetails { get; set; }
     [Parameter] public EventCallback<Activity> OnInscription { get; set; }
 }

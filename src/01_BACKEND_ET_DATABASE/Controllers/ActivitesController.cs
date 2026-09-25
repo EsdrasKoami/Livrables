@@ -147,6 +147,8 @@ public class ActivitesController : ControllerBase
             PlacesRestantes = placesRestantes,
             Statut = statutTexte,
             ImageRef = a.ImageRef,
+            Latitude = a.Latitude != 0 ? a.Latitude : 46.3432,
+            Longitude = a.Longitude != 0 ? a.Longitude : -72.5429,
             InscriptionsFermees = inscriptionsFermees
         };
 

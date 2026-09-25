@@ -34,6 +34,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ActiviteService>();
+builder.Services.AddScoped<SessionStateService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
 builder.Services.AddScoped(sp =>

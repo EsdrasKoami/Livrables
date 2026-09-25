@@ -1,4 +1,4 @@
-﻿@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Models
 
 @if (EstVisible && Activite != null)
 {
@@ -13,8 +13,8 @@
                 <p class="affiche-texte">@Activite.Description</p>
 
                 <div class="affiche-meta">
-                    <div>📅 @Activite.PlageHoraireTexte</div>
-                    <div>📍 @Activite.Adresse</div>
+                    <div><strong>Date :</strong> @Activite.PlageHoraireTexte</div>
+                    <div><strong>Lieu :</strong> @Activite.Adresse</div>
                 </div>
 
                 <div class="affiche-box-action">

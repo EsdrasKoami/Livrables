@@ -1,69 +1,169 @@
 @page "/activites/{Id:int}"
 @using EngagementCitoyen.Frontend.Services
 @using EngagementCitoyen.Shared.DTOs
+@using EngagementCitoyen.Web.Services
 @inject ActiviteApiClient ApiClient
 @inject NavigationManager Navigation
+@inject SessionStateService SessionState
+@inject IJSRuntime JSRuntime
 @rendermode InteractiveServer
 
 <PageTitle>Détails de l'activité - Ville de Trois-Rivières</PageTitle>
 
-<div class="container my-4" style="max-width: 800px;">
-    <button type="button" class="btn btn-outline-secondary mb-3" @onclick='() => Navigation.NavigateTo("/")'>
-        ← Retour au calendrier
-    </button>
-
-    @if (chargement)
-    {
-        <div class="d-flex align-items-center gap-2">
-            <div class="spinner-border text-primary" role="status"></div>
-            <span>Chargement des informations municipales en cours...</span>
-        </div>
-    }
-    else if (activite == null)
-    {
-        <div class="alert alert-danger" role="alert">
-            Activité introuvable ou indisponible.
-        </div>
-    }
-    else
-    {
-        <article class="fiche-activite card p-4 shadow-sm border-0">
-            @if (!string.IsNullOrEmpty(activite.ImageRef))
-            {
-                <img src="@activite.ImageRef" alt="@activite.Titre" class="card-img-top rounded mb-3" style="max-height: 350px; object-fit: cover;" />
-            }
-
-            <h1 class="h2 mb-3">@activite.Titre</h1>
-
-            <div class="mb-3 p-3 bg-light rounded">
-                <p class="mb-1"><strong>Lieu :</strong> @activite.Lieu</p>
-                <p class="mb-1"><strong>Date et heure :</strong> @activite.DateHeure.ToString("f")</p>
-                <p class="mb-1"><strong>Places restantes :</strong> @activite.PlacesRestantes / @activite.CapaciteMax</p>
-                <p class="mb-0">
-                    <strong>Statut :</strong> 
-                    <span class="badge @(activite.Statut == "Ouverte" ? "bg-success" : activite.Statut == "Complète" ? "bg-warning text-dark" : "bg-secondary")">
-                        @activite.Statut
-                    </span>
-                </p>
+<div class="app-shell">
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" />
             </div>
-
-            <h2 class="h5 mt-2">Description et consignes</h2>
-            <p class="description text-secondary">@activite.Description</p>
-
-            @if (activite.InscriptionsFermees)
-            {
-                <div class="alert alert-warning mt-3" role="alert">
-                    ⚠️ Les inscriptions sont fermées (délai de 24h atteint ou capacité maximale atteinte).
-                </div>
-            }
-            else
-            {
-                <button class="btn btn-primary mt-3" disabled="@(activite.PlacesRestantes <= 0)" @onclick='() => Navigation.NavigateTo($"/inscription/{activite.Id}")'>
-                    S'inscrire à cette activité
+            <nav class="desktop-nav">
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
                 </button>
-            }
-        </article>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+                <button type="button" class="lang-toggle-btn" @onclick="SessionState.BasculerLangue" title="Changer de langue / Switch language">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+            </nav>
+
+            <div class="header-right-mobile">
+                <button type="button" class="lang-toggle-btn-mobile" @onclick="SessionState.BasculerLangue">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
+                    @(_menuMobile ? "✕" : "☰")
+                </button>
+            </div>
+        </div>
+
+        @if (_menuMobile)
+        {
+            <nav class="mobile-drawer">
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+            </nav>
+        }
+    </header>
+
+    @if (_afficherGrandeCarte && activite != null)
+    {
+        <!-- Vue plein écran de la carte de lieu (Style Facebook Marketplace) -->
+        <div class="grande-carte-modal">
+            <header class="grande-carte-header">
+                <button type="button" class="grande-carte-btn-retour" @onclick="() => _afficherGrandeCarte = false" aria-label="Retour">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h2 class="grande-carte-titre">@activite.Titre</h2>
+                <div class="grande-carte-info-badge" title="OpenStreetMap">ℹ</div>
+            </header>
+            
+            <div id="grande-carte-lieu-detail" class="grande-carte-canvas"></div>
+
+            <div class="grande-carte-bottom-card">
+                <div class="grande-carte-bottom-info">
+                    <strong>@activite.Titre</strong>
+                    <p>@activite.Lieu</p>
+                    <small>@activite.DateHeure.ToString("f")</small>
+                </div>
+                @if (!activite.InscriptionsFermees && activite.PlacesRestantes > 0)
+                {
+                    <button type="button" class="btn-primaire btn-submit-mobile" @onclick='() => Navigation.NavigateTo($"/inscription/{activite.Id}")'>
+                        S'inscrire à cette activité
+                    </button>
+                }
+            </div>
+        </div>
     }
+
+    <main class="main-body" style="max-width: 800px; margin: 0 auto; width: 100%;">
+        <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
+            <span class="btn-retour-fleche">←</span> Retour au calendrier
+        </button>
+
+        @if (chargement)
+        {
+            <div style="display: flex; align-items: center; gap: 12px; padding: 40px; justify-content: center;">
+                <div class="spinner-border text-primary" role="status"></div>
+                <span style="font-weight: 600; color: #475569;">Chargement des informations municipales en cours...</span>
+            </div>
+        }
+        else if (activite == null)
+        {
+            <div class="error-banner">
+                Activité introuvable ou indisponible.
+            </div>
+        }
+        else
+        {
+            <article class="detail-card">
+                @if (!string.IsNullOrEmpty(activite.ImageRef))
+                {
+                    <img src="@activite.ImageRef" alt="@activite.Titre" class="detail-img" />
+                }
+
+                <div class="detail-content">
+                    <h1 class="section-title" style="margin-bottom: 12px;">@activite.Titre</h1>
+
+                    <div class="card-info-box" style="margin-bottom: 20px;">
+                        <p class="info-ligne"><strong>Date et heure :</strong> @activite.DateHeure.ToString("f")</p>
+                        <p class="info-ligne"><strong>Places restantes :</strong> <span class="recap-dispo">@activite.PlacesRestantes</span> / @activite.CapaciteMax</p>
+                        <p class="info-ligne" style="margin-bottom: 0;">
+                            <strong>Statut :</strong> 
+                            <span class="tag" style="background: @(activite.Statut == "Ouverte" ? "#d1fae5" : "#fee2e2"); color: @(activite.Statut == "Ouverte" ? "#065f46" : "#991b1b"); font-weight: 800;">
+                                @activite.Statut
+                            </span>
+                        </p>
+                    </div>
+
+                    <!-- Section LIEU avec mini-carte capsule style Facebook -->
+                    <div class="detail-section-lieu">
+                        <h3 class="detail-lieu-titre">Lieu</h3>
+                        <div class="detail-mini-map-capsule" @onclick="OuvrirGrandeCarte" title="Cliquer pour voir la carte agrandie">
+                            <div id="detail-mini-map-page" class="detail-mini-map-canvas"></div>
+                            <div class="detail-mini-map-badge-info" title="OpenStreetMap">ℹ</div>
+                        </div>
+                        <p class="detail-lieu-adresse">@activite.Lieu</p>
+                    </div>
+
+                    <h2 style="font-size: 1.3rem; margin: 16px 0 8px 0;">Description et consignes</h2>
+                    <p style="color: #475569; line-height: 1.6; margin-bottom: 24px;">@activite.Description</p>
+
+                    @if (activite.InscriptionsFermees)
+                    {
+                        <div class="error-banner" style="background: #fffbeb; border-color: #f59e0b; color: #b45309;">
+                            ⚠️ Les inscriptions sont fermées (délai de 24h atteint ou capacité maximale atteinte).
+                        </div>
+                    }
+                    else
+                    {
+                        <button class="btn-primaire btn-submit-mobile" disabled="@(activite.PlacesRestantes <= 0)" @onclick='() => Navigation.NavigateTo($"/inscription/{activite.Id}")'>
+                            S'inscrire à cette activité
+                        </button>
+                    }
+                </div>
+            </article>
+        }
+    </main>
 </div>
 
 @code {
@@ -72,10 +172,46 @@
 
     private ActiviteDetailDto? activite;
     private bool chargement = true;
+    private bool _afficherGrandeCarte = false;
+    private bool _doitInitMini = false;
+    private bool _doitInitGrande = false;
+    private bool _menuMobile = false;
 
     protected override async Task OnInitializedAsync()
     {
         activite = await ApiClient.ObtenirDetailAsync(Id);
         chargement = false;
+        _doitInitMini = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (activite != null && _doitInitMini)
+        {
+            _doitInitMini = false;
+            await Task.Delay(150);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserMiniCarteLieu", "detail-mini-map-page", activite.Latitude, activite.Longitude, activite.Titre);
+            }
+            catch { }
+        }
+
+        if (activite != null && _afficherGrandeCarte && _doitInitGrande)
+        {
+            _doitInitGrande = false;
+            await Task.Delay(100);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserGrandeCarteLieu", "grande-carte-lieu-detail", activite.Latitude, activite.Longitude, activite.Titre, activite.Lieu);
+            }
+            catch { }
+        }
+    }
+
+    private void OuvrirGrandeCarte()
+    {
+        _afficherGrandeCarte = true;
+        _doitInitGrande = true;
     }
 }

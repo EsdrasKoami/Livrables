@@ -19,16 +19,15 @@ public class ActiviteService
     }
 
     /// <summary>
-    /// Récupère la liste réelle des activités depuis la base de données
+    /// Récupère la liste réelle des activités depuis la base de données avec calcul de distance
     /// </summary>
-    public List<Activity> ObtenirTout()
+    public List<Activity> ObtenirTout(double userLat = 46.3432, double userLon = -72.5429)
     {
         var maintenant = DateTime.UtcNow;
 
         var entites = _context.Activites
             .AsNoTracking()
             .Include(a => a.Inscriptions)
-            .OrderBy(a => a.DateHeure)
             .ToList();
 
         return entites.Select(a =>
@@ -36,6 +35,8 @@ public class ActiviteService
             int count = a.Inscriptions.Count(i =>
                 i.Statut == StatutInscription.Confirmee ||
                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant));
+
+            double dist = CalculerDistanceKm(userLat, userLon, a.Latitude, a.Longitude);
 
             return new Activity
             {
@@ -48,9 +49,29 @@ public class ActiviteService
                 CapaciteMax = a.CapaciteMax,
                 InscriptionsCount = count,
                 ImageUrl = a.ImageRef ?? string.Empty,
-                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList()
+                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList(),
+                Latitude = a.Latitude,
+                Longitude = a.Longitude,
+                DistanceKm = dist
             };
-        }).ToList();
+        })
+        .OrderBy(a => a.Date) // Tri chronologique par défaut (1er oct avant 26 oct)
+        .ToList();
+    }
+
+    /// <summary>
+    /// Calcule la distance orthodromique en kilomètres (Formule de Haversine)
+    /// </summary>
+    public static double CalculerDistanceKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double R = 6371.0; // Rayon moyen de la Terre en km
+        var dLat = (lat2 - lat1) * Math.PI / 180.0;
+        var dLon = (lon2 - lon1) * Math.PI / 180.0;
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        return Math.Round(R * c, 1);
     }
 
     /// <summary>
@@ -86,8 +107,15 @@ public class ActiviteService
         if (placesOccupees >= activite.CapaciteMax)
             throw new InvalidOperationException("Désolé, l'activité vient d'afficher complet.");
 
-        // Recherche ou création du citoyen
-        var courrielNorm = (courriel ?? "citoyen@v3r.local").Trim().ToLower();
+        // Assainissement et validation des entrées citoyen
+        if (string.IsNullOrWhiteSpace(courriel) || !System.Text.RegularExpressions.Regex.IsMatch(courriel.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            throw new ArgumentException("L'adresse courriel fournie est invalide.", nameof(courriel));
+
+        var nomSaisi = nomComplet?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(nomSaisi) || nomSaisi.Length < 2 || nomSaisi.Length > 100)
+            throw new ArgumentException("Le nom fourni est obligatoire et doit comporter entre 2 et 100 caractères.", nameof(nomComplet));
+
+        var courrielNorm = courriel.Trim().ToLower();
         var citoyen = _context.Citoyens.FirstOrDefault(c => c.Courriel == courrielNorm);
 
         // Unicité de l'inscription
@@ -98,8 +126,7 @@ public class ActiviteService
 
         if (citoyen == null)
         {
-            var source = !string.IsNullOrWhiteSpace(nomComplet) ? nomComplet.Trim() : "Citoyen Trifluvien";
-            var parts = source.Split(' ', 2);
+            var parts = nomSaisi.Split(' ', 2);
             string prenom = parts[0].Trim();
             string nom = parts.Length > 1 ? parts[1].Trim() : prenom;
 

@@ -9,26 +9,40 @@ public static class InitialiseurDb
 {
     public static void Initialiser(AppDbContext context)
     {
-        // Auto-réparation du schéma SQLite : garantit que les colonnes DateHeure, Lieu, ImageRef existent
+        // Auto-réparation du schéma SQLite : garantit que toutes les colonnes requises (Latitude, Longitude, DateHeure, etc.) existent
         try
         {
             context.Database.EnsureCreated();
-            _ = context.Activites.Select(a => a.DateHeure).FirstOrDefault();
+            // Teste la présence réelle de toutes les colonnes en base
+            _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef }).FirstOrDefault();
         }
         catch
         {
-            // Si un ancien fichier .db avec un schéma obsolète était présent, le réinitialiser proprement
-            context.Database.EnsureDeleted();
+            // Si le schéma SQLite est antérieur (ex: colonnes Latitude/Longitude manquantes), réinitialiser proprement
+            try
+            {
+                context.Database.EnsureDeleted();
+            }
+            catch { }
+
             context.Database.EnsureCreated();
         }
 
-        // Si des activités existent déjà, on ne réinsère pas
-        if (context.Activites.Any())
+        // Si des activités avec les nouvelles coordonnées existent déjà (>= 10), on ne réinsère pas
+        if (context.Activites.Count() >= 10)
         {
             return;
         }
 
-        // 1. Activités riches et réalistes pour la Ville de Trois-Rivières
+        // Nettoyage pour insérer la liste complète des activités géolocalisées
+        if (context.Activites.Any())
+        {
+            context.Inscriptions.RemoveRange(context.Inscriptions);
+            context.Activites.RemoveRange(context.Activites);
+            context.SaveChanges();
+        }
+
+        // 1. Activités riches et réalistes pour la Ville de Trois-Rivières et la Mauricie
         var activites = new List<Activite>
         {
             new Activite
@@ -40,7 +54,9 @@ public static class InitialiseurDb
                 Adresse = "Amphithéâtre Cogeco, 100 Avenue des Draveurs, Trois-Rivières",
                 CapaciteMax = 150,
                 ImageUrl = "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Festivals et événements,Musique"
+                Tags = "Culture,Festivals et événements,Musique",
+                Latitude = 46.3475,
+                Longitude = -72.5332 // ~0.9 km du centre
             },
             new Activite
             {
@@ -51,7 +67,9 @@ public static class InitialiseurDb
                 Adresse = "Parc Laviolette, Rue Notre-Dame Ouest, Trois-Rivières",
                 CapaciteMax = 40,
                 ImageUrl = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
-                Tags = "Environnement,Vie communautaire,Écologie"
+                Tags = "Environnement,Vie communautaire,Écologie",
+                Latitude = 46.3155,
+                Longitude = -72.5855 // ~4.5 km du centre
             },
             new Activite
             {
@@ -62,7 +80,9 @@ public static class InitialiseurDb
                 Adresse = "Bibliothèque Gatien-Lapointe, 520 Rue Cécile, Trois-Rivières",
                 CapaciteMax = 35,
                 ImageUrl = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80",
-                Tags = "Bibliothèques,Famille,Jeunesse"
+                Tags = "Bibliothèques,Famille,Jeunesse",
+                Latitude = 46.3530,
+                Longitude = -72.5620 // ~1.8 km du centre
             },
             new Activite
             {
@@ -73,7 +93,9 @@ public static class InitialiseurDb
                 Adresse = "Centre d'événements, 1620 Rue Notre-Dame Centre, Trois-Rivières",
                 CapaciteMax = 80,
                 ImageUrl = "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80",
-                Tags = "Développement économique,Affaires,Conférence"
+                Tags = "Développement économique,Affaires,Conférence",
+                Latitude = 46.3440,
+                Longitude = -72.5410 // ~0.2 km du centre
             },
             new Activite
             {
@@ -84,7 +106,9 @@ public static class InitialiseurDb
                 Adresse = "Parc Portuaire, Rue du Fleuve, Trois-Rivières",
                 CapaciteMax = 300,
                 ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
-                Tags = "Festivals et événements,Culture,Grand public"
+                Tags = "Festivals et événements,Culture,Grand public",
+                Latitude = 46.3421,
+                Longitude = -72.5385 // ~0.4 km du centre
             },
             new Activite
             {
@@ -95,7 +119,9 @@ public static class InitialiseurDb
                 Adresse = "Île Saint-Quentin, Trois-Rivières",
                 CapaciteMax = 25,
                 ImageUrl = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
-                Tags = "Sport,Plein air,Nautique"
+                Tags = "Sport,Plein air,Nautique",
+                Latitude = 46.3550,
+                Longitude = -72.5250 // ~2.0 km du centre
             },
             new Activite
             {
@@ -106,7 +132,9 @@ public static class InitialiseurDb
                 Adresse = "Atelier des Métiers d'Art, 1425 Place de l'Hôtel-de-Ville",
                 CapaciteMax = 15,
                 ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Artisanat,Créativité"
+                Tags = "Culture,Artisanat,Créativité",
+                Latitude = 46.3432,
+                Longitude = -72.5429 // ~0.0 km du centre
             },
             new Activite
             {
@@ -117,7 +145,61 @@ public static class InitialiseurDb
                 Adresse = "Salle du Conseil, Hôtel de Ville, Trois-Rivières",
                 CapaciteMax = 100,
                 ImageUrl = "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80",
-                Tags = "Démocratie citoyenne,Urbanisme,Participation"
+                Tags = "Participation publique,Urbanisme,Vie communautaire",
+                Latitude = 46.3432,
+                Longitude = -72.5429 // ~0.0 km du centre
+            },
+            new Activite
+            {
+                Titre = "Fête des lumières et concert au Sanctuaire",
+                Description = "Illuminations féériques et concert d'orgue et violon au bord de l'eau. Visite guidée nocturne des jardins.",
+                DateDebut = DateTime.UtcNow.AddDays(15).Date.AddHours(19).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(15).Date.AddHours(22),
+                Adresse = "Sanctuaire Notre-Dame-du-Cap, 626 Rue Notre-Dame Est, Cap-de-la-Madeleine",
+                CapaciteMax = 200,
+                ImageUrl = "https://images.unsplash.com/photo-1519751138087-5bf79df62d5b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Festivals et événements,Patrimoine",
+                Latitude = 46.3688,
+                Longitude = -72.4975 // ~4.8 km du centre
+            },
+            new Activite
+            {
+                Titre = "Randonnée historique et contes au Moulin Seigneurial",
+                Description = "Parcours pédestre d'interprétation dans la forêt seigneuriale suivi d'une dégustation de pain artisanal cuit au four d'époque.",
+                DateDebut = DateTime.UtcNow.AddDays(20).Date.AddHours(13).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(20).Date.AddHours(16).AddMinutes(30),
+                Adresse = "Moulin seigneurial, 10500 Chemin Sainte-Marguerite, Pointe-du-Lac",
+                CapaciteMax = 45,
+                ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Plein air,Vie communautaire",
+                Latitude = 46.2890,
+                Longitude = -72.6840 // ~13.5 km du centre
+            },
+            new Activite
+            {
+                Titre = "Circuit d'escalade et découverte à la Cité de l'Énergie",
+                Description = "Journée aventure famille et ados : tyrolienne panoramique et ateliers interactifs sur les sciences et l'hydroélectricité.",
+                DateDebut = DateTime.UtcNow.AddDays(22).Date.AddHours(10),
+                DateFin = DateTime.UtcNow.AddDays(22).Date.AddHours(16),
+                Adresse = "Cité de l'Énergie, 1000 Avenue de la Cité de l'Énergie, Shawinigan",
+                CapaciteMax = 60,
+                ImageUrl = "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sport,Famille,Développement économique",
+                Latitude = 46.5380,
+                Longitude = -72.7530 // ~28.5 km du centre
+            },
+            new Activite
+            {
+                Titre = "Safari photo et observation de la faune boréale",
+                Description = "Excursion guidée par un naturaliste au cœur de la forêt laurentienne : observation des oiseaux migrateurs et du castor.",
+                DateDebut = DateTime.UtcNow.AddDays(30).Date.AddHours(8).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(30).Date.AddHours(14),
+                Adresse = "Parc national de la Mauricie, Secteur Saint-Jean-des-Piles",
+                CapaciteMax = 30,
+                ImageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+                Tags = "Environnement,Plein air,Faune",
+                Latitude = 46.7450,
+                Longitude = -72.7750 // ~48.0 km du centre (proche du max de 50 km)
             }
         };
 
