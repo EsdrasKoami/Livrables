@@ -31,30 +31,55 @@ Ce projet implémente un babillard municipal interactif permettant la consultati
 * [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 * [Visual Studio 2022](https://visualstudio.microsoft.com/) ou [VS Code / Rider]
 
-### Procédure de lancement
-1. **Cloner le dépôt :**
+### Démarrage ultra-rapide (Double-clic)
+
+* **Sous Windows** : Double-cliquez simplement sur le fichier **`lancer.bat`** à la racine du projet.
+  > Le script compile le projet, lance le serveur ASP.NET Core et ouvre automatiquement votre navigateur sur **http://localhost:5229**.
+* **Sous Linux / macOS / Git Bash** :
+  ```bash
+  chmod +x lancer.sh && ./lancer.sh
+  ```
+
+---
+
+### Procédure de lancement (Ligne de commande manuelle)
+
+1. **Ouvrir un terminal** à la racine du projet (`Projet-V3R`) :
    ```bash
-   git clone [https://github.com/](https://github.com/)[organisation-ou-user]/EngagementCitoyenTR.git
-   cd EngagementCitoyenTR
-Restaurer les packages NuGet :
+   cd c:\Lab\ProjetV3R\Projet-V3R
+   ```
 
-Bash
-dotnet restore
-Appliquer les migrations de base de données :
+2. **Lancer le projet :**
+   ```bash
+   dotnet run --project src/03_FRONTEND_CITOYEN
+   ```
+   *(La base de données SQLite `EngagementCitoyen.db` et les données de test sont automatiquement créées et alimentées au premier démarrage)*
 
-Bash
-dotnet ef database update --project src/EngagementCitoyen.Infrastructure --startup-project src/EngagementCitoyen.Web
-Lancer l'application :
+3. **Ou se placer directement dans le dossier frontend :**
+   ```bash
+   cd src/03_FRONTEND_CITOYEN
+   dotnet run
+   ```
 
-Bash
-dotnet run --project src/EngagementCitoyen.Web
-Accéder à l'interface via l'URL locale indiquée dans la console (ex: https://localhost:5001 ou http://localhost:5000).
+4. **Accéder à l'application dans votre navigateur :**
+   * **Portail citoyen Blazor :** [http://localhost:5229](http://localhost:5229)
+   * **Documentation Swagger API :** [http://localhost:5229/swagger](http://localhost:5229/swagger)
 
-🧪 Exécution des Tests
-Pour exécuter la suite de tests unitaires (règles de calcul de capacité, validations des courriels et blocages 24 h) :
+---
 
-Bash
-dotnet test tests/EngagementCitoyen.Tests
+### Lancement avec Visual Studio 2022
+1. Ouvrir le fichier solution `EngagementCitoyen.sln` dans Visual Studio.
+2. Définir le projet `EngagementCitoyen.web` comme **Projet de démarrage** (Clic droit > *Définir comme projet de démarrage*).
+3. Appuyer sur **F5** (ou `Ctrl + F5`) pour exécuter.
+
+---
+
+## 🧪 Tests & Qualité (Module 4)
+La suite de tests unitaires et d'intégration (xUnit / Moq) pour les règles d'affaires de capacité, les validations de courriel et le délai de 24 h est prise en charge dans le cadre du module QA / Admin (Jérémy Beausoleil).
+```bash
+# Commande type pour lancer les tests une fois le projet de test configuré :
+dotnet test
+```
 
 🤖 Journal d'Utilisation de l'Intelligence Artificielle (Gouvernance & Transparence)
 Conformément aux exigences du cadre pédagogique, l'utilisation des outils d'IA générative (ChatGPT, Claude, GitHub Copilot) a servi d'accélérateur technique. L'intégralité du code produit a été validée, comprise et testée par les membres de l'équipe.

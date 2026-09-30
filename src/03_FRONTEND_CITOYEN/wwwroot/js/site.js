@@ -1,0 +1,250 @@
+// Fonctions interactives citoyennes Ville de Trois-Rivières
+
+// 1. Génération et téléchargement de fichier .ics pour calendrier (Outlook, Apple, Thunderbird)
+window.telechargerFichierIcs = function (titre, description, lieu, dateDebutStr, dateFinStr) {
+    function formaterDateIcs(dStr) {
+        var d = new Date(dStr);
+        if (isNaN(d.getTime())) d = new Date();
+        return d.toISOString().replace(/-|:|\.\d+/g, "");
+    }
+
+    var start = formaterDateIcs(dateDebutStr);
+    var end = formaterDateIcs(dateFinStr || dateDebutStr);
+
+    var icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ville de Trois-Rivieres//Engagement Citoyen//FR",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        "UID:" + Date.now() + "@v3r.net",
+        "DTSTAMP:" + start,
+        "DTSTART:" + start,
+        "DTEND:" + end,
+        "SUMMARY:" + (titre || "Activité municipale"),
+        "DESCRIPTION:" + (description || "").replace(/\n/g, "\\n"),
+        "LOCATION:" + (lieu || "Trois-Rivières, QC"),
+        "STATUS:CONFIRMED",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n");
+
+    var blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    var link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.setAttribute("download", (titre ? titre.replace(/[^a-z0-9]/gi, '_') : "activite_v3r") + ".ics");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
+
+// 2. Initialisation de la carte interactive Leaflet OpenStreetMap
+var _leafletMapInstance = null;
+window.initialiserCarteActivites = function (elementId, activites, userLat, userLon) {
+    var container = document.getElementById(elementId);
+    if (!container || typeof L === 'undefined') return;
+
+    if (_leafletMapInstance) {
+        _leafletMapInstance.remove();
+        _leafletMapInstance = null;
+    }
+
+    var lat = userLat || 46.3432;
+    var lon = userLon || -72.5429;
+
+    _leafletMapInstance = L.map(elementId).setView([lat, lon], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap & Ville de Trois-Rivières'
+    }).addTo(_leafletMapInstance);
+
+    // Marqueur position utilisateur
+    var userIcon = L.divIcon({
+        className: 'custom-user-pin',
+        html: '<div style="background:#003366;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.3);font-size:12px;">★</div>',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+    });
+    L.marker([lat, lon], { icon: userIcon }).addTo(_leafletMapInstance)
+        .bindPopup('<strong>Votre secteur sélectionné</strong>');
+
+    // Marqueurs activités
+    if (activites && activites.length) {
+        activites.forEach(function (act) {
+            var actLat = act.lat || act.latitude;
+            var actLon = act.lon || act.longitude;
+            if (!actLat || !actLon) return;
+
+            var placesDispo = (act.places !== undefined) ? act.places : (act.placesRestantes || 0);
+            var isComplet = act.estComplet || act.estComplete || (placesDispo <= 0);
+            var dateStr = act.date || act.plageHoraireTexte || '';
+            var adresseStr = act.lieu || act.adresse || '';
+
+            var actIcon = L.divIcon({
+                className: 'custom-act-pin',
+                html: '<div style="background:#0076d5;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-size:11px;font-weight:bold;">' + (placesDispo > 0 ? placesDispo : '0') + '</div>',
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            var popupHtml = '<div style="font-family:sans-serif;min-width:180px;">' +
+                '<h4 style="margin:0 0 6px 0;font-size:14px;color:#0f172a;">' + act.titre + '</h4>' +
+                '<p style="margin:0 0 4px 0;font-size:12px;color:#475569;">' + dateStr + '</p>' +
+                '<p style="margin:0 0 8px 0;font-size:12px;color:#64748b;">' + adresseStr + '</p>' +
+                '<div style="font-size:12px;font-weight:bold;color:' + (isComplet ? '#dc2626' : '#059669') + ';margin-bottom:8px;">' +
+                (isComplet ? 'COMPLET' : placesDispo + ' place(s) dispo.') +
+                '</div>' +
+                '<a href="/inscription/' + act.id + '" style="display:inline-block;padding:5px 12px;background:#003366;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;">' +
+                (isComplet ? 'Voir détails' : "S'inscrire") +
+                '</a>' +
+                '</div>';
+
+            L.marker([actLat, actLon], { icon: actIcon })
+                .addTo(_leafletMapInstance)
+                .bindPopup(popupHtml);
+        });
+    }
+
+    setTimeout(function () {
+        if (_leafletMapInstance) _leafletMapInstance.invalidateSize();
+    }, 200);
+};
+
+// 3. Mini-carte capsule "Lieu" style Facebook pour la fiche détaillée
+var _miniMapInstance = null;
+window.initialiserMiniCarteLieu = function (elementId, lat, lon, titre) {
+    var container = document.getElementById(elementId);
+    if (!container || typeof L === 'undefined') return;
+
+    if (_miniMapInstance) {
+        _miniMapInstance.remove();
+        _miniMapInstance = null;
+    }
+
+    var targetLat = lat || 46.3432;
+    var targetLon = lon || -72.5429;
+
+    _miniMapInstance = L.map(elementId, {
+        zoomControl: false,
+        attributionControl: false,
+        dragging: true,
+        scrollWheelZoom: false,
+        touchZoom: true
+    }).setView([targetLat, targetLon], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18
+    }).addTo(_miniMapInstance);
+
+    // Cercle bleu transparent style Facebook
+    L.circle([targetLat, targetLon], {
+        color: '#3b82f6',
+        fillColor: '#60a5fa',
+        fillOpacity: 0.3,
+        weight: 2,
+        radius: 700
+    }).addTo(_miniMapInstance);
+
+    // Point central subtil
+    var pinIcon = L.divIcon({
+        className: 'custom-lieu-pin',
+        html: '<div style="background:#1d4ed8;width:12px;height:12px;border-radius:50%;border:2px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>',
+        iconSize: [12, 12],
+        iconAnchor: [6, 6]
+    });
+    L.marker([targetLat, targetLon], { icon: pinIcon }).addTo(_miniMapInstance);
+
+    setTimeout(function () {
+        if (_miniMapInstance) _miniMapInstance.invalidateSize();
+    }, 200);
+};
+
+// 4. Demande de géolocalisation HTML5 sécurisée
+window.obtenirPositionGps = function () {
+    return new Promise(function (resolve) {
+        if (!navigator.geolocation) {
+            resolve({ success: false, lat: 46.3432, lon: -72.5429 });
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                resolve({
+                    success: true,
+                    lat: position.coords.latitude,
+                    lon: position.coords.longitude
+                });
+            },
+            function () {
+                resolve({ success: false, lat: 46.3432, lon: -72.5429 });
+            },
+            { timeout: 8000, enableHighAccuracy: true }
+        );
+    });
+};
+
+// 5. Défilement immédiat vers le haut de la page
+window.defilerHautPage = function () {
+    try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        document.body.scrollTop = 0;
+        if (document.documentElement) {
+            document.documentElement.scrollTop = 0;
+        }
+    } catch (e) {
+        window.scrollTo(0, 0);
+    }
+};
+
+// 6. Grande carte plein écran "Lieu" style Facebook Marketplace
+var _grandeCarteInstance = null;
+window.initialiserGrandeCarteLieu = function (elementId, lat, lon, titre, adresse) {
+    var container = document.getElementById(elementId);
+    if (!container || typeof L === 'undefined') return;
+
+    if (_grandeCarteInstance) {
+        _grandeCarteInstance.remove();
+        _grandeCarteInstance = null;
+    }
+
+    var targetLat = lat || 46.3432;
+    var targetLon = lon || -72.5429;
+
+    _grandeCarteInstance = L.map(elementId, {
+        zoomControl: true,
+        attributionControl: false
+    }).setView([targetLat, targetLon], 15);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(_grandeCarteInstance);
+
+    // Cercle bleu transparent
+    L.circle([targetLat, targetLon], {
+        radius: 350,
+        color: '#0064e0',
+        fillColor: '#0064e0',
+        fillOpacity: 0.15,
+        weight: 1.5
+    }).addTo(_grandeCarteInstance);
+
+    // Point central bleu style Facebook
+    var pinIcon = L.divIcon({
+        className: 'custom-lieu-pin-large',
+        html: '<div style="background:#0064e0;width:18px;height:18px;border-radius:50%;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+
+    var marker = L.marker([targetLat, targetLon], { icon: pinIcon }).addTo(_grandeCarteInstance);
+    if (titre) {
+        marker.bindPopup('<div style="font-family:sans-serif;font-size:13px;"><strong>' + titre + '</strong><br><span style="color:#64748b;">' + (adresse || '') + '</span></div>').openPopup();
+    }
+
+    setTimeout(function () {
+        if (_grandeCarteInstance) _grandeCarteInstance.invalidateSize();
+    }, 200);
+};
+
+

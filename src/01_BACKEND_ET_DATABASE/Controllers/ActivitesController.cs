@@ -1,0 +1,216 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using EngagementCitoyen.Backend.Data;
+using EngagementCitoyen.Backend.DTOs;
+using EngagementCitoyen.Backend.Entities;
+using EngagementCitoyen.Backend.Enums;
+
+namespace EngagementCitoyen.Backend.Controllers;
+
+[ApiController]
+[Route("api/activites")]
+[Route("api/activities")]
+public class ActivitesController : ControllerBase
+{
+    private readonly AppDbContext _context;
+
+    public ActivitesController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: api/activites (ou api/activities)
+    [HttpGet]
+    [ProducesResponseType(typeof(List<ActiviteDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll()
+    {
+        var maintenant = DateTime.UtcNow;
+
+        var activites = await _context.Activites
+            .AsNoTracking()
+            .Select(a => new
+            {
+                Entite = a,
+                InscriptionsCount = a.Inscriptions.Count(i =>
+                    i.Statut == StatutInscription.Confirmee ||
+                    (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant))
+            })
+            .ToListAsync();
+
+        var dtos = activites.Select(x =>
+        {
+            var a = x.Entite;
+            var count = x.InscriptionsCount;
+
+            // Détermination dynamique du statut selon le dictionnaire de données
+            string statutTexte;
+            if (a.Statut == StatutActivite.Annulee)
+            {
+                statutTexte = "Annulée";
+            }
+            else if (a.DateFin <= maintenant || a.DateHeure <= maintenant)
+            {
+                statutTexte = "Passée";
+            }
+            else if (count >= a.CapaciteMax)
+            {
+                statutTexte = "Complète";
+            }
+            else
+            {
+                statutTexte = "Ouverte";
+            }
+
+            return new ActiviteDto
+            {
+                Id = a.Id,
+                Titre = a.Titre,
+                Description = a.Description,
+                DateDebut = a.DateHeure,
+                DateFin = a.DateFin,
+                Adresse = a.Lieu,
+                CapaciteMax = a.CapaciteMax,
+                InscriptionsCount = count,
+                Statut = statutTexte,
+                ImageUrl = a.ImageRef ?? string.Empty,
+                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+            };
+        }).ToList();
+
+        return Ok(dtos);
+    }
+
+    // GET: api/activites/5 (ou api/activities/5)
+    // Retourne le DTO détaillé officiel (ActiviteDetailDto) selon le devis de la Ville
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(ActiviteDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var maintenant = DateTime.UtcNow;
+
+        var item = await _context.Activites
+            .AsNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new
+            {
+                Entite = a,
+                InscriptionsCount = a.Inscriptions.Count(i =>
+                    i.Statut == StatutInscription.Confirmee ||
+                    (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant))
+            })
+            .FirstOrDefaultAsync();
+
+        if (item == null)
+            return NotFound(new { message = $"Activité #{id} introuvable." });
+
+        var a = item.Entite;
+        var count = item.InscriptionsCount;
+
+        // Disponibilité en temps réel (Capacité - Inscriptions)
+        var placesRestantes = Math.Max(0, a.CapaciteMax - count);
+
+        // Détermination du statut de l'activité
+        string statutTexte;
+        if (a.Statut == StatutActivite.Annulee)
+        {
+            statutTexte = "Annulée";
+        }
+        else if (a.DateFin <= maintenant || a.DateHeure <= maintenant)
+        {
+            statutTexte = "Passée";
+        }
+        else if (placesRestantes <= 0)
+        {
+            statutTexte = "Complète";
+        }
+        else
+        {
+            statutTexte = "Ouverte";
+        }
+
+        // Fermeture automatique 24 heures avant le début
+        bool inscriptionsFermees = (a.DateHeure <= maintenant.AddHours(24)) ||
+                                   placesRestantes <= 0 ||
+                                   statutTexte == "Annulée" ||
+                                   statutTexte == "Passée";
+
+        var dto = new ActiviteDetailDto
+        {
+            Id = a.Id,
+            Titre = a.Titre,
+            Description = a.Description,
+            DateHeure = a.DateHeure,
+            Lieu = a.Lieu,
+            CapaciteMax = a.CapaciteMax,
+            PlacesRestantes = placesRestantes,
+            Statut = statutTexte,
+            ImageRef = a.ImageRef,
+            Latitude = a.Latitude != 0 ? a.Latitude : 46.3432,
+            Longitude = a.Longitude != 0 ? a.Longitude : -72.5429,
+            InscriptionsFermees = inscriptionsFermees
+        };
+
+        return Ok(dto);
+    }
+
+    // POST: api/activites
+    // Section 5 : Création d'activité avec journalisation obligatoire dans LogsAudit
+    [HttpPost]
+    [ProducesResponseType(typeof(ActiviteDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Create([FromBody] Activite activite)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        activite.Statut = StatutActivite.Ouverte;
+        _context.Activites.Add(activite);
+
+        // Section 5 : Horodatage de l'action critique dans LogsAudit
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Création d'activité",
+            EntiteConcernee = "Activité",
+            EntiteId = activite.Id,
+            Details = $"Création de l'activité '{activite.Titre}' au lieu '{activite.Lieu}' prévue pour le {activite.DateHeure:yyyy-MM-dd HH:mm}",
+            DateAction = DateTime.UtcNow,
+            Auteur = "Gestionnaire"
+        });
+
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetById), new { id = activite.Id }, activite);
+    }
+
+    // PUT: api/activites/5/annuler (et api/activities/5/cancel)
+    // Section 5 : Annulation d'activité avec journalisation obligatoire dans LogsAudit
+    [HttpPut("{id:int}/annuler")]
+    [HttpPut("{id:int}/cancel")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var activite = await _context.Activites.FindAsync(id);
+        if (activite == null)
+            return NotFound(new { message = $"Activité #{id} introuvable." });
+
+        activite.Statut = StatutActivite.Annulee;
+
+        // Section 5 : Horodatage de l'action critique dans LogsAudit
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Annulation d'activité",
+            EntiteConcernee = "Activité",
+            EntiteId = activite.Id,
+            Details = $"L'activité '{activite.Titre}' (#{activite.Id}) a été marquée comme Annulée.",
+            DateAction = DateTime.UtcNow,
+            Auteur = "Gestionnaire"
+        });
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = $"L'activité #{id} a été annulée avec succès et consignée dans LogsAudit." });
+    }
+}

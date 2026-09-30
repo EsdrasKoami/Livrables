@@ -1,0 +1,378 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using EngagementCitoyen.Backend.Data;
+using EngagementCitoyen.Backend.DTOs;
+using EngagementCitoyen.Backend.Entities;
+using EngagementCitoyen.Backend.Enums;
+
+namespace EngagementCitoyen.Backend.Controllers;
+
+[ApiController]
+[Route("api/inscriptions")]
+[Route("api/registrations")]
+public class InscriptionsController : ControllerBase
+{
+    private readonly AppDbContext _context;
+
+    public InscriptionsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // POST: api/inscriptions/activites/5/reserver (ou api/registrations/activities/5/hold)
+    // Étape 1 du gel de place : réserve temporairement une place pendant 10 minutes
+    [HttpPost("activites/{id:int}/reserver")]
+    [HttpPost("activities/{id:int}/hold")]
+    [ProducesResponseType(typeof(ReservationTemporaireDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> HoldSeat(int id)
+    {
+        var activite = await _context.Activites
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (activite == null)
+        {
+            return NotFound(new { message = $"Activité #{id} introuvable." });
+        }
+
+        var maintenant = DateTime.UtcNow;
+
+        // Fermeture automatique 24h avant le début de l'activité
+        if (activite.DateHeure <= maintenant.AddHours(24))
+        {
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
+        // Règle des places réelles bloquées (Confirmées + Gelées actives)
+        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
+            i.ActiviteId == id &&
+            (i.Statut == StatutInscription.Confirmee ||
+             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+
+        // Vérification de la disponibilité des places
+        if (placesOccupees >= activite.CapaciteMax)
+        {
+            return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
+        }
+
+        // Création du gel temporaire de 10 minutes
+        var expiration = maintenant.AddMinutes(10);
+        var hold = new Inscription
+        {
+            ActiviteId = id,
+            Statut = StatutInscription.EnAttente,
+            ReservationToken = Guid.NewGuid().ToString("N"),
+            DateInscription = maintenant,
+            DateExpiration = expiration,
+            CitoyenId = null
+        };
+
+        _context.Inscriptions.Add(hold);
+        await _context.SaveChangesAsync();
+
+        var response = new ReservationTemporaireDto
+        {
+            ReservationToken = hold.ReservationToken,
+            ActiviteId = activite.Id,
+            ActiviteTitre = activite.Titre,
+            DateExpiration = expiration,
+            MinutesRestantes = 10,
+            Message = "Place réservée temporairement pour 10 minutes. Veuillez compléter le formulaire."
+        };
+
+        return CreatedAtAction(nameof(GetById), new { id = hold.Id }, response);
+    }
+
+    // POST: api/inscriptions/confirmer (ou api/registrations/confirm)
+    // Étape 2 : Confirme la réservation temporaire avec les coordonnées du citoyen
+    [HttpPost("confirmer")]
+    [HttpPost("confirm")]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status408RequestTimeout)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmRegistration([FromBody] ConfirmationInscriptionDto request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.ReservationToken == request.ReservationToken);
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = "Jeton de réservation invalide ou introuvable." });
+        }
+
+        if (inscription.Statut == StatutInscription.Confirmee)
+        {
+            return Conflict(new { message = "Cette réservation a déjà été confirmée." });
+        }
+
+        // Vérification du délai de 10 minutes
+        if (inscription.DateExpiration <= DateTime.UtcNow)
+        {
+            inscription.Statut = StatutInscription.Expiree;
+            await _context.SaveChangesAsync();
+            return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 10 minutes est écoulé. La place a été libérée." });
+        }
+
+        // Fermeture automatique 24h avant le début de l'activité
+        if (inscription.Activite.DateHeure <= DateTime.UtcNow.AddHours(24))
+        {
+            inscription.Statut = StatutInscription.Annulee;
+            await _context.SaveChangesAsync();
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
+        // --- FLUX CITOYEN (Recherche ou Création) ---
+        var courrielNormalise = request.Courriel.Trim().ToLower();
+
+        var citoyen = await _context.Citoyens
+            .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
+
+        var (nom, prenom) = request.ObtenirIdentite();
+
+        if (citoyen == null)
+        {
+            citoyen = new Citoyen
+            {
+                Nom = nom,
+                Prenom = prenom,
+                Courriel = courrielNormalise,
+                Telephone = request.Telephone?.Trim() ?? string.Empty,
+                DateCreation = DateTime.UtcNow
+            };
+
+            _context.Citoyens.Add(citoyen);
+            await _context.SaveChangesAsync();
+        }
+        else
+        {
+            // Mise à jour éventuelle des coordonnées
+            if (!string.IsNullOrWhiteSpace(nom)) citoyen.Nom = nom;
+            if (!string.IsNullOrWhiteSpace(prenom)) citoyen.Prenom = prenom;
+            if (!string.IsNullOrWhiteSpace(request.Telephone)) citoyen.Telephone = request.Telephone.Trim();
+        }
+
+        // Unicité d'inscription : 1 seule inscription confirmée par citoyen pour une activité
+        bool dejaInscrit = await _context.Inscriptions.AnyAsync(i =>
+            i.Id != inscription.Id &&
+            i.ActiviteId == inscription.ActiviteId &&
+            i.CitoyenId == citoyen.Id &&
+            i.Statut == StatutInscription.Confirmee);
+
+        if (dejaInscrit)
+        {
+            return Conflict(new { message = "Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel." });
+        }
+
+        // Validation finale de l'inscription
+        inscription.CitoyenId = citoyen.Id;
+        inscription.Citoyen = citoyen;
+        inscription.Statut = StatutInscription.Confirmee;
+        inscription.DateInscription = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        var response = new ReponseInscriptionDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = inscription.ActiviteId,
+            ActiviteTitre = inscription.Activite.Titre,
+            CitoyenId = citoyen.Id,
+            CitoyenNom = citoyen.NomComplet,
+            CitoyenCourriel = citoyen.Courriel,
+            ReservationToken = inscription.ReservationToken,
+            DateInscription = inscription.DateInscription,
+            DateExpiration = inscription.DateExpiration,
+            Statut = inscription.Statut.ToString(),
+            Message = "Inscription confirmée avec succès."
+        };
+
+        return Ok(response);
+    }
+
+    // POST: api/inscriptions (ou api/registrations) : Inscription directe
+    [HttpPost]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RegisterDirect([FromBody] DemandeInscriptionDto request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var activite = await _context.Activites
+            .FirstOrDefaultAsync(a => a.Id == request.ActiviteId);
+
+        if (activite == null)
+        {
+            return NotFound(new { message = $"Activité #{request.ActiviteId} introuvable." });
+        }
+
+        var maintenant = DateTime.UtcNow;
+
+        // Fermeture automatique 24h avant le début de l'activité
+        if (activite.DateHeure <= maintenant.AddHours(24))
+        {
+            return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
+        // Contrôle des places réellement bloquées
+        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
+            i.ActiviteId == request.ActiviteId &&
+            (i.Statut == StatutInscription.Confirmee ||
+             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+
+        // Vérification de la disponibilité des places
+        if (placesOccupees >= activite.CapaciteMax)
+        {
+            return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
+        }
+
+        // Flux Citoyen
+        var courrielNormalise = request.Courriel.Trim().ToLower();
+
+        var citoyen = await _context.Citoyens
+            .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
+
+        // Unicité d'inscription
+        if (citoyen != null)
+        {
+            bool dejaInscrit = await _context.Inscriptions.AnyAsync(i =>
+                i.ActiviteId == request.ActiviteId &&
+                i.CitoyenId == citoyen.Id &&
+                i.Statut == StatutInscription.Confirmee);
+
+            if (dejaInscrit)
+            {
+                return Conflict(new { message = "Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel." });
+            }
+        }
+
+        var (nom, prenom) = request.ObtenirIdentite();
+
+        if (citoyen == null)
+        {
+            citoyen = new Citoyen
+            {
+                Nom = nom,
+                Prenom = prenom,
+                Courriel = courrielNormalise,
+                Telephone = request.Telephone?.Trim() ?? string.Empty,
+                DateCreation = maintenant
+            };
+
+            _context.Citoyens.Add(citoyen);
+            await _context.SaveChangesAsync();
+        }
+
+        // Création directe de l'inscription confirmée
+        var inscription = new Inscription
+        {
+            ActiviteId = request.ActiviteId,
+            CitoyenId = citoyen.Id,
+            Statut = StatutInscription.Confirmee,
+            ReservationToken = Guid.NewGuid().ToString("N"),
+            DateInscription = maintenant,
+            DateExpiration = maintenant
+        };
+
+        _context.Inscriptions.Add(inscription);
+        await _context.SaveChangesAsync();
+
+        var response = new ReponseInscriptionDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = activite.Id,
+            ActiviteTitre = activite.Titre,
+            CitoyenId = citoyen.Id,
+            CitoyenNom = citoyen.NomComplet,
+            CitoyenCourriel = citoyen.Courriel,
+            ReservationToken = inscription.ReservationToken,
+            DateInscription = inscription.DateInscription,
+            DateExpiration = inscription.DateExpiration,
+            Statut = inscription.Statut.ToString(),
+            Message = "Inscription confirmée avec succès."
+        };
+
+        return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
+    }
+
+    // GET: api/inscriptions/5 (ou api/registrations/5)
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var inscription = await _context.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = $"Inscription #{id} introuvable." });
+        }
+
+        var response = new ReponseInscriptionDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = inscription.ActiviteId,
+            ActiviteTitre = inscription.Activite.Titre,
+            CitoyenId = inscription.CitoyenId,
+            CitoyenNom = inscription.Citoyen?.NomComplet ?? string.Empty,
+            CitoyenCourriel = inscription.Citoyen?.Courriel ?? string.Empty,
+            ReservationToken = inscription.ReservationToken,
+            DateInscription = inscription.DateInscription,
+            DateExpiration = inscription.DateExpiration,
+            Statut = inscription.Statut.ToString(),
+            Message = "Détails de l'inscription."
+        };
+
+        return Ok(response);
+    }
+
+    // GET: api/inscriptions/activite/5 (ou api/registrations/activity/5)
+    [HttpGet("activite/{activiteId:int}")]
+    [HttpGet("activity/{activiteId:int}")]
+    [ProducesResponseType(typeof(List<ReponseInscriptionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetByActivity(int activiteId)
+    {
+        var inscriptions = await _context.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .Where(i => i.ActiviteId == activiteId)
+            .Select(i => new ReponseInscriptionDto
+            {
+                InscriptionId = i.Id,
+                ActiviteId = i.ActiviteId,
+                ActiviteTitre = i.Activite.Titre,
+                CitoyenId = i.CitoyenId,
+                CitoyenNom = i.Citoyen != null ? i.Citoyen.NomComplet : string.Empty,
+                CitoyenCourriel = i.Citoyen != null ? i.Citoyen.Courriel : string.Empty,
+                ReservationToken = i.ReservationToken,
+                DateInscription = i.DateInscription,
+                DateExpiration = i.DateExpiration,
+                Statut = i.Statut.ToString(),
+                Message = "Inscription"
+            })
+            .ToListAsync();
+
+        return Ok(inscriptions);
+    }
+}

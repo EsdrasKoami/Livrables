@@ -1,0 +1,32 @@
+namespace EngagementCitoyen.Backend.DTOs;
+
+/// <summary>
+/// Réponse après confirmation ou inscription
+/// </summary>
+public class ReponseInscriptionDto
+{
+    public int InscriptionId { get; set; }
+    public int ActiviteId { get; set; }
+    public string ActiviteTitre { get; set; } = string.Empty;
+    public int? CitoyenId { get; set; }
+    public string CitoyenNom { get; set; } = string.Empty;
+    public string CitoyenCourriel { get; set; } = string.Empty;
+    public string JetonReservation { get; set; } = string.Empty;
+    public string ReservationToken
+    {
+        get => JetonReservation;
+        set => JetonReservation = value;
+    }
+    public DateTime DateInscription { get; set; }
+    public DateTime DateExpiration { get; set; }
+    public string Statut { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+}
+
+public class RegistrationResponseDto : ReponseInscriptionDto
+{
+}
+
+public class InscriptionReponseDto : ReponseInscriptionDto
+{
+}

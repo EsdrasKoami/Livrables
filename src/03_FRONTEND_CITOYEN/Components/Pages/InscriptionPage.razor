@@ -1,0 +1,248 @@
+@page "/inscription/{ActiviteId:int}"
+@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@inject ActiviteService ServiceActivite
+@inject SessionStateService SessionState
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
+<PageTitle>@(SessionState.EstAnglais ? "Registration" : "Inscription") - @_activite?.Titre</PageTitle>
+
+<div class="app-shell">
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" />
+            </div>
+            <nav class="desktop-nav">
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+                <button type="button" class="lang-toggle-btn" @onclick="SessionState.BasculerLangue" title="Changer de langue / Switch language">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+            </nav>
+
+            <div class="header-right-mobile">
+                <button type="button" class="lang-toggle-btn-mobile" @onclick="SessionState.BasculerLangue">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
+                    @(_menuMobile ? "✕" : "☰")
+                </button>
+            </div>
+        </div>
+
+        @if (_menuMobile)
+        {
+            <nav class="mobile-drawer">
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+            </nav>
+        }
+    </header>
+
+    <main class="main-body" style="max-width: 650px; margin: 0 auto; width: 100%;">
+        <!-- Bouton retour mobile-first -->
+        <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
+            <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Cancel and return to calendar" : "Annuler et revenir au calendrier")
+        </button>
+
+        @if (_activite == null)
+        {
+            <div class="error-banner">@(SessionState.EstAnglais ? "Activity not found." : "Activité introuvable.")</div>
+        }
+        else if (_activite.EstComplete)
+        {
+            <div class="error-banner">@(SessionState.EstAnglais ? "This activity is full. Registration is not possible." : "Cette activité est déjà complète. Inscription impossible.")</div>
+        }
+        else if (_inscriptionReussie)
+        {
+            <div class="confirmation-card-success">
+                <div class="confirmation-icon">✓</div>
+                <h2 style="color: #065f46; margin: 0 0 10px 0;">@(SessionState.EstAnglais ? "Registration Confirmed!" : "Inscription confirmée !")</h2>
+                <p style="color: #047857; font-size: 1.05rem;">
+                    @(SessionState.EstAnglais ? "You are registered for" : "Vous êtes bien inscrit à") <strong>@_activite.Titre</strong>.
+                </p>
+                <p style="color: #475569;">
+                    @(SessionState.EstAnglais ? "A confirmation email was sent to" : "Un courriel récapitulatif avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
+                </p>
+
+                <!-- BONUS : Ajouter à l'agenda sur la page de confirmation -->
+                <div class="agenda-box-section" style="margin-top: 20px;">
+                    <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
+                    <div class="agenda-btns-wrap">
+                        <a href="@ObtenirLienGoogleCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
+                            Google Agenda
+                        </a>
+                    </div>
+                </div>
+
+                <!-- BONUS : Suggestions d'autres activités après inscription -->
+                @{
+                    var similaires = ObtenirActivitesSimilaires(_activite);
+                }
+                @if (similaires.Any())
+                {
+                    <div class="similaires-box-section" style="margin-top: 24px; text-align: left;">
+                        <h4>@(SessionState.EstAnglais ? "Discover other activities in Trois-Rivières:" : "Découvrez d'autres activités citoyennes :")</h4>
+                        <div class="similaires-grid">
+                            @foreach (var sim in similaires)
+                            {
+                                <div class="similaire-card" @onclick='() => Navigation.NavigateTo($"/inscription/{sim.Id}")'>
+                                    <img src="@sim.ImageUrl" alt="@sim.Titre" class="similaire-thumb" />
+                                    <div class="similaire-info">
+                                        <strong>@sim.Titre</strong>
+                                        <small>@sim.PlageHoraireTexte</small>
+                                        <span class="similaire-places">@sim.PlacesRestantes place(s) dispo.</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <button type="button" class="btn-primaire" style="margin-top: 24px; width: 100%;" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Back to Calendar" : "Retourner au calendrier")
+                </button>
+            </div>
+        }
+        else
+        {
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <span class="hero-tag" style="color: #005596;">@(SessionState.EstAnglais ? "Official Registration Form" : "Formulaire officiel d'inscription")</span>
+                <h2 style="margin: 4px 0 14px 0;">@_activite.Titre</h2>
+
+                <div class="activite-recap-box">
+                    <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Date & Time:" : "Date et heure :")</strong> @_activite.PlageHoraireTexte</div>
+                    <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> @_activite.Adresse</div>
+                    <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Remaining seats:" : "Places restantes :")</strong> <span class="recap-dispo">@_activite.PlacesRestantes</span> / @_activite.CapaciteMax</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(_erreur))
+                {
+                    <div class="error-banner">@_erreur</div>
+                }
+
+                <EditForm Model="@_formModel" OnValidSubmit="ConfirmerInscription" class="form-en-longueur">
+                    <DataAnnotationsValidator />
+
+                    <div class="form-group">
+                        <label for="prenom-input">@(SessionState.EstAnglais ? "First Name *" : "Prénom *")</label>
+                        <InputText id="prenom-input" class="form-control" @bind-Value="_formModel.Prenom" placeholder='@(SessionState.EstAnglais ? "Ex: John" : "Ex: Jean")' />
+                        <ValidationMessage For="@(() => _formModel.Prenom)" class="validation-msg" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nom-input">@(SessionState.EstAnglais ? "Last Name *" : "Nom *")</label>
+                        <InputText id="nom-input" class="form-control" @bind-Value="_formModel.Nom" placeholder='@(SessionState.EstAnglais ? "Ex: Tremblay" : "Ex: Tremblay")' />
+                        <ValidationMessage For="@(() => _formModel.Nom)" class="validation-msg" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="courriel-input">@(SessionState.EstAnglais ? "Email *" : "Courriel *")</label>
+                        <InputText id="courriel-input" class="form-control" type="email" @bind-Value="_formModel.Courriel" placeholder='@(SessionState.EstAnglais ? "john.tremblay@email.ca" : "jean.tremblay@courriel.ca")' />
+                        <ValidationMessage For="@(() => _formModel.Courriel)" class="validation-msg" />
+                    </div>
+
+                    <div class="form-actions-stack">
+                        <button type="submit" class="btn-primaire btn-submit-mobile">
+                            @(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")
+                        </button>
+                        <button type="button" class="btn-secondaire btn-cancel-mobile" @onclick='() => Navigation.NavigateTo("/")'>
+                            @(SessionState.EstAnglais ? "Cancel" : "Annuler")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        }
+    </main>
+</div>
+
+@code {
+    [Parameter] public int ActiviteId { get; set; }
+
+    private Activity? _activite;
+    private Inscription _formModel = new();
+    private string _erreur = string.Empty;
+    private bool _inscriptionReussie = false;
+    private bool _menuMobile = false;
+
+    protected override void OnInitialized()
+    {
+        _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId)
+                    ?? ServiceActivite.ObtenirAfficheAlea();
+
+        if (_activite?.Id != ActiviteId)
+        {
+            _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId);
+        }
+    }
+
+    private void ConfirmerInscription()
+    {
+        try
+        {
+            _erreur = string.Empty;
+            var prenomPropre = _formModel.Prenom.Trim();
+            var nomPropre = _formModel.Nom.Trim();
+            var courrielPropre = _formModel.Courriel.Trim();
+
+            ServiceActivite.Inscrire(ActiviteId, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            _inscriptionReussie = true;
+        }
+        catch (Exception ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private List<Activity> ObtenirActivitesSimilaires(Activity? actuelle)
+    {
+        if (actuelle == null) return new();
+        var categorie = actuelle.Tags.FirstOrDefault() ?? string.Empty;
+        return ServiceActivite.ObtenirTout()
+            .Where(a => a.Id != actuelle.Id && (string.IsNullOrEmpty(categorie) || a.Tags.Contains(categorie)))
+            .Take(3)
+            .ToList();
+    }
+
+    private string ObtenirLienGoogleCalendar(Activity? act)
+    {
+        if (act == null) return "#";
+        var debut = act.Date.ToString("yyyyMMddTHHmmss");
+        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
+        var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
+        var details = Uri.EscapeDataString(act.Description);
+        var lieu = Uri.EscapeDataString(act.Adresse);
+        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
+    }
+
+    private async Task TelechargerIcs(Activity? act)
+    {
+        if (act == null) return;
+        var debut = act.Date.ToString("yyyyMMddTHHmmss");
+        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
+        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.Titre, act.Description, act.Adresse, debut, fin);
+    }
+}
