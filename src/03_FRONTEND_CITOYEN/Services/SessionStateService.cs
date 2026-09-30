@@ -30,8 +30,18 @@ public class SessionStateService
     public double UserLatitude { get; set; } = 46.3432;
     public double UserLongitude { get; set; } = -72.5429;
 
+    /// <summary>
+    /// Indique si le mode sombre est activé
+    /// </summary>
+    public bool ModeSombre { get; set; } = false;
+
     public void BasculerLangue()
     {
         Langue = Langue == "FR" ? "EN" : "FR";
+    }
+
+    public void BasculerModeSombre()
+    {
+        ModeSombre = !ModeSombre;
     }
 }

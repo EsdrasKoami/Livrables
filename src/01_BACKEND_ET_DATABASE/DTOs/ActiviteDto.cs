@@ -27,6 +27,7 @@ public class ActiviteDto
     public string ImageRef => ImageUrl;
 
     public List<string> Tags { get; set; } = new();
+    public string? MaterielRequis { get; set; }
     public string PlageHoraireTexte => $"{DateDebut:dddd d MMMM yyyy 'de' HH'h'mm} à {DateFin:HH'h'mm}";
 
     public bool InscriptionsOuvertes => DateDebut > DateTime.UtcNow.AddHours(24) && !EstComplete && Statut != "Annulee" && Statut != "Passee";

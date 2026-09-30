@@ -7,8 +7,6 @@
             <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="affiche-photo" />
 
             <div class="affiche-body">
-                <span class="affiche-badge">ÉVÉNEMENT VEDETTE</span>
-
                 <h2 class="affiche-titre">@Activite.Titre</h2>
                 <p class="affiche-texte">@Activite.Description</p>
 
@@ -44,19 +42,20 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: 14px;
     }
 
-    /* Carte centrée avec bordure jaune/or */
+    /* Carte centrée moderne et réaliste sans contour orange */
     .affiche-popup {
         background: #ffffff;
         width: 100%;
-        max-width: 480px;
-        max-height: 90vh;
+        max-width: 440px;
+        max-height: 88vh;
         overflow-y: auto;
-        border-radius: 14px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-        border: 2px solid #f59e0b;
+        overflow-x: hidden;
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+        border: none;
         display: flex;
         flex-direction: column;
         animation: popIn 0.2s ease-out;
@@ -64,16 +63,16 @@
 
     @@keyframes popIn {
         from {
-            transform: scale(0.92);
+            transform: scale(0.95);
             opacity: 0;
         }
-
         to {
             transform: scale(1);
             opacity: 1;
         }
     }
 
+    /* Image agrandie et mise en valeur */
     .affiche-photo {
         width: 100%;
         height: 190px;
@@ -82,26 +81,15 @@
     }
 
     .affiche-body {
-        padding: 20px;
+        padding: 16px 20px;
         text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
     }
 
-    .affiche-badge {
-        background: #f59e0b;
-        color: #0f172a;
-        font-weight: 800;
-        font-size: 0.75rem;
-        padding: 4px 10px;
-        border-radius: 4px;
-        letter-spacing: 0.5px;
-        margin-bottom: 10px;
-    }
-
     .affiche-titre {
-        font-size: 1.35rem;
+        font-size: 1.25rem;
         font-weight: 900;
         color: #0f172a;
         margin: 0 0 8px 0;
@@ -109,36 +97,40 @@
     }
 
     .affiche-texte {
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         color: #475569;
-        line-height: 1.45;
-        margin: 0 0 12px 0;
+        line-height: 1.4;
+        margin: 0 0 10px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .affiche-meta {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         font-weight: 700;
         color: #005596;
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        margin-bottom: 16px;
+        gap: 3px;
+        margin-bottom: 12px;
     }
 
     .affiche-box-action {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 14px;
+        border-radius: 8px;
+        padding: 12px 14px;
         width: 100%;
     }
 
-        .affiche-box-action p {
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: #1e293b;
-            margin: 0 0 12px 0;
-        }
+    .affiche-box-action p {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0 0 10px 0;
+    }
 
     .affiche-actions {
         display: flex;
@@ -147,35 +139,73 @@
 
     .btn-affiche-oui {
         flex: 1;
-        padding: 11px;
+        padding: 9px 12px;
         background: #10b981;
         color: #ffffff;
         border: none;
-        border-radius: 8px;
-        font-size: 0.95rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
         font-weight: 800;
         cursor: pointer;
     }
 
-        .btn-affiche-oui:hover {
-            background: #059669;
-        }
+    .btn-affiche-oui:hover {
+        background: #059669;
+    }
 
     .btn-affiche-non {
         flex: 1;
-        padding: 11px;
+        padding: 9px 12px;
         background: #ffffff;
         color: #475569;
         border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 0.95rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
         font-weight: 700;
         cursor: pointer;
     }
 
-        .btn-affiche-non:hover {
-            background: #f1f5f9;
-        }
+    .btn-affiche-non:hover {
+        background: #f1f5f9;
+    }
+
+    /* Mode sombre pour l'affiche promotionnelle */
+    .dark-theme .affiche-popup {
+        background: #1e293b;
+        border: 1px solid #334155;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    .dark-theme .affiche-titre {
+        color: #f8fafc;
+    }
+
+    .dark-theme .affiche-texte {
+        color: #cbd5e1;
+    }
+
+    .dark-theme .affiche-meta {
+        color: #60a5fa;
+    }
+
+    .dark-theme .affiche-box-action {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    .dark-theme .affiche-box-action p {
+        color: #f8fafc;
+    }
+
+    .dark-theme .btn-affiche-non {
+        background: #334155;
+        border-color: #475569;
+        color: #f8fafc;
+    }
+
+    .dark-theme .btn-affiche-non:hover {
+        background: #475569;
+    }
 </style>
 
 @code {

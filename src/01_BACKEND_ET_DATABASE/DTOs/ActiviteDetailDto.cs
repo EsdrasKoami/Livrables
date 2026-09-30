@@ -19,6 +19,8 @@ namespace EngagementCitoyen.Backend.DTOs
         public double Latitude { get; set; } = 46.3432;
         public double Longitude { get; set; } = -72.5429;
 
+        public string? MaterielRequis { get; set; }
+
         // Fermeture automatique 24 heures avant le début
         public bool InscriptionsFermees { get; set; }
     }

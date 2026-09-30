@@ -70,5 +70,8 @@ public class Activite
     public double Latitude { get; set; } = 46.3432;
     public double Longitude { get; set; } = -72.5429;
 
+    // Matériel ou éléments requis pour participer (ex: pelle, bottes, etc.)
+    public string? MaterielRequis { get; set; }
+
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

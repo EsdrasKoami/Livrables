@@ -179,7 +179,7 @@ window.obtenirPositionGps = function () {
             function () {
                 resolve({ success: false, lat: 46.3432, lon: -72.5429 });
             },
-            { timeout: 8000, enableHighAccuracy: true }
+            { timeout: 4000, enableHighAccuracy: false, maximumAge: 60000 }
         );
     });
 };

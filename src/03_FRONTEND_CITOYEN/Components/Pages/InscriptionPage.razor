@@ -9,7 +9,7 @@
 
 <PageTitle>@(SessionState.EstAnglais ? "Registration" : "Inscription") - @_activite?.Titre</PageTitle>
 
-<div class="app-shell">
+<div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "")">
     <header class="site-header">
         <div class="header-inner">
             <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
@@ -31,9 +31,53 @@
                 <button type="button" class="lang-toggle-btn" @onclick="SessionState.BasculerLangue" title="Changer de langue / Switch language">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
+                <button type="button" class="theme-toggle-btn" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
             </nav>
 
             <div class="header-right-mobile">
+                <button type="button" class="theme-toggle-btn-mobile" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
                 <button type="button" class="lang-toggle-btn-mobile" @onclick="SessionState.BasculerLangue">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
@@ -98,22 +142,22 @@
                     </div>
                 </div>
 
-                <!-- BONUS : Suggestions d'autres activités après inscription -->
+                <!-- Suggestions d'autres activités citoyennes après confirmation -->
                 @{
                     var similaires = ObtenirActivitesSimilaires(_activite);
                 }
                 @if (similaires.Any())
                 {
-                    <div class="similaires-box-section" style="margin-top: 24px; text-align: left;">
-                        <h4>@(SessionState.EstAnglais ? "Discover other activities in Trois-Rivières:" : "Découvrez d'autres activités citoyennes :")</h4>
+                    <div class="similaires-box-section">
+                        <h4>@(SessionState.EstAnglais ? "Other citizen activities you might like:" : "D'autres activités citoyennes à découvrir :")</h4>
                         <div class="similaires-grid">
                             @foreach (var sim in similaires)
                             {
-                                <div class="similaire-card" @onclick='() => Navigation.NavigateTo($"/inscription/{sim.Id}")'>
+                                <div class="similaire-card" @onclick='() => Navigation.NavigateTo($"/inscription/{sim.Id}")' title="@(SessionState.EstAnglais ? "Click to register" : "Cliquer pour s'inscrire")">
                                     <img src="@sim.ImageUrl" alt="@sim.Titre" class="similaire-thumb" />
                                     <div class="similaire-info">
-                                        <strong>@sim.Titre</strong>
-                                        <small>@sim.PlageHoraireTexte</small>
+                                        <strong class="similaire-titre">@sim.Titre</strong>
+                                        <small class="similaire-date">📅 @sim.PlageHoraireTexte</small>
                                         <span class="similaire-places">@sim.PlacesRestantes place(s) dispo.</span>
                                     </div>
                                 </div>
@@ -121,10 +165,6 @@
                         </div>
                     </div>
                 }
-
-                <button type="button" class="btn-primaire" style="margin-top: 24px; width: 100%;" @onclick='() => Navigation.NavigateTo("/")'>
-                    @(SessionState.EstAnglais ? "Back to Calendar" : "Retourner au calendrier")
-                </button>
             </div>
         }
         else
@@ -137,6 +177,12 @@
                     <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Date & Time:" : "Date et heure :")</strong> @_activite.PlageHoraireTexte</div>
                     <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> @_activite.Adresse</div>
                     <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Remaining seats:" : "Places restantes :")</strong> <span class="recap-dispo">@_activite.PlacesRestantes</span> / @_activite.CapaciteMax</div>
+                    @if (!string.IsNullOrWhiteSpace(_activite.MaterielRequis))
+                    {
+                        <div class="recap-ligne" style="margin-top: 6px; color: #92400e; font-weight: 500;">
+                            <strong>🎒 @(SessionState.EstAnglais ? "Items to bring:" : "Matériel à apporter :")</strong> @_activite.MaterielRequis
+                        </div>
+                    }
                 </div>
 
                 @if (!string.IsNullOrEmpty(_erreur))
@@ -219,10 +265,19 @@
 
     private List<Activity> ObtenirActivitesSimilaires(Activity? actuelle)
     {
-        if (actuelle == null) return new();
-        var categorie = actuelle.Tags.FirstOrDefault() ?? string.Empty;
-        return ServiceActivite.ObtenirTout()
-            .Where(a => a.Id != actuelle.Id && (string.IsNullOrEmpty(categorie) || a.Tags.Contains(categorie)))
+        var toutes = ServiceActivite.ObtenirTout();
+        if (actuelle == null) return toutes.Take(3).ToList();
+
+        var autres = toutes.Where(a => a.Id != actuelle.Id).ToList();
+
+        // 1. Activités partageant un tag/thème en commun
+        var avecTagCommun = autres
+            .Where(a => a.Tags.Any(t => actuelle.Tags.Contains(t)))
+            .ToList();
+
+        // 2. Compléter si nécessaire pour toujours proposer 3 activités
+        return avecTagCommun
+            .Concat(autres.Except(avecTagCommun))
             .Take(3)
             .ToList();
     }
