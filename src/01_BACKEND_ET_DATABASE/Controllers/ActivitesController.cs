@@ -74,7 +74,8 @@ public class ActivitesController : ControllerBase
                 InscriptionsCount = count,
                 Statut = statutTexte,
                 ImageUrl = a.ImageRef ?? string.Empty,
-                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
+                MaterielRequis = a.MaterielRequis
             };
         }).ToList();
 
@@ -149,6 +150,7 @@ public class ActivitesController : ControllerBase
             ImageRef = a.ImageRef,
             Latitude = a.Latitude != 0 ? a.Latitude : 46.3432,
             Longitude = a.Longitude != 0 ? a.Longitude : -72.5429,
+            MaterielRequis = a.MaterielRequis,
             InscriptionsFermees = inscriptionsFermees
         };
 

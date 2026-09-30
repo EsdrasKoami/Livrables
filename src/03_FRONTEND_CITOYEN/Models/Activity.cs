@@ -12,6 +12,7 @@ public class Activity
     public int InscriptionsCount { get; set; }
     public string ImageUrl { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new();
+    public string? MaterielRequis { get; set; }
 
     public double Latitude { get; set; } = 46.3432;
     public double Longitude { get; set; } = -72.5429;

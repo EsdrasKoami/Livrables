@@ -9,16 +9,16 @@ public static class InitialiseurDb
 {
     public static void Initialiser(AppDbContext context)
     {
-        // Auto-réparation du schéma SQLite : garantit que toutes les colonnes requises (Latitude, Longitude, DateHeure, etc.) existent
+        // Auto-réparation du schéma SQLite : garantit que toutes les colonnes requises existent
         try
         {
             context.Database.EnsureCreated();
             // Teste la présence réelle de toutes les colonnes en base
-            _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef }).FirstOrDefault();
+            _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef, a.MaterielRequis }).FirstOrDefault();
         }
         catch
         {
-            // Si le schéma SQLite est antérieur (ex: colonnes Latitude/Longitude manquantes), réinitialiser proprement
+            // Si le schéma SQLite est antérieur (ex: colonne MaterielRequis manquante), réinitialiser proprement
             try
             {
                 context.Database.EnsureDeleted();
@@ -29,7 +29,7 @@ public static class InitialiseurDb
         }
 
         // Si des activités avec les nouvelles coordonnées existent déjà (>= 10), on ne réinsère pas
-        if (context.Activites.Count() >= 10)
+        if (context.Activites.Count() >= 10 && context.Activites.Any(a => a.MaterielRequis != null))
         {
             return;
         }
@@ -56,7 +56,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80",
                 Tags = "Culture,Festivals et événements,Musique",
                 Latitude = 46.3475,
-                Longitude = -72.5332 // ~0.9 km du centre
+                Longitude = -72.5332,
+                MaterielRequis = null // Pas de matériel particulier
             },
             new Activite
             {
@@ -69,7 +70,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
                 Tags = "Environnement,Vie communautaire,Écologie",
                 Latitude = 46.3155,
-                Longitude = -72.5855 // ~4.5 km du centre
+                Longitude = -72.5855,
+                MaterielRequis = "Bottes de travail ou chaussures fermées tout-terrain, gants de travail robustes, bouteille d'eau réutilisable et vêtements adaptés à la météo."
             },
             new Activite
             {
@@ -82,7 +84,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80",
                 Tags = "Bibliothèques,Famille,Jeunesse",
                 Latitude = 46.3530,
-                Longitude = -72.5620 // ~1.8 km du centre
+                Longitude = -72.5620,
+                MaterielRequis = null
             },
             new Activite
             {
@@ -95,7 +98,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80",
                 Tags = "Développement économique,Affaires,Conférence",
                 Latitude = 46.3440,
-                Longitude = -72.5410 // ~0.2 km du centre
+                Longitude = -72.5410,
+                MaterielRequis = null
             },
             new Activite
             {
@@ -108,7 +112,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
                 Tags = "Festivals et événements,Culture,Grand public",
                 Latitude = 46.3421,
-                Longitude = -72.5385 // ~0.4 km du centre
+                Longitude = -72.5385,
+                MaterielRequis = null
             },
             new Activite
             {
@@ -121,7 +126,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
                 Tags = "Sport,Plein air,Nautique",
                 Latitude = 46.3550,
-                Longitude = -72.5250 // ~2.0 km du centre
+                Longitude = -72.5250,
+                MaterielRequis = "Maillot de bain ou vêtements de sport séchant rapidement, serviette, crème solaire, souliers d'eau ou vieilles espadrilles (veste de sauvetage fournie sur place)."
             },
             new Activite
             {
@@ -134,7 +140,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
                 Tags = "Culture,Artisanat,Créativité",
                 Latitude = 46.3432,
-                Longitude = -72.5429 // ~0.0 km du centre
+                Longitude = -72.5429,
+                MaterielRequis = "Tablier ou vieux vêtements ne craignant pas l'argile, petite serviette à main."
             },
             new Activite
             {
@@ -147,7 +154,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80",
                 Tags = "Participation publique,Urbanisme,Vie communautaire",
                 Latitude = 46.3432,
-                Longitude = -72.5429 // ~0.0 km du centre
+                Longitude = -72.5429,
+                MaterielRequis = null
             },
             new Activite
             {
@@ -160,7 +168,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1519751138087-5bf79df62d5b?auto=format&fit=crop&w=900&q=80",
                 Tags = "Culture,Festivals et événements,Patrimoine",
                 Latitude = 46.3688,
-                Longitude = -72.4975 // ~4.8 km du centre
+                Longitude = -72.4975,
+                MaterielRequis = null
             },
             new Activite
             {
@@ -173,7 +182,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
                 Tags = "Culture,Plein air,Vie communautaire",
                 Latitude = 46.2890,
-                Longitude = -72.6840 // ~13.5 km du centre
+                Longitude = -72.6840,
+                MaterielRequis = "Souliers ou bottes de marche confortables, chasse-moustiques, bouteille d'eau."
             },
             new Activite
             {
@@ -186,7 +196,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
                 Tags = "Sport,Famille,Développement économique",
                 Latitude = 46.5380,
-                Longitude = -72.7530 // ~28.5 km du centre
+                Longitude = -72.7530,
+                MaterielRequis = "Chaussures de sport fermées (espadrilles obligatoires pour l'escalade), vêtements souples et confortables."
             },
             new Activite
             {
@@ -199,7 +210,8 @@ public static class InitialiseurDb
                 ImageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
                 Tags = "Environnement,Plein air,Faune",
                 Latitude = 46.7450,
-                Longitude = -72.7750 // ~48.0 km du centre (proche du max de 50 km)
+                Longitude = -72.7750,
+                MaterielRequis = "Appareil photo ou téléphone intelligent, jumelles d'observation (optionnel), bottes de randonnée, imperméable et collation légère."
             }
         };
 

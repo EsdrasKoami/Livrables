@@ -26,7 +26,7 @@
             function updateHeaderScroll() {
                 const header = document.querySelector('.site-header');
                 if (header) {
-                    if (window.scrollY > 15) {
+                    if (window.scrollY > 20) {
                         header.classList.add('scrolled');
                     } else {
                         header.classList.remove('scrolled');
@@ -34,9 +34,7 @@
                 }
             }
             window.addEventListener('scroll', updateHeaderScroll, { passive: true });
-            window.addEventListener('resize', updateHeaderScroll, { passive: true });
             document.addEventListener('DOMContentLoaded', updateHeaderScroll);
-            setInterval(updateHeaderScroll, 250);
         })();
     </script>
 </body>

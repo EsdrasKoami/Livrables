@@ -6,11 +6,11 @@
 @inject SessionStateService SessionState
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 <PageTitle>@(SessionState.EstAnglais ? "Activities Calendar - City of Trois-Rivières" : "Calendrier des activités - Ville de Trois-Rivières")</PageTitle>
 
-<div class="app-shell">
+<div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "")">
 
     <!-- Affiche Promotionnelle Aléatoire au démarrage / redémarrage de la page -->
     <AffichePromo EstVisible="@_afficherPromo"
@@ -18,7 +18,6 @@
                   OnAccepter="OuvrirInscriptionAffiche"
                   OnRefuser="FermerPromo" />
 
-    <!-- En-tête officiel Ville de Trois-Rivières -->
     <!-- En-tête officiel Ville de Trois-Rivières -->
     <header class="site-header">
         <div class="header-inner">
@@ -41,9 +40,53 @@
                 <button type="button" class="lang-toggle-btn" @onclick="BasculerLangue" title="Changer de langue / Switch language">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
+                <button type="button" class="theme-toggle-btn" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
             </nav>
 
             <div class="header-right-mobile">
+                <button type="button" class="theme-toggle-btn-mobile" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
                 <button type="button" class="lang-toggle-btn-mobile" @onclick="BasculerLangue">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
@@ -193,6 +236,18 @@
                     <p class="description">@_activiteDetail.Description</p>
                     <p><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @_activiteDetail.PlageHoraireTexte</p>
 
+                    <!-- MATÉRIEL REQUIS / ÉLÉMENTS À APPORTER (Affiché UNIQUEMENT si spécifié) -->
+                    @if (!string.IsNullOrWhiteSpace(_activiteDetail.MaterielRequis))
+                    {
+                        <div class="materiel-requis-box">
+                            <div class="materiel-requis-header">
+                                <span class="materiel-requis-icon">🎒</span>
+                                <strong>@(SessionState.EstAnglais ? "Required Equipment & Items to Bring:" : "Matériel requis et éléments à apporter :")</strong>
+                            </div>
+                            <p class="materiel-requis-texte">@_activiteDetail.MaterielRequis</p>
+                        </div>
+                    }
+
                     <!-- Section LIEU avec mini-carte capsule style Facebook -->
                     <div class="detail-section-lieu">
                         <h3 class="detail-lieu-titre">@(SessionState.EstAnglais ? "Location" : "Lieu")</h3>
@@ -230,30 +285,6 @@
                             </a>
                         </div>
                     </div>
-
-                    <!-- BONUS : Suggestions d'activités similaires -->
-                    @{
-                        var similaires = ObtenirActivitesSimilaires(_activiteDetail);
-                    }
-                    @if (similaires.Any())
-                    {
-                        <div class="similaires-box-section">
-                            <h4>@(SessionState.EstAnglais ? "Similar activities you might like:" : "Activités similaires qui pourraient vous intéresser :")</h4>
-                            <div class="similaires-grid">
-                                @foreach (var sim in similaires)
-                                {
-                                    <div class="similaire-card" @onclick="() => OuvrirDetailsActivite(sim)">
-                                        <img src="@sim.ImageUrl" alt="@sim.Titre" class="similaire-thumb" />
-                                        <div class="similaire-info">
-                                            <strong>@sim.Titre</strong>
-                                            <small>@sim.PlageHoraireTexte</small>
-                                            <span class="similaire-places">@sim.PlacesRestantes place(s) dispo.</span>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    }
                 </div>
             </section>
         </main>
@@ -444,6 +475,7 @@
     private bool _doitInitialiserMiniCarte = false;
     private bool _afficherGrandeCarteLieu = false;
     private bool _doitInitialiserGrandeCarte = false;
+    private bool _doitInitialiserCarte = false;
 
     private double _userLatitude = 46.3432;
     private double _userLongitude = -72.5429;
@@ -483,10 +515,12 @@
                     x.Tags.Any(t => t.ToLowerInvariant().Contains(q)));
             }
 
-            // 3. Rangement direct : si le filtre proximité est actif, tri par proximité
+            // 3. Filtrage et tri de proximité : n'afficher QUE les activités à proximité réelle (rayon <= 10 km)
             if (_filtreProximiteActif)
             {
-                liste = liste.OrderBy(x => x.DistanceKm).ThenBy(x => x.Date);
+                liste = liste.Where(x => x.DistanceKm <= 10.0)
+                             .OrderBy(x => x.DistanceKm)
+                             .ThenBy(x => x.Date);
             }
             else if (_ongletActif == "populaire")
             {
@@ -524,8 +558,9 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_vueCarte)
+        if (_vueCarte && _doitInitialiserCarte)
         {
+            _doitInitialiserCarte = false;
             await InitialiserCarteAsync();
         }
 
@@ -538,7 +573,7 @@
             }
             catch { }
 
-            await Task.Delay(150);
+            await Task.Delay(100);
             try
             {
                 await JSRuntime.InvokeVoidAsync("window.initialiserMiniCarteLieu", "detail-mini-map-v3r", _activiteDetail.Latitude, _activiteDetail.Longitude, _activiteDetail.Titre);
@@ -552,7 +587,7 @@
         if (_afficherGrandeCarteLieu && _doitInitialiserGrandeCarte && _activiteDetail != null)
         {
             _doitInitialiserGrandeCarte = false;
-            await Task.Delay(100);
+            await Task.Delay(50);
             try
             {
                 await JSRuntime.InvokeVoidAsync("window.initialiserGrandeCarteLieu", "grande-carte-lieu-v3r", _activiteDetail.Latitude, _activiteDetail.Longitude, _activiteDetail.Titre, _activiteDetail.Adresse);
@@ -593,7 +628,7 @@
         catch { }
     }
 
-    private async Task CliquerBoutonProximite()
+    private void CliquerBoutonProximite()
     {
         if (_filtreProximiteActif)
         {
@@ -623,7 +658,7 @@
         }
     }
 
-    private async Task CliquerBoutonCarte()
+    private void CliquerBoutonCarte()
     {
         _demandeDepuisBoutonProximite = false;
         if (!SessionState.DemandeLocalisationTraitee && !SessionState.LocalisationPartagee)
@@ -632,16 +667,36 @@
         }
         else
         {
-            await BasculerVue(true);
+            BasculerVue(true);
         }
     }
 
-    private async Task AccepterGeolocalisation()
+    private void AccepterGeolocalisation()
     {
         _afficherModalGeo = false;
         SessionState.DemandeLocalisationTraitee = true;
         SessionState.LocalisationPartagee = true;
 
+        bool depuisProximite = _demandeDepuisBoutonProximite;
+        _demandeDepuisBoutonProximite = false;
+
+        if (depuisProximite)
+        {
+            _filtreProximiteActif = true;
+            _vueCarte = false;
+            StateHasChanged();
+        }
+        else
+        {
+            BasculerVue(true);
+        }
+
+        // Récupération de la position en tâche de fond sans bloquer l'affichage immédiat
+        _ = ChargerPositionGpsEnArrierePlanAsync();
+    }
+
+    private async Task ChargerPositionGpsEnArrierePlanAsync()
+    {
         try
         {
             var res = await JSRuntime.InvokeAsync<GpsResultDto>("window.obtenirPositionGps");
@@ -651,27 +706,20 @@
                 _userLongitude = res.Lon;
                 SessionState.UserLatitude = res.Lat;
                 SessionState.UserLongitude = res.Lon;
+                if (_vueCarte)
+                {
+                    await InitialiserCarteAsync();
+                }
+                StateHasChanged();
             }
         }
         catch
         {
-            // Position par défaut
+            // Tolérance
         }
-
-        if (_demandeDepuisBoutonProximite)
-        {
-            _demandeDepuisBoutonProximite = false;
-            _filtreProximiteActif = true;
-            _vueCarte = false; // Reste en vue liste pour voir les activités à proximité
-        }
-        else
-        {
-            await BasculerVue(true);
-        }
-        StateHasChanged();
     }
 
-    private async Task RefuserGeolocalisation()
+    private void RefuserGeolocalisation()
     {
         _afficherModalGeo = false;
         SessionState.DemandeLocalisationTraitee = true;
@@ -679,13 +727,13 @@
 
         if (!_demandeDepuisBoutonProximite)
         {
-            await BasculerVue(true);
+            BasculerVue(true);
         }
         _demandeDepuisBoutonProximite = false;
         StateHasChanged();
     }
 
-    private async Task BasculerVue(bool carte)
+    private void BasculerVue(bool carte)
     {
         _vueCarte = carte;
         if (!_vueCarte)
@@ -693,11 +741,8 @@
             // Clic sur "Liste" : désactive le filtre pour revenir à la liste complète
             _filtreProximiteActif = false;
         }
-        if (_vueCarte)
-        {
-            await Task.Delay(100);
-            await InitialiserCarteAsync();
-        }
+        _doitInitialiserCarte = carte;
+        StateHasChanged();
     }
 
     private async Task InitialiserCarteAsync()

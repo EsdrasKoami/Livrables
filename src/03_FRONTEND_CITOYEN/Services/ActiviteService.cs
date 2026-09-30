@@ -52,7 +52,8 @@ public class ActiviteService
                 Tags = a.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList(),
                 Latitude = a.Latitude,
                 Longitude = a.Longitude,
-                DistanceKm = dist
+                DistanceKm = dist,
+                MaterielRequis = a.MaterielRequis
             };
         })
         .OrderBy(a => a.Date) // Tri chronologique par défaut (1er oct avant 26 oct)
