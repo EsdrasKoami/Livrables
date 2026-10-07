@@ -109,7 +109,7 @@
     <main class="main-body" style="max-width: 650px; margin: 0 auto; width: 100%;">
         <!-- Bouton retour mobile-first -->
         <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
-            <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Cancel and return to calendar" : "Annuler et revenir au calendrier")
+            <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Return to calendar" : "Retour au calendrier")
         </button>
 
         @if (_activite == null)
@@ -165,6 +165,13 @@
                         </div>
                     </div>
                 }
+
+                <!-- Bouton d'action principal de retour au calendrier -->
+                <div style="margin-top: 25px; text-align: center;">
+                    <button type="button" class="btn-submit-action" @onclick='() => Navigation.NavigateTo("/")' style="width: 100%; justify-content: center; background: #005596; color: #ffffff; padding: 12px 20px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer;">
+                        @(SessionState.EstAnglais ? "Return to activities calendar" : "Retourner au calendrier des activités")
+                    </button>
+                </div>
             </div>
         }
         else
