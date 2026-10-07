@@ -41,6 +41,8 @@ public class TacheNettoyageReservations : BackgroundService
 
                 if (expirees.Any())
                 {
+                    var activiteIds = expirees.Select(i => i.ActiviteId).Distinct().ToList();
+
                     foreach (var item in expirees)
                     {
                         item.Statut = StatutInscription.Expiree;
@@ -48,6 +50,13 @@ public class TacheNettoyageReservations : BackgroundService
 
                     await context.SaveChangesAsync(stoppingToken);
                     _logger.LogInformation("{Count} réservations temporaires expirées ont été libérées automatiquement.", expirees.Count);
+
+                    var emailService = scope.ServiceProvider.GetService<EngagementCitoyen.Backend.Services.IEmailService>();
+                    foreach (var actId in activiteIds)
+                    {
+                        await EngagementCitoyen.Backend.Services.ServiceListeAttente.PromouvoirProchainEnAttenteAsync(
+                            context, actId, emailService, _logger);
+                    }
                 }
             }
             catch (Exception ex)

@@ -278,6 +278,6 @@ public class ActivitesController : ControllerBase
         var octets = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
         var nomFichier = $"activite-{activite.Id}.ics";
 
-        return File(octets, "text/calendar; charset=utf-8");
+        return File(octets, "text/calendar; charset=utf-8", nomFichier);
     }
 }

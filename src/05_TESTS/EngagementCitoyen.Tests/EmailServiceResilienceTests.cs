@@ -46,6 +46,28 @@ public class EmailServiceResilienceTests
 
             return Task.CompletedTask;
         }
+
+        public Task EnvoyerNotificationPromotionListeAttenteAsync(
+            string courriel,
+            string prenom,
+            string nom,
+            string nomActivite,
+            string? lienAnnulation = null)
+        {
+            if (DoitEchouer)
+            {
+                throw new InvalidOperationException("Simulation de panne réseau / serveur SMTP indisponible");
+            }
+
+            AEteAppele = true;
+            DernierCourriel = courriel;
+            DernierPrenom = prenom;
+            DernierNom = nom;
+            DernierNomActivite = nomActivite;
+            DernierLienAnnulation = lienAnnulation;
+
+            return Task.CompletedTask;
+        }
     }
 
     private static AppDbContext CreerContexte(string nomBd)

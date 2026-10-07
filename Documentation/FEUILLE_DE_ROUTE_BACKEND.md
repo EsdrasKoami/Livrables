@@ -67,14 +67,14 @@
 
 ### D. Liste d'Attente Automatique (Top 2 des Idées Bonus)
 *Objectif : Quand une activité affiche complet, permettre l'inscription en liste d'attente et promouvoir automatiquement le premier citoyen dès qu'une place se libère.*
-- [ ] **Énumération :** Ajouter `ListeAttente` dans `StatutInscription`.
-- [ ] **Inscription en file d'attente :**
-  - Endpoint `POST /api/inscriptions/activites/{id}/file-attente` ou gestion conditionnelle dans `InscriptionsController`.
+- [x] **Énumération :** Ajouter `ListeAttente` dans `StatutInscription`.
+- [x] **Inscription en file d'attente :**
+  - Endpoint `POST /api/inscriptions/activites/{id}/file-attente` (et alias `/waitlist`).
   - Enregistrer la demande avec horodatage strict pour respecter l'ordre FIFO (premier arrivé, premier servi).
-- [ ] **Promotion automatique :**
-  - Lors d'une annulation d'inscription ou expiration de hold, récupérer la première personne de la file d'attente.
-  - Lui attribuer la place ou lui envoyer un jeton d'invitation temporaire.
-- [ ] **Tests unitaires :** Valider l'entrée en file d'attente quand l'activité est complète et la promotion automatique lors d'une annulation.
+- [x] **Promotion automatique :**
+  - Lors d'une annulation d'inscription ou expiration de hold, récupération automatique du premier citoyen en attente (`ServiceListeAttente`).
+  - Promotion automatique en `Confirmee` et envoi résilient du courriel de confirmation avec jeton d'annulation.
+- [x] **Tests unitaires :** Suite de 4 tests unitaires validant l'attribution des positions FIFO, la promotion automatique lors d'une annulation et le rejet des doublons (98 tests au vert).
 
 ---
 
@@ -112,4 +112,5 @@
 | *2026-10-07* | Annulation autonome citoyenne par jeton sécurisé | ✅ Fait (88 tests) | Esdras |
 | *2026-10-07* | Découplage `IEmailService` & résilience municipale | ✅ Fait (92 tests) | Esdras |
 | *2026-10-07* | Export universel calendrier `.ics` (RFC 5545) | ✅ Fait (94 tests) | Esdras |
-| *À venir* | Liste d'attente automatique (Waitlist) | ⏳ En attente | Esdras |
+| *2026-10-07* | Liste d'attente automatique (Waitlist FIFO & Promotion) | ✅ Fait (98 tests) | Esdras |
+
