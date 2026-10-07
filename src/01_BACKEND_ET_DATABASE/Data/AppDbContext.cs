@@ -23,6 +23,10 @@ public class AppDbContext : DbContext
     public DbSet<LogAudit> LogsAudit => Set<LogAudit>();
     public DbSet<LogAudit> AuditLogs => LogsAudit;
 
+    // 6. Démocratie Participative : Boîte à idées citoyennes
+    public DbSet<SuggestionCitoyenne> SuggestionsCitoyennes => Set<SuggestionCitoyenne>();
+    public DbSet<SuggestionCitoyenne> Suggestions => SuggestionsCitoyennes;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -33,6 +37,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Inscription>().ToTable("Inscriptions");
         modelBuilder.Entity<Utilisateur>().ToTable("Utilisateurs");
         modelBuilder.Entity<LogAudit>().ToTable("LogsAudit");
+        modelBuilder.Entity<SuggestionCitoyenne>().ToTable("SuggestionsCitoyennes");
 
         // 2. Citoyen : Index unique sur le courriel
         modelBuilder.Entity<Citoyen>()

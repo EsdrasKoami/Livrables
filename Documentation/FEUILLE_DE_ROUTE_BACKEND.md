@@ -80,13 +80,12 @@
 
 ### E. Boîte à Idées & Vote Citoyen pour Futures Activités (Top 4 des Idées Bonus)
 *Objectif : Favoriser la démocratie participative locale en permettant aux citoyens de soumettre des idées d'ateliers et de voter pour leurs préférées.*
-- [ ] **Modèle :** Créer l'entité `SuggestionCitoyenne` :
-  - `Id`, `Titre`, `Description`, `Categorie`, `Quartier`, `NombreVotes`, `DateCreation`, `EstApprouvee`.
-- [ ] **Contrôleur API :** Créer `SuggestionsController` :
-  - `GET /api/suggestions` : Liste des suggestions approuvées triées par nombre de votes.
-  - `POST /api/suggestions` : Soumission d'une nouvelle suggestion (avec validation anti-XSS et longueur).
-  - `POST /api/suggestions/{id}/voter` : Incrémentation du compteur de vote.
-- [ ] **Tests unitaires :** Valider l'incrémentation des votes et le filtrage des entrées malveillantes.
+- [x] **Modèle :** Entité `SuggestionCitoyenne` (`Id`, `Titre`, `Description`, `Categorie`, `Quartier`, `NombreVotes`, `DateCreation`, `EstApprouvee`) enregistrée dans `AppDbContext`.
+- [x] **Contrôleur API :** Contrôleur `SuggestionsController` (`/api/suggestions`) :
+  - `GET /api/suggestions` : Liste des suggestions approuvées triées par nombre de votes décroissant (avec filtres optionnels).
+  - `POST /api/suggestions` : Soumission d'une nouvelle suggestion (avec nettoyage anti-XSS et traçabilité Loi 25).
+  - `POST /api/suggestions/{id}/voter` (et `/vote`) : Incrémentation du compteur de vote (+1).
+- [x] **Tests unitaires :** Suite de 5 tests unitaires validant le tri par popularité, le filtrage des attaques XSS et l'incrémentation des votes (103 tests au vert).
 
 ---
 
@@ -113,4 +112,6 @@
 | *2026-10-07* | Découplage `IEmailService` & résilience municipale | ✅ Fait (92 tests) | Esdras |
 | *2026-10-07* | Export universel calendrier `.ics` (RFC 5545) | ✅ Fait (94 tests) | Esdras |
 | *2026-10-07* | Liste d'attente automatique (Waitlist FIFO & Promotion) | ✅ Fait (98 tests) | Esdras |
+| *2026-10-07* | Boîte à idées & Vote citoyen (Démocratie participative) | ✅ Fait (103 tests) | Esdras |
+
 
