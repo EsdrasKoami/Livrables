@@ -490,6 +490,11 @@ public class InscriptionsController : ControllerBase
 
         await _context.SaveChangesAsync();
 
+        // Promotion automatique du premier citoyen en liste d'attente (FIFO) si disponible
+        var scheme = Request?.Scheme ?? "http";
+        var host = Request?.Host.Value ?? "localhost:5229";
+        await ServiceListeAttente.PromouvoirProchainEnAttenteAsync(_context, inscription.ActiviteId, _emailService, _logger, scheme, host);
+
         // Calcul des places restantes mises à jour
         int placesOccupees = await _context.Inscriptions.CountAsync(i =>
             i.ActiviteId == inscription.ActiviteId &&
@@ -510,5 +515,106 @@ public class InscriptionsController : ControllerBase
         };
 
         return Ok(response);
+    }
+
+    // POST: api/inscriptions/activites/5/file-attente (ou api/registrations/activities/5/waitlist)
+    // S'inscrire sur la liste d'attente (Waitlist FIFO) lorsque l'activité est complète
+    [HttpPost("activites/{id:int}/file-attente")]
+    [HttpPost("activities/{id:int}/waitlist")]
+    [ProducesResponseType(typeof(ReponseListeAttenteDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> JoinWaitlist(int id, [FromBody] DemandeInscriptionDto request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var activite = await _context.Activites
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (activite == null)
+        {
+            return NotFound(new { message = $"Activité #{id} introuvable." });
+        }
+
+        var maintenant = DateTime.UtcNow;
+
+        // Fermeture automatique 24h avant le début de l'activité
+        if (activite.DateHeure <= maintenant.AddHours(24))
+        {
+            return BadRequest(new { message = "Les inscriptions et la liste d'attente sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
+        }
+
+        var courrielNormalise = request.Courriel.Trim().ToLower();
+
+        var citoyen = await _context.Citoyens
+            .FirstOrDefaultAsync(c => c.Courriel == courrielNormalise);
+
+        var (nom, prenom) = request.ObtenirIdentite();
+
+        if (citoyen == null)
+        {
+            citoyen = new Citoyen
+            {
+                Nom = nom,
+                Prenom = prenom,
+                Courriel = courrielNormalise,
+                Telephone = request.Telephone?.Trim() ?? string.Empty,
+                DateCreation = maintenant
+            };
+
+            _context.Citoyens.Add(citoyen);
+            await _context.SaveChangesAsync();
+        }
+
+        // Unicité : un citoyen ne peut pas être déjà inscrit ou déjà en liste d'attente pour cette activité
+        bool dejaSurListeOuInscrit = await _context.Inscriptions.AnyAsync(i =>
+            i.ActiviteId == id &&
+            i.CitoyenId == citoyen.Id &&
+            (i.Statut == StatutInscription.Confirmee || i.Statut == StatutInscription.ListeAttente));
+
+        if (dejaSurListeOuInscrit)
+        {
+            return Conflict(new { message = "Vous êtes déjà inscrit ou en liste d'attente pour cette activité avec cette adresse courriel." });
+        }
+
+        // Calcul de la position FIFO sur la liste d'attente
+        int nbEnAttente = await _context.Inscriptions.CountAsync(i =>
+            i.ActiviteId == id && i.Statut == StatutInscription.ListeAttente);
+
+        int position = nbEnAttente + 1;
+
+        var inscription = new Inscription
+        {
+            ActiviteId = id,
+            CitoyenId = citoyen.Id,
+            Statut = StatutInscription.ListeAttente,
+            ReservationToken = Guid.NewGuid().ToString("N"),
+            JetonAnnulation = Guid.NewGuid().ToString("N"),
+            DateInscription = maintenant,
+            DateExpiration = maintenant
+        };
+
+        _context.Inscriptions.Add(inscription);
+        await _context.SaveChangesAsync();
+
+        var response = new ReponseListeAttenteDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = activite.Id,
+            ActiviteTitre = activite.Titre,
+            CitoyenId = citoyen.Id,
+            CitoyenNom = citoyen.NomComplet,
+            CitoyenCourriel = citoyen.Courriel,
+            PositionListeAttente = position,
+            DateInscription = inscription.DateInscription,
+            Statut = StatutInscription.ListeAttente.ToString(),
+            Message = $"Vous avez été ajouté à la liste d'attente en position #{position}. Vous serez notifié dès qu'une place se libère."
+        };
+
+        return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
     }
 }

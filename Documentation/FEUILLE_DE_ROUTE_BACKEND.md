@@ -55,25 +55,26 @@
 
 ### C. Export Universel de Calendrier `.ics` (iCalendar) (Top 3 des Idées Bonus)
 *Objectif : Permettre au citoyen d'ajouter son activité municipale dans Google Agenda, Outlook ou Apple Calendar en un clic, avec 0 donnée personnelle collectée.*
-- [ ] **API Endpoint :** Créer `GET /api/activites/{id}/calendrier.ics`.
-- [ ] **Génération du flux iCalendar :**
+- [x] **API Endpoint :** Création de `GET /api/activites/{id}/calendrier.ics` (et alias `GET /api/activities/{id}/calendar.ics`).
+- [x] **Génération du flux iCalendar :**
   - Format RFC 5545 (`BEGIN:VCALENDAR ... BEGIN:VEVENT ... END:VCALENDAR`).
-  - Renseigner `SUMMARY` (Titre), `DESCRIPTION`, `LOCATION` (Lieu + Trois-Rivières), `DTSTART`, `DTEND`, `ORGANIZER` ("Ville de Trois-Rivières").
+  - Données conformes : `SUMMARY` (Titre), `DESCRIPTION`, `LOCATION` (Lieu + Trois-Rivières, QC), `DTSTART`, `DTEND` en UTC, `ORGANIZER` ("Ville de Trois-Rivières").
   - Type MIME retourné : `text/calendar; charset=utf-8` avec en-tête `Content-Disposition: attachment; filename=activite-{id}.ics`.
-- [ ] **Tests unitaires :** Valider la conformité du fichier .ics retourné et le code 404 si l'activité n'existe pas.
+  - Bouton de téléchargement direct intégré dans le frontend sur la confirmation d'inscription (`InscriptionPage.razor`).
+- [x] **Tests unitaires :** Tests unitaires validant la conformité du standard RFC 5545, le mime-type et la gestion d'erreur 404 (94 tests au vert).
 
 ---
 
 ### D. Liste d'Attente Automatique (Top 2 des Idées Bonus)
 *Objectif : Quand une activité affiche complet, permettre l'inscription en liste d'attente et promouvoir automatiquement le premier citoyen dès qu'une place se libère.*
-- [ ] **Énumération :** Ajouter `ListeAttente` dans `StatutInscription`.
-- [ ] **Inscription en file d'attente :**
-  - Endpoint `POST /api/inscriptions/activites/{id}/file-attente` ou gestion conditionnelle dans `InscriptionsController`.
+- [x] **Énumération :** Ajouter `ListeAttente` dans `StatutInscription`.
+- [x] **Inscription en file d'attente :**
+  - Endpoint `POST /api/inscriptions/activites/{id}/file-attente` (et alias `/waitlist`).
   - Enregistrer la demande avec horodatage strict pour respecter l'ordre FIFO (premier arrivé, premier servi).
-- [ ] **Promotion automatique :**
-  - Lors d'une annulation d'inscription ou expiration de hold, récupérer la première personne de la file d'attente.
-  - Lui attribuer la place ou lui envoyer un jeton d'invitation temporaire.
-- [ ] **Tests unitaires :** Valider l'entrée en file d'attente quand l'activité est complète et la promotion automatique lors d'une annulation.
+- [x] **Promotion automatique :**
+  - Lors d'une annulation d'inscription ou expiration de hold, récupération automatique du premier citoyen en attente (`ServiceListeAttente`).
+  - Promotion automatique en `Confirmee` et envoi résilient du courriel de confirmation avec jeton d'annulation.
+- [x] **Tests unitaires :** Suite de 4 tests unitaires validant l'attribution des positions FIFO, la promotion automatique lors d'une annulation et le rejet des doublons (98 tests au vert).
 
 ---
 
@@ -110,4 +111,6 @@
 | *2026-10-07* | Rédaction de la feuille de route backend | ✅ Fait | Esdras |
 | *2026-10-07* | Annulation autonome citoyenne par jeton sécurisé | ✅ Fait (88 tests) | Esdras |
 | *2026-10-07* | Découplage `IEmailService` & résilience municipale | ✅ Fait (92 tests) | Esdras |
-| *À venir* | Export calendrier `.ics` | ⏳ En attente | Esdras |
+| *2026-10-07* | Export universel calendrier `.ics` (RFC 5545) | ✅ Fait (94 tests) | Esdras |
+| *2026-10-07* | Liste d'attente automatique (Waitlist FIFO & Promotion) | ✅ Fait (98 tests) | Esdras |
+

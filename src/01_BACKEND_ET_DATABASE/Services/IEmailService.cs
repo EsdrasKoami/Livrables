@@ -16,4 +16,9 @@ public interface IEmailService
     /// <param name="nomActivite">Nom de l'activité municipale</param>
     /// <param name="lienAnnulation">Lien sécurisé pour libérer la place en cas d'empêchement</param>
     Task EnvoyerConfirmationInscriptionAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
+
+    /// <summary>
+    /// Envoie une notification lorsqu'un citoyen est promu de la liste d'attente à une inscription confirmée.
+    /// </summary>
+    Task EnvoyerNotificationPromotionListeAttenteAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
 }
