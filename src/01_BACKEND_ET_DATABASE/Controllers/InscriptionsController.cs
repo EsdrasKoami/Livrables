@@ -6,6 +6,9 @@ using EngagementCitoyen.Backend.DTOs;
 using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
 
+using Microsoft.Extensions.Logging;
+using EngagementCitoyen.Backend.Services;
+
 namespace EngagementCitoyen.Backend.Controllers;
 
 [ApiController]
@@ -14,10 +17,17 @@ namespace EngagementCitoyen.Backend.Controllers;
 public class InscriptionsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IEmailService? _emailService;
+    private readonly ILogger<InscriptionsController>? _logger;
 
-    public InscriptionsController(AppDbContext context)
+    public InscriptionsController(
+        AppDbContext context,
+        IEmailService? emailService = null,
+        ILogger<InscriptionsController>? logger = null)
     {
         _context = context;
+        _emailService = emailService;
+        _logger = logger;
     }
 
     // POST: api/inscriptions/activites/5/reserver (ou api/registrations/activities/5/hold)
@@ -183,6 +193,28 @@ public class InscriptionsController : ControllerBase
 
         await _context.SaveChangesAsync();
 
+        // Envoi asynchrone et résilient du courriel de confirmation (Écueil 8.2)
+        if (_emailService != null)
+        {
+            try
+            {
+                var scheme = Request?.Scheme ?? "http";
+                var host = Request?.Host.Value ?? "localhost:5229";
+                var lienAnnulation = $"{scheme}://{host}/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+
+                await _emailService.EnvoyerConfirmationInscriptionAsync(
+                    citoyen.Courriel,
+                    citoyen.Prenom,
+                    citoyen.Nom,
+                    inscription.Activite.Titre,
+                    lienAnnulation);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogWarning(ex, "Échec non bloquant de l'envoi du courriel pour l'inscription #{InscriptionId}. L'inscription demeure valide.", inscription.Id);
+            }
+        }
+
         var response = new ReponseInscriptionDto
         {
             InscriptionId = inscription.Id,
@@ -293,6 +325,28 @@ public class InscriptionsController : ControllerBase
 
         _context.Inscriptions.Add(inscription);
         await _context.SaveChangesAsync();
+
+        // Envoi asynchrone et résilient du courriel de confirmation (Écueil 8.2)
+        if (_emailService != null)
+        {
+            try
+            {
+                var scheme = Request?.Scheme ?? "http";
+                var host = Request?.Host.Value ?? "localhost:5229";
+                var lienAnnulation = $"{scheme}://{host}/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+
+                await _emailService.EnvoyerConfirmationInscriptionAsync(
+                    citoyen.Courriel,
+                    citoyen.Prenom,
+                    citoyen.Nom,
+                    activite.Titre,
+                    lienAnnulation);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogWarning(ex, "Échec non bloquant de l'envoi du courriel pour l'inscription #{InscriptionId}. L'inscription demeure valide.", inscription.Id);
+            }
+        }
 
         var response = new ReponseInscriptionDto
         {

@@ -39,16 +39,17 @@
 
 ### B. Découplage de la Confirmation Courriel & Résilience (Écueil 8.2)
 *Objectif : Garantir que l'indisponibilité du serveur SMTP n'annule jamais la réservation du citoyen en base de données.*
-- [ ] **Contrat :** Créer l'interface `IEmailService` selon `IntegrationContrat.md` :
+- [x] **Contrat :** Création de l'interface `IEmailService` dans `src/01_BACKEND_ET_DATABASE/Services/IEmailService.cs` selon `IntegrationContrat.md` :
   ```csharp
   Task EnvoyerConfirmationInscriptionAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
   ```
-- [ ] **Implémentation par défaut :** Créer `ConsoleEmailService` pour simuler l'envoi propre en console de dev.
-- [ ] **Isolation transactionnelle :**
-  - L'inscription en base SQLite est validée et commitée en premier.
+- [x] **Implémentation par défaut :** Création de `ConsoleEmailService` dans `src/04_ADMIN_ET_INTEGRATIONS/Services/` pour simuler l'envoi propre en console et enregistrement dans `Program.cs`.
+- [x] **Isolation transactionnelle :**
+  - L'inscription en base SQLite est validée et commitée en premier (intégrité transactionnelle garantie).
   - L'appel au service de messagerie est encapsulé dans un bloc résilient (`try/catch`).
-  - En cas d'échec du service courriel, consigner un log d'avertissement sans faire échouer la requête API HTTP 200/201.
-- [ ] **Tests unitaires :** Vérifier que l'inscription réussit même si `IEmailService` lève une exception.
+  - En cas d'échec du service courriel (panne SMTP/réseau), un log d'avertissement est émis sans faire échouer la requête API HTTP 200/201.
+  - Transmission automatique du lien d'annulation directe avec le `JetonAnnulation`.
+- [x] **Tests unitaires :** 4 tests unitaires validant l'appel au service avec transmission des bons paramètres, la génération du lien d'annulation et la garantie de persistance en cas de panne totale du serveur courriel (92 tests au vert).
 
 ---
 
@@ -108,5 +109,5 @@
 | *2026-10-07* | Correction pipeline CI GitHub Actions (`ci.yml`) | ✅ Fait | Esdras |
 | *2026-10-07* | Rédaction de la feuille de route backend | ✅ Fait | Esdras |
 | *2026-10-07* | Annulation autonome citoyenne par jeton sécurisé | ✅ Fait (88 tests) | Esdras |
-| *À venir* | Découplage `IEmailService` & résilience | ⏳ En attente | Esdras |
+| *2026-10-07* | Découplage `IEmailService` & résilience municipale | ✅ Fait (92 tests) | Esdras |
 | *À venir* | Export calendrier `.ics` | ⏳ En attente | Esdras |

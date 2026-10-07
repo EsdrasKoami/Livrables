@@ -35,6 +35,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<SessionStateService>();
+builder.Services.AddScoped<EngagementCitoyen.Backend.Services.IEmailService, EngagementCitoyen.Admin.Services.ConsoleEmailService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
 builder.Services.AddScoped(sp =>
