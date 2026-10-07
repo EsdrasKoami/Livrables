@@ -1,6 +1,7 @@
 ﻿using EngagementCitoyen.Backend.Data;
-using System;
+using EngagementCitoyen.Backend.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace EngagementCitoyen.Web.Admin.Services;
 
@@ -23,6 +24,20 @@ public class ServiceAuthentificationAdmin
             return false;
         }
 
-        return false;
+        if (utilisateur.Role != "Gestionnaire")
+        {
+            return false;
+        }
+
+        var passwordHasher = new PasswordHasher<Utilisateur>();
+
+        var resultat = passwordHasher.VerifyHashedPassword(
+            utilisateur,
+            utilisateur.MotDePasseHash,
+            motDePasse);
+
+        return resultat != PasswordVerificationResult.Failed;
     }
+
 }
+
