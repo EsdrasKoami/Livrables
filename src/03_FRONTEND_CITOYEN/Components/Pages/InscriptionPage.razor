@@ -135,9 +135,12 @@
                 <!-- BONUS : Ajouter à l'agenda sur la page de confirmation -->
                 <div class="agenda-box-section" style="margin-top: 20px;">
                     <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
-                    <div class="agenda-btns-wrap">
+                    <div class="agenda-btns-wrap" style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <a href="@ObtenirLienGoogleCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
                             Google Agenda
+                        </a>
+                        <a href="/api/activites/@_activite.Id/calendrier.ics" download="activite-@(_activite.Id).ics" class="btn-agenda-google" style="background: #0284c7; color: #ffffff; text-decoration: none;">
+                            📅 Outlook / Apple (.ics)
                         </a>
                     </div>
                 </div>

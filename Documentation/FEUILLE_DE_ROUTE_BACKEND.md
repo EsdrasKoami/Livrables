@@ -55,12 +55,13 @@
 
 ### C. Export Universel de Calendrier `.ics` (iCalendar) (Top 3 des Idées Bonus)
 *Objectif : Permettre au citoyen d'ajouter son activité municipale dans Google Agenda, Outlook ou Apple Calendar en un clic, avec 0 donnée personnelle collectée.*
-- [ ] **API Endpoint :** Créer `GET /api/activites/{id}/calendrier.ics`.
-- [ ] **Génération du flux iCalendar :**
+- [x] **API Endpoint :** Création de `GET /api/activites/{id}/calendrier.ics` (et alias `GET /api/activities/{id}/calendar.ics`).
+- [x] **Génération du flux iCalendar :**
   - Format RFC 5545 (`BEGIN:VCALENDAR ... BEGIN:VEVENT ... END:VCALENDAR`).
-  - Renseigner `SUMMARY` (Titre), `DESCRIPTION`, `LOCATION` (Lieu + Trois-Rivières), `DTSTART`, `DTEND`, `ORGANIZER` ("Ville de Trois-Rivières").
+  - Données conformes : `SUMMARY` (Titre), `DESCRIPTION`, `LOCATION` (Lieu + Trois-Rivières, QC), `DTSTART`, `DTEND` en UTC, `ORGANIZER` ("Ville de Trois-Rivières").
   - Type MIME retourné : `text/calendar; charset=utf-8` avec en-tête `Content-Disposition: attachment; filename=activite-{id}.ics`.
-- [ ] **Tests unitaires :** Valider la conformité du fichier .ics retourné et le code 404 si l'activité n'existe pas.
+  - Bouton de téléchargement direct intégré dans le frontend sur la confirmation d'inscription (`InscriptionPage.razor`).
+- [x] **Tests unitaires :** Tests unitaires validant la conformité du standard RFC 5545, le mime-type et la gestion d'erreur 404 (94 tests au vert).
 
 ---
 
@@ -110,4 +111,5 @@
 | *2026-10-07* | Rédaction de la feuille de route backend | ✅ Fait | Esdras |
 | *2026-10-07* | Annulation autonome citoyenne par jeton sécurisé | ✅ Fait (88 tests) | Esdras |
 | *2026-10-07* | Découplage `IEmailService` & résilience municipale | ✅ Fait (92 tests) | Esdras |
-| *À venir* | Export calendrier `.ics` | ⏳ En attente | Esdras |
+| *2026-10-07* | Export universel calendrier `.ics` (RFC 5545) | ✅ Fait (94 tests) | Esdras |
+| *À venir* | Liste d'attente automatique (Waitlist) | ⏳ En attente | Esdras |

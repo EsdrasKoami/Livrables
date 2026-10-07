@@ -215,4 +215,69 @@ public class ActivitesController : ControllerBase
 
         return Ok(new { message = $"L'activité #{id} a été annulée avec succès et consignée dans LogsAudit." });
     }
+
+    // GET: api/activites/5/calendrier.ics (ou api/activities/5/calendar.ics)
+    // Export universel au standard RFC 5545 (iCalendar) pour Outlook, Apple Calendar et Google Calendar
+    [HttpGet("{id:int}/calendrier.ics")]
+    [HttpGet("{id:int}/calendar.ics")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ExporterCalendrierIcs(int id)
+    {
+        var activite = await _context.Activites
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (activite == null)
+        {
+            return NotFound(new { message = $"Activité #{id} introuvable." });
+        }
+
+        var debut = activite.DateHeure.ToUniversalTime();
+        var fin = activite.DateFin > activite.DateHeure 
+            ? activite.DateFin.ToUniversalTime() 
+            : debut.AddHours(2);
+
+        var uid = $"activite-{activite.Id}@v3r.ca";
+        var dateStamp = DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ");
+        var dateDebutStr = debut.ToString("yyyyMMddTHHmmssZ");
+        var dateFinStr = fin.ToString("yyyyMMddTHHmmssZ");
+
+        // Échappement standard des textes selon RFC 5545
+        static string NettoyerTexteIcs(string? texte)
+        {
+            if (string.IsNullOrEmpty(texte)) return string.Empty;
+            return texte
+                .Replace("\\", "\\\\")
+                .Replace(";", "\\;")
+                .Replace(",", "\\,")
+                .Replace("\r\n", "\\n")
+                .Replace("\n", "\\n")
+                .Replace("\r", "\\n");
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("BEGIN:VCALENDAR");
+        sb.AppendLine("VERSION:2.0");
+        sb.AppendLine("PRODID:-//Ville de Trois-Rivieres//Engagement Citoyen//FR");
+        sb.AppendLine("CALSCALE:GREGORIAN");
+        sb.AppendLine("METHOD:PUBLISH");
+        sb.AppendLine("BEGIN:VEVENT");
+        sb.AppendLine($"UID:{uid}");
+        sb.AppendLine($"DTSTAMP:{dateStamp}");
+        sb.AppendLine($"DTSTART:{dateDebutStr}");
+        sb.AppendLine($"DTEND:{dateFinStr}");
+        sb.AppendLine($"SUMMARY:{NettoyerTexteIcs(activite.Titre)}");
+        sb.AppendLine($"DESCRIPTION:{NettoyerTexteIcs(activite.Description)}");
+        sb.AppendLine($"LOCATION:{NettoyerTexteIcs(activite.Lieu + ", Trois-Rivières, QC")}");
+        sb.AppendLine("ORGANIZER;CN=Ville de Trois-Rivières:mailto:citoyen@v3r.ca");
+        sb.AppendLine("STATUS:CONFIRMED");
+        sb.AppendLine("END:VEVENT");
+        sb.AppendLine("END:VCALENDAR");
+
+        var octets = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
+        var nomFichier = $"activite-{activite.Id}.ics";
+
+        return File(octets, "text/calendar; charset=utf-8", nomFichier);
+    }
 }
