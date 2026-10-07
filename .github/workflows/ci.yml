@@ -27,12 +27,7 @@ jobs:
         run: dotnet build EngagementCitoyen.sln --configuration Release --no-restore
 
       - name: Execution des tests unitaires
-        run: |
-          if compgen -G "tests/*/*.csproj" > /dev/null; then
-            dotnet test --configuration Release --no-build --verbosity normal
-          else
-            echo "Validation de compilation reussie. Projet de tests a integrer."
-          fi
+        run: dotnet test EngagementCitoyen.sln --configuration Release --no-build --verbosity normal
 
       - name: Audit de securite des dependances
-        run: dotnet list package --vulnerable --include-transitive || true
+        run: dotnet list EngagementCitoyen.sln package --vulnerable --include-transitive || true
