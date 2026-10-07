@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Seed;
 using EngagementCitoyen.Backend.BackgroundJobs;
+using EngagementCitoyen.Web.Admin.Services;
 
 using EngagementCitoyen.Frontend.Services;
 using Microsoft.AspNetCore.Components;
@@ -48,6 +49,7 @@ builder.Services.AddScoped<ActiviteApiClient>();
 // Tâches de fond : Nettoyage automatique des réservations et Conformité Loi 25
 builder.Services.AddHostedService<TacheNettoyageReservations>();
 builder.Services.AddHostedService<TacheRetentionLoi25>();
+builder.Services.AddScoped<ServiceAuthentificationAdmin>();
 
 var app = builder.Build();
 
