@@ -1,15 +1,56 @@
 :root {
-    /* TYPOGRAPHIES OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 3) */
+    /* ================================================================
+       TYPOGRAPHIES OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 3)
+       ================================================================ */
     --font-titles: 'Alumni Sans', sans-serif;
-    --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body:   'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-    /* COULEURS OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 4) */
-    --v3r-blue: #0076D5;       /* PMS 2195 officiel */
+    /* ================================================================
+       TYPE SCALE — Échelle harmonique × 1.25 (Major Third)
+       Inspiré de Google Material 3 et Apple HIG
+       Base : 16px (1rem) = Poppins Regular
+       ================================================================ */
+
+    /* Tailles */
+    --fs-2xs:  0.694rem;   /*  ~11px  — labels, badges compacts         */
+    --fs-xs:   0.8rem;     /*  ~13px  — captions, métadonnées légères   */
+    --fs-sm:   0.875rem;   /*  ~14px  — corps secondaire, notes         */
+    --fs-base: 1rem;       /*   16px  — corps principal                 */
+    --fs-md:   1.125rem;   /*  ~18px  — lead text, sous-titres          */
+    --fs-lg:   1.5rem;     /*   24px  — h3, titres de section           */
+    --fs-xl:   2rem;       /*   32px  — h2, titres de page              */
+    --fs-2xl:  2.5rem;     /*   40px  — h1, hero                        */
+    --fs-3xl:  3.25rem;    /*   52px  — display, bannières              */
+
+    /* Graisses (tokens nommés = pas de magie numérologique) */
+    --fw-regular:  400;
+    --fw-medium:   500;
+    --fw-semibold: 600;
+    --fw-bold:     700;
+    --fw-extrabold:800;
+    --fw-black:    900;
+
+    /* Interlignages (line-height) */
+    --lh-tight:   1.2;   /* titres, badges     */
+    --lh-snug:    1.35;  /* sous-titres        */
+    --lh-normal:  1.5;   /* corps standard     */
+    --lh-relaxed: 1.65;  /* texte long / aide  */
+
+    /* Letter-spacing */
+    --ls-tight:    -0.02em;
+    --ls-normal:    0;
+    --ls-wide:      0.04em;
+    --ls-widest:    0.08em;
+
+    /* ================================================================
+       COULEURS OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 4)
+       ================================================================ */
+    --v3r-blue:       #0076D5;   /* PMS 2195 officiel */
     --v3r-blue-hover: #005fad;
-    --v3r-green: #68B545;      /* PMS 360 officiel */
-    --v3r-green-hover: #559938;
-    --v3r-dark-blue: #0B2341;  /* PMS 289 officiel */
-    --v3r-light-blue: #78C6E0; /* PMS 630 officiel */
+    --v3r-green:      #68B545;   /* PMS 360 officiel  */
+    --v3r-green-hover:#559938;
+    --v3r-dark-blue:  #0B2341;   /* PMS 289 officiel  */
+    --v3r-light-blue: #78C6E0;   /* PMS 630 officiel  */
 }
 
 * {
@@ -20,18 +61,47 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: var(--font-body);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-normal);
     background-color: #f1f5f9;
     color: #0f172a;
-    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
-/* TYPOGRAPHIE OFFICIELLE DES TITRES (Alumni Sans Extra Bold / Medium) */
+/* ================================================================
+   TYPE SCALE APPLIQUÉ — Titres (Alumni Sans officiel V3R)
+   ================================================================ */
 h1, h2, h3, h4, h5, h6,
 .hero-title, .section-title, .affiche-titre {
     font-family: var(--font-titles);
-    font-weight: 800;
-    letter-spacing: 0.5px;
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-wide);
+    margin-top: 0;
 }
+
+h1, .hero-title  { font-size: var(--fs-2xl);  letter-spacing: var(--ls-tight); }
+h2, .section-title { font-size: var(--fs-xl); }
+h3               { font-size: var(--fs-lg);   letter-spacing: var(--ls-normal); }
+h4               { font-size: var(--fs-md);   font-weight: var(--fw-bold); }
+h5               { font-size: var(--fs-base); font-weight: var(--fw-bold); }
+h6               { font-size: var(--fs-sm);   font-weight: var(--fw-semibold); letter-spacing: var(--ls-widest); text-transform: uppercase; }
+
+/* Corps de texte — Poppins */
+p, li, td, th, label, input, textarea, select, button {
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    line-height: var(--lh-normal);
+}
+
+small, .text-sm { font-size: var(--fs-sm); }
+.text-xs        { font-size: var(--fs-xs); }
+.text-2xs       { font-size: var(--fs-2xs); }
+.text-md        { font-size: var(--fs-md); }
+.text-lead      { font-size: var(--fs-md); line-height: var(--lh-relaxed); color: #475569; }
 
 /* ACCESSIBILITE WCAG 2.1 AA : FOCUS CLAVIER VISIBLE (Guide p. 9-10) */
 :focus-visible {
@@ -114,11 +184,13 @@ h1, h2, h3, h4, h5, h6,
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
     color: #1e3a8a;
     padding: 12px 0;
     position: relative;
+    letter-spacing: var(--ls-normal);
+    transition: color 0.18s ease;
 }
 
     .nav-btn.active {
@@ -177,8 +249,8 @@ h1, h2, h3, h4, h5, h6,
     border: none;
     text-align: left;
     padding: 16px 24px;
-    font-size: 1.05rem;
-    font-weight: 800;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-extrabold);
     color: #1f2937;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
@@ -221,20 +293,29 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+/* doublon .hero-tag supprimé — défini avec les variables ci-dessous */
+
+/* Hero tag — eyebrow label au-dessus du titre */
 .hero-tag {
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
-    letter-spacing: 1.2px;
-    font-weight: 700;
+    letter-spacing: var(--ls-widest);
+    font-weight: var(--fw-bold);
     margin-bottom: 4px;
     display: block;
     opacity: 0.95;
 }
 
 .hero-title {
-    font-size: 2.85rem;
-    font-weight: 800;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
     margin: 0;
+}
+
+@media (min-width: 600px) {
+    .hero-title { font-size: var(--fs-3xl); }
 }
 
 /* SECTION PRINCIPALE & FILTRE DE PROXIMITÉ */
@@ -404,8 +485,10 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .section-title {
-    font-size: 1.95rem;
-    font-weight: 800;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-extrabold);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
     margin: 0 0 20px 0;
     color: #0f172a;
 }
@@ -436,9 +519,10 @@ h1, h2, h3, h4, h5, h6,
     border: 1.5px solid #d1d5db;
     border-radius: 6px;
     color: #1f2937;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
     cursor: pointer;
+    transition: all 0.18s ease;
 }
 
     .cat-btn.active {
@@ -549,13 +633,15 @@ h1, h2, h3, h4, h5, h6,
     background: #eff6ff;
     color: #1d4ed8;
     border: 1px solid #dbeafe;
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-bold);
     padding: 3px 10px;
     border-radius: 9999px;
     display: inline-flex;
     align-items: center;
-    line-height: 1.25;
+    line-height: var(--lh-snug);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
 }
 
 .titre-ligne {
@@ -567,10 +653,10 @@ h1, h2, h3, h4, h5, h6,
 }
 
     .titre-ligne h3 {
-        font-size: 1.15rem;
-        font-weight: 800;
+        font-size: var(--fs-md);
+        font-weight: var(--fw-extrabold);
         margin: 0;
-        line-height: 1.3;
+        line-height: var(--lh-snug);
     }
 
 .places {
@@ -580,12 +666,13 @@ h1, h2, h3, h4, h5, h6,
 
     .places .dispo {
         color: #10b981;
-        font-weight: 900;
-        font-size: 1.25rem;
+        font-weight: var(--fw-black);
+        font-size: var(--fs-lg);
+        line-height: var(--lh-tight);
     }
 
     .places .total {
-        font-size: 0.85rem;
+        font-size: var(--fs-sm);
         color: #64748b;
     }
 
@@ -633,9 +720,11 @@ h1, h2, h3, h4, h5, h6,
     border: 1.5px solid var(--v3r-blue);
     color: var(--v3r-blue);
     border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-wide);
     cursor: pointer;
+    transition: all 0.18s ease;
 }
 
 .btn-primaire {
@@ -645,9 +734,11 @@ h1, h2, h3, h4, h5, h6,
     border: none;
     color: #ffffff;
     border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--ls-wide);
     cursor: pointer;
+    transition: all 0.18s ease;
 }
 
     /* BOUTON DÉSACTIVÉ : RESTE EN GRIS */
@@ -663,10 +754,11 @@ h1, h2, h3, h4, h5, h6,
     background: none;
     border: none;
     color: var(--v3r-blue);
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
     cursor: pointer;
     margin-bottom: 20px;
+    transition: color 0.18s ease;
 }
 
 .detail-card {
@@ -1482,60 +1574,138 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 700;
 }
 
-.agenda-btns-wrap {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+/* =========================================================
+   BOUTONS AGENDA BRANDÉS — Mobile-first (Google, Outlook, Apple)
+   ========================================================= */
+
+/* Conteneur agenda : encart visuel discret */
+.agenda-box-section {
+    background: #f8faff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
 }
 
-.btn-agenda-google {
-    display: inline-flex;
+.agenda-box-section h4 {
+    margin: 0 0 12px 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* Grille mobile-first :
+   - Mobile (défaut) : 1 colonne — chaque bouton pleine largeur
+   - ≥ 420px : grille 2 colonnes, Apple en dessous pleine largeur
+   - ≥ 600px : 3 colonnes égales côte à côte
+*/
+.agenda-btns-wrap {
+    display: grid;
+    grid-template-columns: 1fr;   /* mobile : 1 colonne */
+    gap: 8px;
+}
+
+@media (min-width: 420px) {
+    .agenda-btns-wrap {
+        grid-template-columns: 1fr 1fr; /* Google + Outlook côte à côte */
+    }
+    /* Apple Calendar prend les 2 colonnes sur cette plage */
+    .btn-agenda-apple {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 600px) {
+    .agenda-btns-wrap {
+        grid-template-columns: repeat(3, 1fr); /* 3 colonnes égales */
+    }
+    .btn-agenda-apple {
+        grid-column: auto; /* rétablir sur tablette+ */
+    }
+}
+
+/* Base commune à tous les boutons agenda brandés */
+.btn-agenda-brand {
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    background: #ffffff;
-    border: 1.5px solid #4285f4;
-    color: #1a73e8;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.9rem;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.87rem;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s ease;
-    flex: 1;
-    min-width: 140px;
+    transition: all 0.2s cubic-bezier(.4,0,.2,1);
+    letter-spacing: 0.01em;
+    border: 1.5px solid transparent;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;          /* jamais de débordement */
+    text-overflow: ellipsis;
 }
 
-.btn-agenda-google:hover {
-    background: #4285f4;
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+.btn-agenda-brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;              /* flex/grid item peut rétrécir */
 }
 
-.btn-agenda-ics {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+.btn-agenda-brand svg {
+    flex-shrink: 0;            /* l'icône ne rétrécit jamais */
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* --- Google Calendar --- */
+.btn-agenda-google {
     background: #ffffff;
-    border: 1.5px solid #0078d4;
-    color: #0078d4;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    flex: 1;
-    min-width: 140px;
+    border-color: #dadce0;
+    color: #3c4043;
+}
+.btn-agenda-google:hover {
+    background: #f8faff;
+    border-color: #4285F4;
+    color: #1a73e8;
+    box-shadow: 0 2px 10px rgba(66, 133, 244, 0.25);
+    transform: translateY(-1px);
 }
 
-.btn-agenda-ics:hover {
-    background: #0078d4;
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 120, 212, 0.3);
+/* --- Microsoft Outlook --- */
+.btn-agenda-outlook {
+    background: #ffffff;
+    border-color: #0078D4;
+    color: #0078D4;
 }
+.btn-agenda-outlook:hover {
+    background: #0078D4;
+    color: #ffffff;
+    border-color: #0078D4;
+    box-shadow: 0 2px 10px rgba(0, 120, 212, 0.35);
+    transform: translateY(-1px);
+}
+.btn-agenda-outlook:hover svg {
+    filter: brightness(1.15);
+}
+
+/* --- Apple Calendar --- */
+.btn-agenda-apple {
+    background: #ffffff;
+    border-color: #c7c7cc;
+    color: #1c1c1e;
+}
+.btn-agenda-apple:hover {
+    background: #1c1c1e;
+    color: #ffffff;
+    border-color: #1c1c1e;
+    box-shadow: 0 2px 10px rgba(28, 28, 30, 0.25);
+    transform: translateY(-1px);
+}
+
 
 /* SUGGESTIONS D'ACTIVITÉS SIMILAIRES */
 .similaires-box-section {
@@ -2404,16 +2574,38 @@ h1, h2, h3, h4, h5, h6,
     color: #f8fafc !important;
 }
 
+/* Dark theme - boutons agenda brandés */
 .dark-theme .btn-agenda-google {
-    background: #0f172a;
-    border: 1.5px solid #3b82f6;
-    color: #60a5fa;
+    background: #1e293b;
+    border-color: #4285F4;
+    color: #8ab4f8;
+}
+.dark-theme .btn-agenda-google:hover {
+    background: #1a3263;
+    border-color: #8ab4f8;
+    color: #ffffff;
 }
 
-.dark-theme .btn-agenda-google:hover {
-    background: #1e3a8a;
+.dark-theme .btn-agenda-outlook {
+    background: #1e293b;
+    border-color: #2899f5;
+    color: #2899f5;
+}
+.dark-theme .btn-agenda-outlook:hover {
+    background: #0078D4;
+    border-color: #0078D4;
     color: #ffffff;
-    border-color: #60a5fa;
+}
+
+.dark-theme .btn-agenda-apple {
+    background: #1e293b;
+    border-color: #636366;
+    color: #aeaeb2;
+}
+.dark-theme .btn-agenda-apple:hover {
+    background: #2c2c2e;
+    border-color: #aeaeb2;
+    color: #ffffff;
 }
 
 .dark-theme .similaires-box-section {

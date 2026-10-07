@@ -276,15 +276,7 @@
                         </button>
                     </div>
 
-                    <!-- BONUS : Ajouter au calendrier -->
-                    <div class="agenda-box-section">
-                        <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
-                        <div class="agenda-btns-wrap">
-                            <a href="@ObtenirLienGoogleCalendar(_activiteDetail)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
-                                Google Agenda
-                            </a>
-                        </div>
-                    </div>
+                    <!-- NOTE : Les boutons d'agenda (Google, .ics) sont affichés UNIQUEMENT sur la page de confirmation d'inscription (InscriptionPage.razor) -->
                 </div>
             </section>
         </main>
@@ -477,6 +469,10 @@
     private bool _doitInitialiserGrandeCarte = false;
     private bool _doitInitialiserCarte = false;
 
+    // Cache local des activités pour éviter les appels DB répétés à chaque re-render
+    private List<Activity>? _activitesCachees = null;
+    private bool _cacheInvalide = true;
+
     private double _userLatitude = 46.3432;
     private double _userLongitude = -72.5429;
 
@@ -491,12 +487,23 @@
         "Famille", "Festivals et événements", "Participation publique", "Sport", "Vie communautaire"
     };
 
+    // Cache des activités (invalide lors d'un changement de position GPS ou après inscription)
+    private List<Activity> ObtenirActivitesAvecCache()
+    {
+        if (_cacheInvalide || _activitesCachees == null)
+        {
+            _activitesCachees = ServiceActivite.ObtenirTout(_userLatitude, _userLongitude);
+            _cacheInvalide = false;
+        }
+        return _activitesCachees;
+    }
+
     // Calcul en temps réel : filtré par catégorie et mot-clé, trié directement par date chronologique
     private List<Activity> ActivitesFiltrees
     {
         get
         {
-            var liste = ServiceActivite.ObtenirTout(_userLatitude, _userLongitude).AsEnumerable();
+            var liste = ObtenirActivitesAvecCache().AsEnumerable();
 
             // 1. Filtrage par catégorie
             if (_filtreSelectionne != "Tous")
@@ -691,6 +698,8 @@
             BasculerVue(true);
         }
 
+        // Invalider le cache des activités car la position a changé
+        _cacheInvalide = true;
         // Récupération de la position en tâche de fond sans bloquer l'affichage immédiat
         _ = ChargerPositionGpsEnArrierePlanAsync();
     }
@@ -706,6 +715,8 @@
                 _userLongitude = res.Lon;
                 SessionState.UserLatitude = res.Lat;
                 SessionState.UserLongitude = res.Lon;
+                // Invalider le cache car la position GPS réelle est maintenant disponible
+                _cacheInvalide = true;
                 if (_vueCarte)
                 {
                     await InitialiserCarteAsync();
@@ -824,7 +835,7 @@
     {
         if (actuelle == null) return new();
         var categorie = actuelle.Tags.FirstOrDefault() ?? string.Empty;
-        return ServiceActivite.ObtenirTout(_userLatitude, _userLongitude)
+        return ObtenirActivitesAvecCache()
             .Where(a => a.Id != actuelle.Id && (string.IsNullOrEmpty(categorie) || a.Tags.Contains(categorie)))
             .Take(3)
             .ToList();

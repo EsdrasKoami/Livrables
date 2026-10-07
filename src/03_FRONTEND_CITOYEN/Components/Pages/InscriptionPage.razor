@@ -132,16 +132,59 @@
                     @(SessionState.EstAnglais ? "A confirmation email was sent to" : "Un courriel récapitulatif avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
                 </p>
 
-                <!-- BONUS : Ajouter à l'agenda sur la page de confirmation -->
-                <div class="agenda-box-section" style="margin-top: 20px;">
+                <!-- Ajouter à l'agenda sur la page de confirmation -->
+                <div class="agenda-box-section">
                     <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
-                    <div class="agenda-btns-wrap" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <a href="@ObtenirLienGoogleCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
-                            Google Agenda
+                    <div class="agenda-btns-wrap">
+
+                        <!-- Google Calendar -->
+                        <a href="@ObtenirLienGoogleCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-brand btn-agenda-google" title="Google Calendar">
+                            <svg viewBox="0 0 48 48" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect width="48" height="48" rx="6" fill="#fff"/>
+                                <path d="M34 8H14a6 6 0 0 0-6 6v20a6 6 0 0 0 6 6h20a6 6 0 0 0 6-6V14a6 6 0 0 0-6-6z" fill="#fff"/>
+                                <path d="M34 8H14c-3.3 0-6 2.7-6 6v2h32v-2c0-3.3-2.7-6-6-6z" fill="#4285F4"/>
+                                <path d="M8 16v18c0 3.3 2.7 6 6 6h20c3.3 0 6-2.7 6-6V16H8z" fill="#fff"/>
+                                <text x="24" y="37" text-anchor="middle" font-family="'Google Sans',Arial,sans-serif" font-size="18" font-weight="700" fill="#4285F4">@(_activite.Date.Day)</text>
+                                <rect x="8" y="16" width="32" height="3" fill="#E8EAED"/>
+                                <circle cx="16" cy="9" r="2" fill="#fff"/>
+                                <circle cx="32" cy="9" r="2" fill="#fff"/>
+                            </svg>
+                            <span>Google Calendar</span>
                         </a>
-                        <a href="/api/activites/@_activite.Id/calendrier.ics" download="activite-@(_activite.Id).ics" class="btn-agenda-google" style="background: #0284c7; color: #ffffff; text-decoration: none;">
-                            📅 Outlook / Apple (.ics)
+
+                        <!-- Microsoft Outlook -->
+                        <a href="@ObtenirLienOutlookCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-brand btn-agenda-outlook" title="Microsoft Outlook">
+                            <svg viewBox="0 0 48 48" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect width="48" height="48" rx="6" fill="#0078D4"/>
+                                <path d="M28 10h10a2 2 0 0 1 2 2v10l-12 6-12-6V12a2 2 0 0 1 2-2h10z" fill="#fff" opacity=".15"/>
+                                <path d="M38 22v14a2 2 0 0 1-2 2H26v-8l12-8z" fill="#fff" opacity=".25"/>
+                                <path d="M26 10h12a2 2 0 0 1 2 2v10L26 28V10z" fill="#fff" opacity=".1"/>
+                                <rect x="6" y="10" width="22" height="28" rx="3" fill="#0078D4"/>
+                                <rect x="6" y="10" width="22" height="28" rx="3" fill="url(#outl)" opacity=".9"/>
+                                <defs><linearGradient id="outl" x1="6" y1="10" x2="28" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#1485D4"/><stop offset="1" stop-color="#0054A6"/></linearGradient></defs>
+                                <ellipse cx="17" cy="24" rx="6" ry="7" fill="#fff"/>
+                                <ellipse cx="17" cy="24" rx="4" ry="5" fill="#0078D4"/>
+                                <path d="M28 12l10 6v12l-10 6V12z" fill="#fff" opacity=".08"/>
+                                <path d="M28 18l10-6v12l-10 6v-12z" fill="#E3F2FD"/>
+                                <path d="M28 18l10-6 2 1-12 7v-2z" fill="#B3D4F5"/>
+                            </svg>
+                            <span>Outlook</span>
                         </a>
+
+                        <!-- Apple Calendar -->
+                        <a href="/api/activites/@_activite.Id/calendrier.ics" target="_blank" rel="noopener noreferrer" class="btn-agenda-brand btn-agenda-apple" title="Apple Calendar">
+                            <svg viewBox="0 0 48 48" width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect width="48" height="48" rx="10" fill="#fff"/>
+                                <rect width="48" height="14" rx="3" fill="#FF3B30"/>
+                                <rect y="12" width="48" height="36" rx="0" fill="#fff"/>
+                                <rect y="12" width="48" height="36" rx="3" fill="#fff"/>
+                                <text x="24" y="11" text-anchor="middle" font-family="-apple-system,SF Pro,Helvetica Neue,Arial,sans-serif" font-size="9" font-weight="700" fill="#fff" letter-spacing="1">CAL</text>
+                                <text x="24" y="38" text-anchor="middle" font-family="-apple-system,SF Pro,Helvetica Neue,Arial,sans-serif" font-size="22" font-weight="700" fill="#1C1C1E">@(_activite.Date.Day)</text>
+                                <text x="24" y="22" text-anchor="middle" font-family="-apple-system,SF Pro,Helvetica Neue,Arial,sans-serif" font-size="8" font-weight="600" fill="#FF3B30" letter-spacing="1">@(_activite.Date.ToString("MMMM").ToUpper())</text>
+                            </svg>
+                            <span>Apple Calendar</span>
+                        </a>
+
                     </div>
                 </div>
 
@@ -295,12 +338,25 @@
     private string ObtenirLienGoogleCalendar(Activity? act)
     {
         if (act == null) return "#";
-        var debut = act.Date.ToString("yyyyMMddTHHmmss");
-        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
+        var debut = act.Date.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var dateFinEff = act.DateFin > act.Date ? act.DateFin : act.Date.AddHours(2);
+        var fin = dateFinEff.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
         var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
         var details = Uri.EscapeDataString(act.Description);
         var lieu = Uri.EscapeDataString(act.Adresse);
         return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
+    }
+
+    private string ObtenirLienOutlookCalendar(Activity? act)
+    {
+        if (act == null) return "#";
+        var debut = act.Date.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ");
+        var dateFinEff = act.DateFin > act.Date ? act.DateFin : act.Date.AddHours(2);
+        var fin = dateFinEff.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ");
+        var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
+        var details = Uri.EscapeDataString(act.Description);
+        var lieu = Uri.EscapeDataString(act.Adresse);
+        return $"https://outlook.live.com/calendar/0/action/compose?rru=addevent&subject={titre}&startdt={debut}&enddt={fin}&body={details}&location={lieu}";
     }
 
     private async Task TelechargerIcs(Activity? act)
