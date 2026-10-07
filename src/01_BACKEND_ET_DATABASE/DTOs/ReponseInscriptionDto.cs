@@ -17,6 +17,12 @@ public class ReponseInscriptionDto
         get => JetonReservation;
         set => JetonReservation = value;
     }
+    public string JetonAnnulation { get; set; } = string.Empty;
+    public string CancellationCode
+    {
+        get => JetonAnnulation;
+        set => JetonAnnulation = value;
+    }
     public DateTime DateInscription { get; set; }
     public DateTime DateExpiration { get; set; }
     public string Statut { get; set; } = string.Empty;

@@ -1,0 +1,112 @@
+# 📋 Feuille de Route & Plan d'Action Backend — Esdras Amedjiko
+**Portail d'Engagement Citoyen — Ville de Trois-Rivières**  
+*Ce document sert de tableau de bord de suivi technique des fonctionnalités de base, des exigences de robustesse municipale (Loi 25, résilience) et des fonctionnalités bonus.*
+
+---
+
+## 🏆 1. Acquis Déjà Réalisés & Validés (80 Tests au Vert)
+
+- [x] **Architecture des entités EF Core** (`Activite`, `Citoyen`, `Inscription`, `LogAudit`, `Utilisateur`).
+- [x] **Contrôleurs API REST & Swagger** (`ActivitesController`, `InscriptionsController`, `LogsAuditController`).
+- [x] **Système de "Hold" temporaire de 10 minutes** (style Ticketmaster) avec génération de jeton de réservation `ReservationToken`.
+- [x] **Tâche d'arrière-plan de libération automatique** des places réservées expirées (`TacheNettoyageReservations`).
+- [x] **Fermeture automatique des inscriptions 24 heures avant l'activité** (H-24).
+- [x] **Calcul géodésique de Haversine** pour le filtrage et tri par proximité en Mauricie.
+- [x] **Tâche d'arrière-plan de conformité Loi 25** (`TacheRetentionLoi25` : anonymisation automatique à J+30).
+- [x] **Validation de sécurité stricte** contre les injections SQL, XSS, espaces blancs et formats de courriels invalides.
+- [x] **Correction du pipeline CI GitHub Actions** pour exécuter systématiquement les 80 tests unitaires.
+
+---
+
+## 🎯 2. Chantiers Prioritaires & Résilience Municipale
+
+> *Issus de l'analyse des risques et des écueils municipaux (`Projet_tel_que_documente_par_la_ville_et_ecueils_possibles.docx`).*
+
+### A. Annulation Autonome du Citoyen par Jeton Sécurisé
+*Objectif : Permettre à un citoyen sans compte d'annuler son inscription s'il a un empêchement, afin de libérer immédiatement la place pour la communauté.*
+- [x] **Modèle :** Propriété `JetonAnnulation` (`Guid` / chaîne unique non devinable) sur l'entité `Inscription` avec index unique EF Core.
+- [x] **Génération :** Jeton généré dès la confirmation de l'inscription (inclus dans la réponse DTO `ReponseInscriptionDto`).
+- [x] **API Endpoint :** Création de `POST /api/inscriptions/annuler/{jetonAnnulation}` (et alias `POST /api/registrations/cancel/{cancellationCode}`).
+- [x] **Logique métier :**
+  - Vérifie que l'activité n'est pas déjà passée (rejet 400 si passée).
+  - Détecte si déjà annulée (conflit 409).
+  - Passe le statut de l'inscription à `Annulee`.
+  - Consigne un log d'audit non nominatif conforme Loi 25 (`LogAudit`).
+  - Libère immédiatement la place dans le compteur des places disponibles.
+- [x] **Tests unitaires :** Suite de 8 tests unitaires validant l'annulation réussie, la libération de la place, la gestion des jetons invalides, l'activité passée et la conformité Loi 25 du journal d'audit.
+
+---
+
+### B. Découplage de la Confirmation Courriel & Résilience (Écueil 8.2)
+*Objectif : Garantir que l'indisponibilité du serveur SMTP n'annule jamais la réservation du citoyen en base de données.*
+- [ ] **Contrat :** Créer l'interface `IEmailService` selon `IntegrationContrat.md` :
+  ```csharp
+  Task EnvoyerConfirmationInscriptionAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
+  ```
+- [ ] **Implémentation par défaut :** Créer `ConsoleEmailService` pour simuler l'envoi propre en console de dev.
+- [ ] **Isolation transactionnelle :**
+  - L'inscription en base SQLite est validée et commitée en premier.
+  - L'appel au service de messagerie est encapsulé dans un bloc résilient (`try/catch`).
+  - En cas d'échec du service courriel, consigner un log d'avertissement sans faire échouer la requête API HTTP 200/201.
+- [ ] **Tests unitaires :** Vérifier que l'inscription réussit même si `IEmailService` lève une exception.
+
+---
+
+### C. Export Universel de Calendrier `.ics` (iCalendar) (Top 3 des Idées Bonus)
+*Objectif : Permettre au citoyen d'ajouter son activité municipale dans Google Agenda, Outlook ou Apple Calendar en un clic, avec 0 donnée personnelle collectée.*
+- [ ] **API Endpoint :** Créer `GET /api/activites/{id}/calendrier.ics`.
+- [ ] **Génération du flux iCalendar :**
+  - Format RFC 5545 (`BEGIN:VCALENDAR ... BEGIN:VEVENT ... END:VCALENDAR`).
+  - Renseigner `SUMMARY` (Titre), `DESCRIPTION`, `LOCATION` (Lieu + Trois-Rivières), `DTSTART`, `DTEND`, `ORGANIZER` ("Ville de Trois-Rivières").
+  - Type MIME retourné : `text/calendar; charset=utf-8` avec en-tête `Content-Disposition: attachment; filename=activite-{id}.ics`.
+- [ ] **Tests unitaires :** Valider la conformité du fichier .ics retourné et le code 404 si l'activité n'existe pas.
+
+---
+
+### D. Liste d'Attente Automatique (Top 2 des Idées Bonus)
+*Objectif : Quand une activité affiche complet, permettre l'inscription en liste d'attente et promouvoir automatiquement le premier citoyen dès qu'une place se libère.*
+- [ ] **Énumération :** Ajouter `ListeAttente` dans `StatutInscription`.
+- [ ] **Inscription en file d'attente :**
+  - Endpoint `POST /api/inscriptions/activites/{id}/file-attente` ou gestion conditionnelle dans `InscriptionsController`.
+  - Enregistrer la demande avec horodatage strict pour respecter l'ordre FIFO (premier arrivé, premier servi).
+- [ ] **Promotion automatique :**
+  - Lors d'une annulation d'inscription ou expiration de hold, récupérer la première personne de la file d'attente.
+  - Lui attribuer la place ou lui envoyer un jeton d'invitation temporaire.
+- [ ] **Tests unitaires :** Valider l'entrée en file d'attente quand l'activité est complète et la promotion automatique lors d'une annulation.
+
+---
+
+### E. Boîte à Idées & Vote Citoyen pour Futures Activités (Top 4 des Idées Bonus)
+*Objectif : Favoriser la démocratie participative locale en permettant aux citoyens de soumettre des idées d'ateliers et de voter pour leurs préférées.*
+- [ ] **Modèle :** Créer l'entité `SuggestionCitoyenne` :
+  - `Id`, `Titre`, `Description`, `Categorie`, `Quartier`, `NombreVotes`, `DateCreation`, `EstApprouvee`.
+- [ ] **Contrôleur API :** Créer `SuggestionsController` :
+  - `GET /api/suggestions` : Liste des suggestions approuvées triées par nombre de votes.
+  - `POST /api/suggestions` : Soumission d'une nouvelle suggestion (avec validation anti-XSS et longueur).
+  - `POST /api/suggestions/{id}/voter` : Incrémentation du compteur de vote.
+- [ ] **Tests unitaires :** Valider l'incrémentation des votes et le filtrage des entrées malveillantes.
+
+---
+
+## 🤝 3. Intégrations & Soutien aux Coéquipiers
+
+- [ ] **Export CSV (Module 4 - Jeremy) :**
+  - Implémenter l'interface `ICsvService` dans `src/04_ADMIN_ET_INTEGRATIONS/Exports/CsvExportService.cs`.
+  - Exporter uniquement `Nom;Prenom` (ou pseudonymisé conforme Loi 25).
+- [ ] **Liaison Connexion Admin (Module 3 & 4) :**
+  - Créer l'endpoint API de validation des identifiants `POST /api/admin/connexion`.
+  - Valider le hash de mot de passe face à la table `Utilisateurs`.
+- [ ] **Nettoyage du dossier fantôme `tests/` :**
+  - Supprimer le projet obsolète ciblant .NET 9 dans `tests/EngagementCitoyen.Tests` pour ne garder que la suite propre et officielle dans `src/05_TESTS/`.
+
+---
+
+## 📌 Journal d'Exécution & Suivi
+
+| Date | Tâche traitée | Statut | Responsable |
+| :--- | :--- | :---: | :--- |
+| *2026-10-07* | Correction pipeline CI GitHub Actions (`ci.yml`) | ✅ Fait | Esdras |
+| *2026-10-07* | Rédaction de la feuille de route backend | ✅ Fait | Esdras |
+| *2026-10-07* | Annulation autonome citoyenne par jeton sécurisé | ✅ Fait (88 tests) | Esdras |
+| *À venir* | Découplage `IEmailService` & résilience | ⏳ En attente | Esdras |
+| *À venir* | Export calendrier `.ics` | ⏳ En attente | Esdras |

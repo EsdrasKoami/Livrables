@@ -2,6 +2,9 @@
 
 Ce dossier regroupe la persistance des données, la logique métier critique et l'exposition des routes API REST pour le frontend et l'administration[cite: 4, 8].
 
+
+> 📌 **Plan d'Action & Suivi des tâches :** Consultez la [Feuille de Route Backend](../../Documentation/FEUILLE_DE_ROUTE_BACKEND.md) pour suivre l'avancement et cocher les fonctionnalités au fur et à mesure.
+
 ---
 
 ## 1. Structure du Dossier Backend

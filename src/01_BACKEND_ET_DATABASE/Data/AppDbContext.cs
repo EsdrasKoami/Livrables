@@ -48,6 +48,11 @@ public class AppDbContext : DbContext
             .HasIndex(i => i.ReservationToken)
             .IsUnique();
 
+        // Inscription : Index unique sur le jeton d'annulation citoyenne
+        modelBuilder.Entity<Inscription>()
+            .HasIndex(i => i.JetonAnnulation)
+            .IsUnique();
+
         // Relations Inscription -> Activité
         modelBuilder.Entity<Inscription>()
             .HasOne(i => i.Activite)

@@ -192,6 +192,7 @@ public class InscriptionsController : ControllerBase
             CitoyenNom = citoyen.NomComplet,
             CitoyenCourriel = citoyen.Courriel,
             ReservationToken = inscription.ReservationToken,
+            JetonAnnulation = inscription.JetonAnnulation,
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
@@ -302,6 +303,7 @@ public class InscriptionsController : ControllerBase
             CitoyenNom = citoyen.NomComplet,
             CitoyenCourriel = citoyen.Courriel,
             ReservationToken = inscription.ReservationToken,
+            JetonAnnulation = inscription.JetonAnnulation,
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
@@ -337,6 +339,7 @@ public class InscriptionsController : ControllerBase
             CitoyenNom = inscription.Citoyen?.NomComplet ?? string.Empty,
             CitoyenCourriel = inscription.Citoyen?.Courriel ?? string.Empty,
             ReservationToken = inscription.ReservationToken,
+            JetonAnnulation = inscription.JetonAnnulation,
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
@@ -366,6 +369,7 @@ public class InscriptionsController : ControllerBase
                 CitoyenNom = i.Citoyen != null ? i.Citoyen.NomComplet : string.Empty,
                 CitoyenCourriel = i.Citoyen != null ? i.Citoyen.Courriel : string.Empty,
                 ReservationToken = i.ReservationToken,
+                JetonAnnulation = i.JetonAnnulation,
                 DateInscription = i.DateInscription,
                 DateExpiration = i.DateExpiration,
                 Statut = i.Statut.ToString(),
@@ -374,5 +378,84 @@ public class InscriptionsController : ControllerBase
             .ToListAsync();
 
         return Ok(inscriptions);
+    }
+
+    // POST: api/inscriptions/annuler/{jetonAnnulation} (ou api/registrations/cancel/{cancellationCode})
+    // Annulation autonome d'une inscription par un citoyen sans compte
+    [HttpPost("annuler/{jetonAnnulation}")]
+    [HttpPost("cancel/{cancellationCode}")]
+    [ProducesResponseType(typeof(AnnulationReponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CancelRegistration(string jetonAnnulation)
+    {
+        if (string.IsNullOrWhiteSpace(jetonAnnulation))
+        {
+            return BadRequest(new { message = "Le jeton d'annulation est obligatoire." });
+        }
+
+        var jetonNettoye = jetonAnnulation.Trim();
+
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.JetonAnnulation == jetonNettoye);
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = "Jeton d'annulation introuvable ou invalide." });
+        }
+
+        if (inscription.Statut == StatutInscription.Annulee)
+        {
+            return Conflict(new { message = "Cette inscription a déjà été annulée." });
+        }
+
+        var maintenant = DateTime.UtcNow;
+
+        // Règle d'affaires : impossible d'annuler une inscription pour une activité déjà passée
+        if (inscription.Activite.DateHeure <= maintenant)
+        {
+            return BadRequest(new { message = "Impossible d'annuler une inscription pour une activité déjà passée." });
+        }
+
+        // Passage du statut à Annulée (libère immédiatement la place dans les calculs de capacité)
+        inscription.Statut = StatutInscription.Annulee;
+
+        // Traçabilité conforme Loi 25 (journalisation sans données personnelles identifiables)
+        var log = new LogAudit
+        {
+            Action = "Annulation",
+            EntiteConcernee = "Inscription",
+            EntiteId = inscription.Id,
+            Details = $"Annulation autonome de l'inscription pour l'activité #{inscription.ActiviteId} ({inscription.Activite.Titre})",
+            DateAction = maintenant,
+            Auteur = "Citoyen"
+        };
+        _context.LogsAudit.Add(log);
+
+        await _context.SaveChangesAsync();
+
+        // Calcul des places restantes mises à jour
+        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
+            i.ActiviteId == inscription.ActiviteId &&
+            (i.Statut == StatutInscription.Confirmee ||
+             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+
+        int placesRestantes = Math.Max(0, inscription.Activite.CapaciteMax - placesOccupees);
+
+        var response = new AnnulationReponseDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = inscription.ActiviteId,
+            ActiviteTitre = inscription.Activite.Titre,
+            DateAnnulation = maintenant,
+            PlacesRestantesApresAnnulation = placesRestantes,
+            Statut = StatutInscription.Annulee.ToString(),
+            Message = "Votre inscription a été annulée avec succès. La place a été libérée pour la communauté."
+        };
+
+        return Ok(response);
     }
 }

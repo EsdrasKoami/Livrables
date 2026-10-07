@@ -15,6 +15,7 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
             // Teste la présence réelle de toutes les colonnes en base
             _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef, a.MaterielRequis }).FirstOrDefault();
+            _ = context.Inscriptions.Select(i => new { i.JetonAnnulation }).FirstOrDefault();
         }
         catch
         {

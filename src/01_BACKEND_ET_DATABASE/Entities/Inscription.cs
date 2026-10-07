@@ -49,4 +49,14 @@ public class Inscription
     }
 
     public DateTime DateExpiration { get; set; }
+
+    // Jeton unique et sécurisé pour permettre l'annulation autonome par le citoyen (sans compte)
+    public string JetonAnnulation { get; set; } = Guid.NewGuid().ToString("N");
+
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string CancellationCode
+    {
+        get => JetonAnnulation;
+        set => JetonAnnulation = value;
+    }
 }
