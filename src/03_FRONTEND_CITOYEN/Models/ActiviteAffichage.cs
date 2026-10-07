@@ -1,6 +1,6 @@
 namespace EngagementCitoyen.Web.Models;
 
-public class Activity
+public class ActiviteAffichage
 {
     public int Id { get; set; }
     public string Titre { get; set; } = string.Empty;

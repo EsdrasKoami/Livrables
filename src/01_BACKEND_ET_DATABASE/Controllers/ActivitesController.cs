@@ -23,7 +23,7 @@ public class ActivitesController : ControllerBase
     // GET: api/activites (ou api/activities)
     [HttpGet]
     [ProducesResponseType(typeof(List<ActiviteDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> ObtenirTout()
     {
         var maintenant = DateTime.UtcNow;
 
@@ -87,7 +87,7 @@ public class ActivitesController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ActiviteDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<IActionResult> ObtenirParId(int id)
     {
         var maintenant = DateTime.UtcNow;
 
@@ -162,7 +162,7 @@ public class ActivitesController : ControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(ActiviteDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Create([FromBody] Activite activite)
+    public async Task<IActionResult> Creer([FromBody] Activite activite)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -183,7 +183,7 @@ public class ActivitesController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetById), new { id = activite.Id }, activite);
+        return CreatedAtAction(nameof(ObtenirParId), new { id = activite.Id }, activite);
     }
 
     // PUT: api/activites/5/annuler (et api/activities/5/cancel)
@@ -192,7 +192,7 @@ public class ActivitesController : ControllerBase
     [HttpPut("{id:int}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Cancel(int id)
+    public async Task<IActionResult> Annuler(int id)
     {
         var activite = await _context.Activites.FindAsync(id);
         if (activite == null)

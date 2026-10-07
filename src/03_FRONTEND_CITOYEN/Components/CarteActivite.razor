@@ -58,8 +58,8 @@
 </article>
 
 @code {
-    [Parameter] public Activity Activite { get; set; } = new();
+    [Parameter] public ActiviteAffichage Activite { get; set; } = new();
     [Parameter] public bool LocalisationPartagee { get; set; } = false;
-    [Parameter] public EventCallback<Activity> OnDetails { get; set; }
-    [Parameter] public EventCallback<Activity> OnInscription { get; set; }
+    [Parameter] public EventCallback<ActiviteAffichage> OnDetails { get; set; }
+    [Parameter] public EventCallback<ActiviteAffichage> OnInscription { get; set; }
 }

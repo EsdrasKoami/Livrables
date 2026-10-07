@@ -76,14 +76,20 @@ public class ActiviteServiceTests
     }
 
     [Fact]
-    public void Inscrire_DoubleInscriptionMemeCourriel_LanceInvalidOperationException()
+    public void Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux()
     {
-        var db = CreerContexte(nameof(Inscrire_DoubleInscriptionMemeCourriel_LanceInvalidOperationException));
+        var db = CreerContexte(nameof(Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux));
         var service = new ActiviteService(db);
 
         service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
-
-        Assert.Throws<InvalidOperationException>(() =>
-            service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111"));
+        
+        var beforeCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
+        
+        // Idempotence : Ne lève pas d'erreur, mais ne duplique pas
+        service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
+        
+        var afterCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
+        Assert.Equal(1, beforeCount);
+        Assert.Equal(1, afterCount);
     }
 }

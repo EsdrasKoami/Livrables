@@ -168,7 +168,7 @@
                 @if (!_activiteDetail.EstComplete)
                 {
                     <button type="button" class="btn-primaire btn-submit-mobile" @onclick="() => DemarrerInscription(_activiteDetail)">
-                        @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
+                        @(SessionState.EstAnglais ? "Register for this ActiviteAffichage" : "S'inscrire à cette activité")
                     </button>
                 }
             </div>
@@ -260,7 +260,7 @@
 
                     @if (_activiteDetail.EstComplete)
                     {
-                        <p><strong class="text-danger">@(SessionState.EstAnglais ? "This activity is full." : "Cette activité est complète.")</strong></p>
+                        <p><strong class="text-danger">@(SessionState.EstAnglais ? "This ActiviteAffichage is full." : "Cette activité est complète.")</strong></p>
                     }
                     else
                     {
@@ -272,7 +272,7 @@
                                 class="btn-primaire btn-submit-mobile"
                                 disabled="@_activiteDetail.EstComplete"
                                 @onclick="() => DemarrerInscription(_activiteDetail)">
-                            @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
+                            @(SessionState.EstAnglais ? "Register for this ActiviteAffichage" : "S'inscrire à cette activité")
                         </button>
                     </div>
 
@@ -351,7 +351,7 @@
                 </div>
             }
 
-            <h2 class="section-title" style="margin-top: 18px;">@(SessionState.EstAnglais ? "Activity Categories" : "Catégories d'activités")</h2>
+            <h2 class="section-title" style="margin-top: 18px;">@(SessionState.EstAnglais ? "ActiviteAffichage Categories" : "Catégories d'activités")</h2>
 
             <select class="category-select" @bind="_filtreSelectionne" aria-label="Sélectionner une catégorie">
                 @foreach (var cat in _categories)
@@ -376,7 +376,7 @@
                 <div class="carte-interactive-container">
                     <div id="carte-activites-v3r" class="leaflet-map-box"></div>
                     <small class="carte-interactive-legend">
-                        @(SessionState.EstAnglais ? "Click on pins to view activity details and register." : "Cliquez sur un marqueur pour consulter les détails et vous inscrire.")
+                        @(SessionState.EstAnglais ? "Click on pins to view ActiviteAffichage details and register." : "Cliquez sur un marqueur pour consulter les détails et vous inscrire.")
                     </small>
                 </div>
             }
@@ -385,7 +385,7 @@
                 @if (!ActivitesFiltrees.Any())
                 {
                     <div class="no-results-box">
-                        <p>@(SessionState.EstAnglais ? "No activity found for the current selection." : "Aucune activité trouvée pour la sélection en cours.")</p>
+                        <p>@(SessionState.EstAnglais ? "No ActiviteAffichage found for the current selection." : "Aucune activité trouvée pour la sélection en cours.")</p>
                         <button type="button" class="btn-secondaire" @onclick='() => { _filtreSelectionne = "Tous"; _rechercheTexte = string.Empty; }'>
                             @(SessionState.EstAnglais ? "Reset search" : "Réinitialiser la recherche")
                         </button>
@@ -480,8 +480,8 @@
     private double _userLatitude = 46.3432;
     private double _userLongitude = -72.5429;
 
-    private Activity _activiteAffiche = new();
-    private Activity? _activiteDetail;
+    private ActiviteAffichage _activiteAffiche = new();
+    private ActiviteAffichage? _activiteDetail;
 
     private bool EstSurAccueil => _activiteDetail == null && !_vueAide && !_vueContact && !_afficherGrandeCarteLieu;
 
@@ -492,7 +492,7 @@
     };
 
     // Calcul en temps réel : filtré par catégorie et mot-clé, trié directement par date chronologique
-    private List<Activity> ActivitesFiltrees
+    private List<ActiviteAffichage> ActivitesFiltrees
     {
         get
         {
@@ -616,7 +616,7 @@
         StateHasChanged();
     }
 
-    private async Task OuvrirDetailsActivite(Activity act)
+    private async Task OuvrirDetailsActivite(ActiviteAffichage act)
     {
         _activiteDetail = act;
         _doitInitialiserMiniCarte = true;
@@ -815,12 +815,12 @@
         DemarrerInscription(_activiteAffiche);
     }
 
-    private void DemarrerInscription(Activity act)
+    private void DemarrerInscription(ActiviteAffichage act)
     {
         Navigation.NavigateTo($"/inscription/{act.Id}");
     }
 
-    private List<Activity> ObtenirActivitesSimilaires(Activity? actuelle)
+    private List<ActiviteAffichage> ObtenirActivitesSimilaires(ActiviteAffichage? actuelle)
     {
         if (actuelle == null) return new();
         var categorie = actuelle.Tags.FirstOrDefault() ?? string.Empty;
@@ -830,7 +830,7 @@
             .ToList();
     }
 
-    private string ObtenirLienGoogleCalendar(Activity? act)
+    private string ObtenirLienGoogleCalendar(ActiviteAffichage? act)
     {
         if (act == null) return "#";
         var debut = act.Date.ToString("yyyyMMddTHHmmss");
@@ -841,7 +841,7 @@
         return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
     }
 
-    private async Task TelechargerIcs(Activity? act)
+    private async Task TelechargerIcs(ActiviteAffichage? act)
     {
         if (act == null) return;
         var debut = act.Date.ToString("yyyyMMddTHHmmss");

@@ -240,7 +240,8 @@ public class ValidationSecuriteFormulaireTests
             Prenom = prenom,
             Nom = nom,
             Courriel = courriel,
-            Telephone = tel
+            Telephone = tel,
+            AcceptePolitique = true
         };
 
         var resultats = ValiderModele(frontendModel);

@@ -114,11 +114,11 @@
 
         @if (_activite == null)
         {
-            <div class="error-banner">@(SessionState.EstAnglais ? "Activity not found." : "Activité introuvable.")</div>
+            <div class="error-banner">@(SessionState.EstAnglais ? "ActiviteAffichage not found." : "Activité introuvable.")</div>
         }
         else if (_activite.EstComplete)
         {
-            <div class="error-banner">@(SessionState.EstAnglais ? "This activity is full. Registration is not possible." : "Cette activité est déjà complète. Inscription impossible.")</div>
+            <div class="error-banner">@(SessionState.EstAnglais ? "This ActiviteAffichage is full. Registration is not possible." : "Cette activité est déjà complète. Inscription impossible.")</div>
         }
         else if (_inscriptionReussie)
         {
@@ -132,15 +132,7 @@
                     @(SessionState.EstAnglais ? "A confirmation email was sent to" : "Un courriel récapitulatif avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
                 </p>
 
-                <!-- BONUS : Ajouter à l'agenda sur la page de confirmation -->
-                <div class="agenda-box-section" style="margin-top: 20px;">
-                    <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
-                    <div class="agenda-btns-wrap">
-                        <a href="@ObtenirLienGoogleCalendar(_activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
-                            Google Agenda
-                        </a>
-                    </div>
-                </div>
+
 
                 <!-- Suggestions d'autres activités citoyennes après confirmation -->
                 @{
@@ -211,6 +203,25 @@
                         <ValidationMessage For="@(() => _formModel.Courriel)" class="validation-msg" />
                     </div>
 
+                    <!-- Politique de confidentialité -->
+                    <div class="form-group checkbox-group" style="margin-top: 15px; margin-bottom: 20px;">
+                        <label class="checkbox-label" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                            <InputCheckbox @bind-Value="_formModel.AcceptePolitique" style="margin-top: 4px;" />
+                            <span style="font-size: 0.9rem; color: #475569;">
+                                @(SessionState.EstAnglais 
+                                    ? "I consent to the collection of my personal data in accordance with the Privacy Policy (Law 25). The data will be automatically anonymized 30 days after the event." 
+                                    : "Je consens à la collecte de mes données personnelles conformément à la Politique de confidentialité (Loi 25). Les données seront automatiquement anonymisées 30 jours après l'événement.")
+                            </span>
+                        </label>
+                        <ValidationMessage For="@(() => _formModel.AcceptePolitique)" class="validation-msg" />
+                    </div>
+
+                    <!-- Honeypot (invisible) -->
+                    <div class="form-group" style="display:none;" aria-hidden="true">
+                        <label>Leave this empty</label>
+                        <InputText @bind-Value="_formModel.CodePostalRobot" tabindex="-1" autocomplete="off" />
+                    </div>
+
                     <div class="form-actions-stack">
                         <button type="submit" class="btn-primaire btn-submit-mobile">
                             @(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")
@@ -228,7 +239,7 @@
 @code {
     [Parameter] public int ActiviteId { get; set; }
 
-    private Activity? _activite;
+    private ActiviteAffichage? _activite;
     private Inscription _formModel = new();
     private string _erreur = string.Empty;
     private bool _inscriptionReussie = false;
@@ -250,6 +261,21 @@
         try
         {
             _erreur = string.Empty;
+
+            // Protection anti-spam (Honeypot)
+            if (!string.IsNullOrEmpty(_formModel.CodePostalRobot))
+            {
+                // On fait semblant que ça a marché pour tromper le bot
+                _inscriptionReussie = true;
+                return;
+            }
+
+            if (!_formModel.AcceptePolitique)
+            {
+                _erreur = SessionState.EstAnglais ? "You must accept the privacy policy." : "Vous devez accepter la politique de confidentialité.";
+                return;
+            }
+
             var prenomPropre = _formModel.Prenom.Trim();
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
@@ -263,7 +289,7 @@
         }
     }
 
-    private List<Activity> ObtenirActivitesSimilaires(Activity? actuelle)
+    private List<ActiviteAffichage> ObtenirActivitesSimilaires(ActiviteAffichage? actuelle)
     {
         var toutes = ServiceActivite.ObtenirTout();
         if (actuelle == null) return toutes.Take(3).ToList();
@@ -280,24 +306,5 @@
             .Concat(autres.Except(avecTagCommun))
             .Take(3)
             .ToList();
-    }
-
-    private string ObtenirLienGoogleCalendar(Activity? act)
-    {
-        if (act == null) return "#";
-        var debut = act.Date.ToString("yyyyMMddTHHmmss");
-        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
-        var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
-        var details = Uri.EscapeDataString(act.Description);
-        var lieu = Uri.EscapeDataString(act.Adresse);
-        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
-    }
-
-    private async Task TelechargerIcs(Activity? act)
-    {
-        if (act == null) return;
-        var debut = act.Date.ToString("yyyyMMddTHHmmss");
-        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
-        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.Titre, act.Description, act.Adresse, debut, fin);
     }
 }

@@ -102,7 +102,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        var resultat = await controller.CancelRegistration("jeton-annulation-secret-abc");
+        var resultat = await controller.AnnulerInscription("jeton-annulation-secret-abc");
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(resultat);
@@ -126,7 +126,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        var resultat = await controller.CancelRegistration("jeton-completement-faux");
+        var resultat = await controller.AnnulerInscription("jeton-completement-faux");
 
         // Assert
         Assert.IsType<NotFoundObjectResult>(resultat);
@@ -143,7 +143,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        var resultat = await controller.CancelRegistration(jetonInvalide!);
+        var resultat = await controller.AnnulerInscription(jetonInvalide!);
 
         // Assert
         Assert.IsType<BadRequestObjectResult>(resultat);
@@ -157,7 +157,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        var resultat = await controller.CancelRegistration("jeton-deja-annule");
+        var resultat = await controller.AnnulerInscription("jeton-deja-annule");
 
         // Assert
         var conflictResult = Assert.IsType<ConflictObjectResult>(resultat);
@@ -172,7 +172,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        var resultat = await controller.CancelRegistration("jeton-annulation-passee");
+        var resultat = await controller.AnnulerInscription("jeton-annulation-passee");
 
         // Assert
         var badRequestResult = Assert.IsType<BadRequestObjectResult>(resultat);
@@ -187,7 +187,7 @@ public class AnnulationInscriptionTests
         var controller = new InscriptionsController(context);
 
         // Act
-        await controller.CancelRegistration("jeton-annulation-secret-abc");
+        await controller.AnnulerInscription("jeton-annulation-secret-abc");
 
         // Assert
         var log = await context.LogsAudit

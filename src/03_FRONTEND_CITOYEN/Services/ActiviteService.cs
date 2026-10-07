@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using EngagementCitoyen.Web.Models;
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Entities;
@@ -12,6 +13,7 @@ namespace EngagementCitoyen.Web.Services;
 public class ActiviteService
 {
     private readonly AppDbContext _context;
+    private static readonly ConcurrentDictionary<int, SemaphoreSlim> _locks = new();
 
     public ActiviteService(AppDbContext context)
     {
@@ -21,7 +23,7 @@ public class ActiviteService
     /// <summary>
     /// Récupère la liste réelle des activités depuis la base de données avec calcul de distance
     /// </summary>
-    public List<Activity> ObtenirTout(double userLat = 46.3432, double userLon = -72.5429)
+    public List<ActiviteAffichage> ObtenirTout(double userLat = 46.3432, double userLon = -72.5429)
     {
         var maintenant = DateTime.UtcNow;
 
@@ -38,7 +40,7 @@ public class ActiviteService
 
             double dist = CalculerDistanceKm(userLat, userLon, a.Latitude, a.Longitude);
 
-            return new Activity
+            return new ActiviteAffichage
             {
                 Id = a.Id,
                 Titre = a.Titre,
@@ -78,10 +80,10 @@ public class ActiviteService
     /// <summary>
     /// Sélectionne une activité aléatoire pour l'affiche promotionnelle
     /// </summary>
-    public Activity ObtenirAfficheAlea()
+    public ActiviteAffichage ObtenirAfficheAlea()
     {
         var liste = ObtenirTout();
-        if (!liste.Any()) return new Activity();
+        if (!liste.Any()) return new ActiviteAffichage();
         return liste[Random.Shared.Next(liste.Count)];
     }
 
@@ -91,13 +93,24 @@ public class ActiviteService
     public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null)
     {
         var maintenant = DateTime.UtcNow;
-        var activite = _context.Activites.Find(activiteId);
-        if (activite == null)
-            throw new InvalidOperationException($"Activité #{activiteId} introuvable.");
+        var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
+        var lockObj = _locks.GetOrAdd(activiteId, _ => new SemaphoreSlim(1, 1));
+        if (!isInMemory)
+        {
+            lockObj.Wait();
+        }
 
-        // Fermeture automatique 24h avant le début
-        if (activite.DateHeure <= maintenant.AddHours(24))
-            throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
+        try
+        {
+            using var transaction = isInMemory ? null : _context.Database.BeginTransaction();
+            
+            var activite = _context.Activites.Find(activiteId);
+            if (activite == null)
+                throw new InvalidOperationException($"Activité #{activiteId} introuvable.");
+
+            // Fermeture automatique 24h avant le début
+            if (activite.DateHeure <= maintenant.AddHours(24))
+                throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
 
         // Vérification de la disponibilité en temps réel
         int placesOccupees = _context.Inscriptions.Count(i =>
@@ -119,10 +132,10 @@ public class ActiviteService
         var courrielNorm = courriel.Trim().ToLower();
         var citoyen = _context.Citoyens.FirstOrDefault(c => c.Courriel == courrielNorm);
 
-        // Unicité de l'inscription
+        // Idempotence : si déjà inscrit, on retourne succès silencieusement
         if (citoyen != null && _context.Inscriptions.Any(i => i.ActiviteId == activiteId && i.CitoyenId == citoyen.Id && i.Statut == StatutInscription.Confirmee))
         {
-            throw new InvalidOperationException("Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel.");
+            return; // Succès silencieux (idempotent)
         }
 
         if (citoyen == null)
@@ -154,7 +167,17 @@ public class ActiviteService
             ReservationToken = Guid.NewGuid().ToString("N")
         };
 
-        _context.Inscriptions.Add(inscription);
-        _context.SaveChanges();
+            _context.Inscriptions.Add(inscription);
+            _context.SaveChanges();
+            
+            transaction?.Commit();
+        }
+        finally
+        {
+            if (!isInMemory)
+            {
+                lockObj.Release();
+            }
+        }
     }
 }
