@@ -470,7 +470,7 @@
     private bool _doitInitialiserCarte = false;
 
     // Cache local des activités pour éviter les appels DB répétés à chaque re-render
-    private List<Activity>? _activitesCachees = null;
+    private List<ActiviteAffichage>? _activitesCachees = null;
     private bool _cacheInvalide = true;
 
     private double _userLatitude = 46.3432;
@@ -488,7 +488,7 @@
     };
 
     // Cache des activités (invalide lors d'un changement de position GPS ou après inscription)
-    private List<Activity> ObtenirActivitesAvecCache()
+    private List<ActiviteAffichage> ObtenirActivitesAvecCache()
     {
         if (_cacheInvalide || _activitesCachees == null)
         {

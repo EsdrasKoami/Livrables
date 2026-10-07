@@ -525,7 +525,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> JoinWaitlist(int id, [FromBody] DemandeInscriptionDto request)
+    public async Task<IActionResult> RejoindreListeAttente(int id, [FromBody] DemandeInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -615,6 +615,6 @@ public class InscriptionsController : ControllerBase
             Message = $"Vous avez été ajouté à la liste d'attente en position #{position}. Vous serez notifié dès qu'une place se libère."
         };
 
-        return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
+        return CreatedAtAction(nameof(ObtenirParId), new { id = inscription.Id }, response);
     }
 }
