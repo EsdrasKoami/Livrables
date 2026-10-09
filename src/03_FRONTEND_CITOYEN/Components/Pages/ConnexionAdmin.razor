@@ -1,6 +1,11 @@
 ﻿@page "/admin/connexion"
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
+@using EngagementCitoyen.Web.Admin.Services
+
+@inject ServiceAuthentificationAdmin ServiceAuthentificationAdmin
+@inject SessionAdminService SessionAdminService
+@inject NavigationManager Navigation
 
 <PageTitle>Connexion administrateur</PageTitle>
 
@@ -44,9 +49,23 @@
 
     private string message = string.Empty;
 
-    private void SeConnecter()
+    private async Task SeConnecter()
     {
-        message = $"Le formulaire est valide pour {connexion.Courriel}.";
+        bool connexionValide =
+            await ServiceAuthentificationAdmin.VerifierConnexionAsync(
+                connexion.Courriel,
+                connexion.MotDePasse);
+
+        if (connexionValide)
+        {
+            SessionAdminService.OuvrirSession(connexion.Courriel);
+
+            Navigation.NavigateTo("/admin");
+        }
+        else
+        {
+            message = "Courriel ou mot de passe invalide.";
+        }
     }
 
     private class ConnexionModel

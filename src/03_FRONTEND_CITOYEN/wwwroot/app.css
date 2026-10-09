@@ -1,56 +1,15 @@
 :root {
-    /* ================================================================
-       TYPOGRAPHIES OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 3)
-       ================================================================ */
+    /* TYPOGRAPHIES OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 3) */
     --font-titles: 'Alumni Sans', sans-serif;
-    --font-body:   'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-    /* ================================================================
-       TYPE SCALE — Échelle harmonique × 1.25 (Major Third)
-       Inspiré de Google Material 3 et Apple HIG
-       Base : 16px (1rem) = Poppins Regular
-       ================================================================ */
-
-    /* Tailles */
-    --fs-2xs:  0.694rem;   /*  ~11px  — labels, badges compacts         */
-    --fs-xs:   0.8rem;     /*  ~13px  — captions, métadonnées légères   */
-    --fs-sm:   0.875rem;   /*  ~14px  — corps secondaire, notes         */
-    --fs-base: 1rem;       /*   16px  — corps principal                 */
-    --fs-md:   1.125rem;   /*  ~18px  — lead text, sous-titres          */
-    --fs-lg:   1.5rem;     /*   24px  — h3, titres de section           */
-    --fs-xl:   2rem;       /*   32px  — h2, titres de page              */
-    --fs-2xl:  2.5rem;     /*   40px  — h1, hero                        */
-    --fs-3xl:  3.25rem;    /*   52px  — display, bannières              */
-
-    /* Graisses (tokens nommés = pas de magie numérologique) */
-    --fw-regular:  400;
-    --fw-medium:   500;
-    --fw-semibold: 600;
-    --fw-bold:     700;
-    --fw-extrabold:800;
-    --fw-black:    900;
-
-    /* Interlignages (line-height) */
-    --lh-tight:   1.2;   /* titres, badges     */
-    --lh-snug:    1.35;  /* sous-titres        */
-    --lh-normal:  1.5;   /* corps standard     */
-    --lh-relaxed: 1.65;  /* texte long / aide  */
-
-    /* Letter-spacing */
-    --ls-tight:    -0.02em;
-    --ls-normal:    0;
-    --ls-wide:      0.04em;
-    --ls-widest:    0.08em;
-
-    /* ================================================================
-       COULEURS OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 4)
-       ================================================================ */
-    --v3r-blue:       #0076D5;   /* PMS 2195 officiel */
+    /* COULEURS OFFICIELLES VILLE DE TROIS-RIVIERES (Guide p. 4) */
+    --v3r-blue: #0076D5;       /* PMS 2195 officiel */
     --v3r-blue-hover: #005fad;
-    --v3r-green:      #68B545;   /* PMS 360 officiel  */
-    --v3r-green-hover:#559938;
-    --v3r-dark-blue:  #0B2341;   /* PMS 289 officiel  */
-    --v3r-light-blue: #78C6E0;   /* PMS 630 officiel  */
+    --v3r-green: #68B545;      /* PMS 360 officiel */
+    --v3r-green-hover: #559938;
+    --v3r-dark-blue: #0B2341;  /* PMS 289 officiel */
+    --v3r-light-blue: #78C6E0; /* PMS 630 officiel */
 }
 
 * {
@@ -61,74 +20,22 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: var(--font-body);
-    font-size: var(--fs-base);
-    font-weight: var(--fw-regular);
-    line-height: var(--lh-normal);
     background-color: #f1f5f9;
     color: #0f172a;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+    line-height: 1.5;
 }
 
-/* ================================================================
-   TYPE SCALE APPLIQUÉ — Titres (Alumni Sans officiel V3R)
-   ================================================================ */
+/* TYPOGRAPHIE OFFICIELLE DES TITRES (Alumni Sans Extra Bold / Medium) */
 h1, h2, h3, h4, h5, h6,
 .hero-title, .section-title, .affiche-titre {
     font-family: var(--font-titles);
-    font-weight: var(--fw-extrabold);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--ls-wide);
-    margin-top: 0;
+    font-weight: 800;
+    letter-spacing: 0.5px;
 }
-
-h1, .hero-title  { font-size: var(--fs-2xl);  letter-spacing: var(--ls-tight); }
-h2, .section-title { font-size: var(--fs-xl); }
-h3               { font-size: var(--fs-lg);   letter-spacing: var(--ls-normal); }
-h4               { font-size: var(--fs-md);   font-weight: var(--fw-bold); }
-h5               { font-size: var(--fs-base); font-weight: var(--fw-bold); }
-h6               { font-size: var(--fs-sm);   font-weight: var(--fw-semibold); letter-spacing: var(--ls-widest); text-transform: uppercase; }
-
-/* Corps de texte — Poppins */
-p, li, td, th, label, input, textarea, select, button {
-    font-family: var(--font-body);
-    font-size: var(--fs-base);
-    line-height: var(--lh-normal);
-}
-
-small, .text-sm { font-size: var(--fs-sm); }
-.text-xs        { font-size: var(--fs-xs); }
-.text-2xs       { font-size: var(--fs-2xs); }
-.text-md        { font-size: var(--fs-md); }
-.text-lead      { font-size: var(--fs-md); line-height: var(--lh-relaxed); color: #475569; }
 
 /* ACCESSIBILITE WCAG 2.1 AA : FOCUS CLAVIER VISIBLE (Guide p. 9-10) */
 :focus-visible {
     outline: 3px solid var(--v3r-blue) !important;
-    outline-offset: 2px !important;
-}
-
-/* LIEN D'ÉVITEMENT WCAG 2.4.1 (Skip to content) */
-.skip-link {
-    position: absolute;
-    top: -999px;
-    left: 12px;
-    background: #005596;
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    z-index: 99999;
-    text-decoration: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    transition: top 0.2s ease-in-out;
-}
-
-.skip-link:focus {
-    top: 12px;
-    outline: 3px solid #f59e0b !important;
     outline-offset: 2px !important;
 }
 
@@ -207,13 +114,11 @@ small, .text-sm { font-size: var(--fs-sm); }
     background: none;
     border: none;
     cursor: pointer;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-bold);
+    font-size: 1.1rem;
+    font-weight: 800;
     color: #1e3a8a;
     padding: 12px 0;
     position: relative;
-    letter-spacing: var(--ls-normal);
-    transition: color 0.18s ease;
 }
 
     .nav-btn.active {
@@ -272,8 +177,8 @@ small, .text-sm { font-size: var(--fs-sm); }
     border: none;
     text-align: left;
     padding: 16px 24px;
-    font-size: var(--fs-base);
-    font-weight: var(--fw-extrabold);
+    font-size: 1.05rem;
+    font-weight: 800;
     color: #1f2937;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
@@ -316,29 +221,20 @@ small, .text-sm { font-size: var(--fs-sm); }
     }
 }
 
-/* doublon .hero-tag supprimé — défini avec les variables ci-dessous */
-
-/* Hero tag — eyebrow label au-dessus du titre */
 .hero-tag {
-    font-size: var(--fs-xs);
+    font-size: 0.85rem;
     text-transform: uppercase;
-    letter-spacing: var(--ls-widest);
-    font-weight: var(--fw-bold);
+    letter-spacing: 1.2px;
+    font-weight: 700;
     margin-bottom: 4px;
     display: block;
     opacity: 0.95;
 }
 
 .hero-title {
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-extrabold);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--ls-tight);
+    font-size: 2.85rem;
+    font-weight: 800;
     margin: 0;
-}
-
-@media (min-width: 600px) {
-    .hero-title { font-size: var(--fs-3xl); }
 }
 
 /* SECTION PRINCIPALE & FILTRE DE PROXIMITÉ */
@@ -508,10 +404,8 @@ small, .text-sm { font-size: var(--fs-sm); }
 }
 
 .section-title {
-    font-size: var(--fs-xl);
-    font-weight: var(--fw-extrabold);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--ls-tight);
+    font-size: 1.95rem;
+    font-weight: 800;
     margin: 0 0 20px 0;
     color: #0f172a;
 }
@@ -542,10 +436,9 @@ small, .text-sm { font-size: var(--fs-sm); }
     border: 1.5px solid #d1d5db;
     border-radius: 6px;
     color: #1f2937;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
+    font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
 }
 
     .cat-btn.active {
@@ -656,15 +549,13 @@ small, .text-sm { font-size: var(--fs-sm); }
     background: #eff6ff;
     color: #1d4ed8;
     border: 1px solid #dbeafe;
-    font-size: var(--fs-2xs);
-    font-weight: var(--fw-bold);
+    font-size: 0.76rem;
+    font-weight: 700;
     padding: 3px 10px;
     border-radius: 9999px;
     display: inline-flex;
     align-items: center;
-    line-height: var(--lh-snug);
-    letter-spacing: var(--ls-wide);
-    text-transform: uppercase;
+    line-height: 1.25;
 }
 
 .titre-ligne {
@@ -676,10 +567,10 @@ small, .text-sm { font-size: var(--fs-sm); }
 }
 
     .titre-ligne h3 {
-        font-size: var(--fs-md);
-        font-weight: var(--fw-extrabold);
+        font-size: 1.15rem;
+        font-weight: 800;
         margin: 0;
-        line-height: var(--lh-snug);
+        line-height: 1.3;
     }
 
 .places {
@@ -689,13 +580,12 @@ small, .text-sm { font-size: var(--fs-sm); }
 
     .places .dispo {
         color: #10b981;
-        font-weight: var(--fw-black);
-        font-size: var(--fs-lg);
-        line-height: var(--lh-tight);
+        font-weight: 900;
+        font-size: 1.25rem;
     }
 
     .places .total {
-        font-size: var(--fs-sm);
+        font-size: 0.85rem;
         color: #64748b;
     }
 
@@ -743,11 +633,9 @@ small, .text-sm { font-size: var(--fs-sm); }
     border: 1.5px solid var(--v3r-blue);
     color: var(--v3r-blue);
     border-radius: 8px;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-wide);
+    font-size: 0.95rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.18s ease;
 }
 
 .btn-primaire {
@@ -757,11 +645,9 @@ small, .text-sm { font-size: var(--fs-sm); }
     border: none;
     color: #ffffff;
     border-radius: 8px;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: var(--ls-wide);
+    font-size: 0.95rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.18s ease;
 }
 
     /* BOUTON DÉSACTIVÉ : RESTE EN GRIS */
@@ -772,109 +658,15 @@ small, .text-sm { font-size: var(--fs-sm); }
         cursor: not-allowed !important;
     }
 
-/* STYLES ÉVÉNEMENTS FUTURS (+2 MOIS / ANNUELS) - CARTE ET BOUTONS GRISÉS */
-.carte.carte-lointaine {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-    opacity: 0.88;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.carte.carte-lointaine:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-}
-
-.carte.carte-lointaine .carte-img {
-    filter: grayscale(0.5);
-    transition: filter 0.2s ease;
-}
-
-.carte.carte-lointaine:hover .carte-img {
-    filter: grayscale(0.2);
-}
-
-.carte.carte-lointaine .btn-secondaire {
-    background: #f1f5f9;
-    border-color: #94a3b8;
-    color: #475569;
-}
-
-.carte.carte-lointaine .btn-secondaire:hover {
-    background: #e2e8f0;
-    color: #1e293b;
-}
-
-.btn-agenda-carte {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: #f1f5f9;
-    border: 1.5px solid #94a3b8;
-    color: #334155;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.88rem;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    flex: 1;
-}
-
-.btn-agenda-carte:hover {
-    background: #e2e8f0;
-    border-color: #64748b;
-    color: #0f172a;
-    transform: translateY(-1px);
-}
-
-.dark-theme .carte.carte-lointaine {
-    background: #131d2e;
-    border-color: #334155;
-    opacity: 0.85;
-}
-
-.dark-theme .carte.carte-lointaine:hover {
-    opacity: 1;
-}
-
-.dark-theme .carte.carte-lointaine .btn-secondaire {
-    background: #1e293b;
-    border-color: #475569;
-    color: #94a3b8;
-}
-
-.dark-theme .carte.carte-lointaine .btn-secondaire:hover {
-    background: #334155;
-    color: #f8fafc;
-}
-
-.dark-theme .carte.carte-lointaine .btn-agenda-carte {
-    background: #1e293b;
-    border-color: #475569;
-    color: #cbd5e1;
-}
-
-.dark-theme .carte.carte-lointaine .btn-agenda-carte:hover {
-    background: #334155;
-    border-color: #64748b;
-    color: #ffffff;
-}
-
 /* DÉTAILS & VUES AIDE/CONTACT */
 .btn-retour {
     background: none;
     border: none;
     color: var(--v3r-blue);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-bold);
+    font-size: 1rem;
+    font-weight: 800;
     cursor: pointer;
     margin-bottom: 20px;
-    transition: color 0.18s ease;
 }
 
 .detail-card {
@@ -1690,138 +1482,60 @@ small, .text-sm { font-size: var(--fs-sm); }
     font-weight: 700;
 }
 
-/* =========================================================
-   BOUTONS AGENDA BRANDÉS — Mobile-first (Google, Outlook, Apple)
-   ========================================================= */
-
-/* Conteneur agenda : encart visuel discret */
-.agenda-box-section {
-    background: #f8faff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 16px;
-    margin-top: 20px;
-}
-
-.agenda-box-section h4 {
-    margin: 0 0 12px 0;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #475569;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
-/* Grille mobile-first :
-   - Mobile (défaut) : 1 colonne — chaque bouton pleine largeur
-   - ≥ 420px : grille 2 colonnes, Apple en dessous pleine largeur
-   - ≥ 600px : 3 colonnes égales côte à côte
-*/
 .agenda-btns-wrap {
-    display: grid;
-    grid-template-columns: 1fr;   /* mobile : 1 colonne */
-    gap: 8px;
-}
-
-@media (min-width: 420px) {
-    .agenda-btns-wrap {
-        grid-template-columns: 1fr 1fr; /* Google + Outlook côte à côte */
-    }
-    /* Apple Calendar prend les 2 colonnes sur cette plage */
-    .btn-agenda-apple {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (min-width: 600px) {
-    .agenda-btns-wrap {
-        grid-template-columns: repeat(3, 1fr); /* 3 colonnes égales */
-    }
-    .btn-agenda-apple {
-        grid-column: auto; /* rétablir sur tablette+ */
-    }
-}
-
-/* Base commune à tous les boutons agenda brandés */
-.btn-agenda-brand {
     display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-agenda-google {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 11px 12px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.87rem;
+    gap: 6px;
+    background: #ffffff;
+    border: 1.5px solid #4285f4;
+    color: #1a73e8;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(.4,0,.2,1);
-    letter-spacing: 0.01em;
-    border: 1.5px solid transparent;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    width: 100%;
-    box-sizing: border-box;
-    overflow: hidden;          /* jamais de débordement */
-    text-overflow: ellipsis;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 140px;
 }
 
-.btn-agenda-brand span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;              /* flex/grid item peut rétrécir */
-}
-
-.btn-agenda-brand svg {
-    flex-shrink: 0;            /* l'icône ne rétrécit jamais */
-    border-radius: 4px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-}
-
-/* --- Google Calendar --- */
-.btn-agenda-google {
-    background: #ffffff;
-    border-color: #dadce0;
-    color: #3c4043;
-}
 .btn-agenda-google:hover {
-    background: #f8faff;
-    border-color: #4285F4;
-    color: #1a73e8;
-    box-shadow: 0 2px 10px rgba(66, 133, 244, 0.25);
-    transform: translateY(-1px);
-}
-
-/* --- Microsoft Outlook --- */
-.btn-agenda-outlook {
-    background: #ffffff;
-    border-color: #0078D4;
-    color: #0078D4;
-}
-.btn-agenda-outlook:hover {
-    background: #0078D4;
+    background: #4285f4;
     color: #ffffff;
-    border-color: #0078D4;
-    box-shadow: 0 2px 10px rgba(0, 120, 212, 0.35);
-    transform: translateY(-1px);
-}
-.btn-agenda-outlook:hover svg {
-    filter: brightness(1.15);
+    box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
 }
 
-/* --- Apple Calendar --- */
-.btn-agenda-apple {
+.btn-agenda-ics {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background: #ffffff;
-    border-color: #c7c7cc;
-    color: #1c1c1e;
-}
-.btn-agenda-apple:hover {
-    background: #1c1c1e;
-    color: #ffffff;
-    border-color: #1c1c1e;
-    box-shadow: 0 2px 10px rgba(28, 28, 30, 0.25);
-    transform: translateY(-1px);
+    border: 1.5px solid #0078d4;
+    color: #0078d4;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+    min-width: 140px;
 }
 
+.btn-agenda-ics:hover {
+    background: #0078d4;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 120, 212, 0.3);
+}
 
 /* SUGGESTIONS D'ACTIVITÉS SIMILAIRES */
 .similaires-box-section {
@@ -2453,12 +2167,8 @@ small, .text-sm { font-size: var(--fs-sm); }
 /* ==========================================================================
    MODE SOMBRE COMPLET (DARK MODE / WCAG COMPLIANT)
    ========================================================================== */
-html.dark-theme,
-body.dark-theme,
-.dark-theme,
-.app-shell.dark-theme,
-html.dark-theme .app-shell {
-    background-color: #0f172a;
+.app-shell.dark-theme {
+    background: #0f172a;
     color: #f8fafc;
 }
 
@@ -2677,41 +2387,6 @@ html.dark-theme .app-shell {
     border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
-.dark-theme .carte.carte-lointaine {
-    background: #151f30;
-    border-color: #334155;
-}
-
-.dark-theme .badge-bientot {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fde68a;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-}
-
-.dark-theme .btn-disabled-bientot {
-    background: #334155 !important;
-    color: #64748b !important;
-    border: 1.5px solid #475569 !important;
-}
-
-.dark-theme .btn-agenda-carte {
-    background: #1e293b;
-    border: 1.5px solid #3b82f6;
-    color: #60a5fa;
-}
-
-.dark-theme .btn-agenda-carte:hover {
-    background: #2563eb;
-    color: #ffffff;
-}
-
-.dark-theme .banner-bientot {
-    background: #451a03;
-    border-color: #78350f;
-    border-left-color: #f59e0b;
-    color: #fef3c7;
-}
-
 /* ==========================================================================
    PAGE DE DÉTAIL ET VUES SECONDAIRES EN MODE SOMBRE
    ========================================================================== */
@@ -2729,38 +2404,16 @@ html.dark-theme .app-shell {
     color: #f8fafc !important;
 }
 
-/* Dark theme - boutons agenda brandés */
 .dark-theme .btn-agenda-google {
-    background: #1e293b;
-    border-color: #4285F4;
-    color: #8ab4f8;
+    background: #0f172a;
+    border: 1.5px solid #3b82f6;
+    color: #60a5fa;
 }
+
 .dark-theme .btn-agenda-google:hover {
-    background: #1a3263;
-    border-color: #8ab4f8;
+    background: #1e3a8a;
     color: #ffffff;
-}
-
-.dark-theme .btn-agenda-outlook {
-    background: #1e293b;
-    border-color: #2899f5;
-    color: #2899f5;
-}
-.dark-theme .btn-agenda-outlook:hover {
-    background: #0078D4;
-    border-color: #0078D4;
-    color: #ffffff;
-}
-
-.dark-theme .btn-agenda-apple {
-    background: #1e293b;
-    border-color: #636366;
-    color: #aeaeb2;
-}
-.dark-theme .btn-agenda-apple:hover {
-    background: #2c2c2e;
-    border-color: #aeaeb2;
-    color: #ffffff;
+    border-color: #60a5fa;
 }
 
 .dark-theme .similaires-box-section {
@@ -2929,89 +2582,46 @@ html.dark-theme .app-shell {
     border-top-color: #1e293b;
 }
 
-/* ==========================================================================
-   MENTION LÉGALE LOI 25 (PROTECTION DES RENSEIGNEMENTS PERSONNELS)
-   ========================================================================== */
-.loi25-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 12px 14px;
+.btn-deconnexion {
+    background-color: white;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    font-weight: bold;
+}
+
+    .btn-deconnexion:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-deconnexion:focus {
+        outline: 3px solid #0B2341;
+        outline-offset: 2px;
+    }
+
+.table-admin {
+    width: 100%;
+    border-collapse: collapse;
     margin-top: 20px;
-    font-size: 0.82rem;
-    color: #64748b;
-    line-height: 1.45;
 }
 
-.loi25-icon {
-    font-size: 1.15rem;
-    flex-shrink: 0;
-    line-height: 1;
-}
+    .table-admin th,
+    .table-admin td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #d9d9d9;
+    }
 
-.loi25-notice p {
-    margin: 0;
-}
+    .table-admin th {
+        background-color: #0B2341;
+        color: white;
+        font-weight: 700;
+    }
 
-.dark-theme .loi25-notice {
-    background: #0f172a;
-    border-color: #334155;
-    color: #94a3b8;
-}
-
-/* Mode sombre pour l'affiche promotionnelle dans app.css */
-.dark-theme .affiche-popup,
-.affiche-overlay.dark-theme .affiche-popup,
-html.dark-theme .affiche-popup {
-    background: #1e293b !important;
-    border: 1px solid #334155 !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
-}
-
-.dark-theme .affiche-titre,
-.affiche-overlay.dark-theme .affiche-titre,
-html.dark-theme .affiche-titre {
-    color: #f8fafc !important;
-}
-
-.dark-theme .affiche-texte,
-.affiche-overlay.dark-theme .affiche-texte,
-html.dark-theme .affiche-texte {
-    color: #cbd5e1 !important;
-}
-
-.dark-theme .affiche-meta,
-.affiche-overlay.dark-theme .affiche-meta,
-html.dark-theme .affiche-meta {
-    color: #60a5fa !important;
-}
-
-.dark-theme .affiche-box-action,
-.affiche-overlay.dark-theme .affiche-box-action,
-html.dark-theme .affiche-box-action {
-    background: #0f172a !important;
-    border-color: #334155 !important;
-}
-
-.dark-theme .affiche-box-action p,
-.affiche-overlay.dark-theme .affiche-box-action p,
-html.dark-theme .affiche-box-action p {
-    color: #f8fafc !important;
-}
-
-.dark-theme .btn-affiche-non,
-.affiche-overlay.dark-theme .btn-affiche-non,
-html.dark-theme .btn-affiche-non {
-    background: #334155 !important;
-    border-color: #475569 !important;
-    color: #f8fafc !important;
-}
-
-.dark-theme .btn-affiche-non:hover,
-.affiche-overlay.dark-theme .btn-affiche-non:hover,
-html.dark-theme .btn-affiche-non:hover {
-    background: #475569 !important;
-}
+    .table-admin tbody tr:hover {
+        background-color: #f2f4f7;
+    }

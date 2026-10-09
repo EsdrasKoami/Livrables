@@ -1,0 +1,83 @@
+﻿@page "/admin"
+@rendermode InteractiveServer
+@using EngagementCitoyen.Web.Admin.Services
+@using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Web.Models
+
+@inject SessionAdminService SessionAdminService
+@inject NavigationManager Navigation
+@inject ActiviteService ActiviteService
+
+@if (SessionAdminService.EstConnecte)
+{
+    <PageTitle>Administration</PageTitle>
+
+    <h1>Tableau de bord administrateur</h1>
+
+    <p>Connecté avec : @SessionAdminService.Courriel</p>
+
+    <button type="button"
+            class="btn-deconnexion"
+            @onclick="SeDeconnecter">
+        Déconnexion
+    </button>
+
+    <h2>Activités</h2>
+
+    @if (activites.Count == 0)
+    {
+        <p>Aucune activité trouvée.</p>
+    }
+    else
+    {
+        <table class="table-admin">
+            <thead>
+                <tr>
+                    <th scope="col">Activité</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Capacité</th>
+                    <th scope="col">Inscrits</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var activite in activites)
+                {
+                    <tr>
+                        <td>@activite.Titre</td>
+                        <td>@activite.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@activite.CapaciteMax</td>
+                        <td>@activite.InscriptionsCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+}
+
+@code {
+
+    private List<Activity> activites = new();
+
+    protected override void OnInitialized()
+    {
+        activites = ActiviteService.ObtenirTout();
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!SessionAdminService.EstConnecte)
+        {
+            Navigation.NavigateTo("/admin/connexion");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void SeDeconnecter()
+    {
+        SessionAdminService.FermerSession();
+        Navigation.NavigateTo("/admin/connexion");
+    }
+}

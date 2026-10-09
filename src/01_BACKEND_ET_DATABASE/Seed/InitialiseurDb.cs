@@ -1,7 +1,7 @@
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace EngagementCitoyen.Backend.Seed;
 
@@ -360,9 +360,14 @@ public static class InitialiseurDb
             var admin = new Utilisateur
             {
                 Identifiant = "gestionnaire@v3r.net",
-                MotDePasseHash = "AQAAAAEAACcQAAAAEJ...", // Hash simulé pour les tests
                 Role = "Gestionnaire"
             };
+
+            var passwordHasher = new PasswordHasher<Utilisateur>();
+
+            admin.MotDePasseHash =
+                passwordHasher.HashPassword(admin, "Admin123!");
+
             context.Utilisateurs.Add(admin);
             context.SaveChanges();
         }
