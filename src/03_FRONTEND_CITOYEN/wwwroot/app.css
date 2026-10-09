@@ -2602,3 +2602,26 @@ h1, h2, h3, h4, h5, h6,
         outline: 3px solid #0B2341;
         outline-offset: 2px;
     }
+
+.table-admin {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+    .table-admin th,
+    .table-admin td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #d9d9d9;
+    }
+
+    .table-admin th {
+        background-color: #0B2341;
+        color: white;
+        font-weight: 700;
+    }
+
+    .table-admin tbody tr:hover {
+        background-color: #f2f4f7;
+    }
