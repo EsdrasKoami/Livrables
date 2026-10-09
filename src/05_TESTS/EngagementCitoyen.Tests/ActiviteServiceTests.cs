@@ -92,4 +92,61 @@ public class ActiviteServiceTests
         Assert.Equal(1, beforeCount);
         Assert.Equal(1, afterCount);
     }
+
+    [Fact]
+    public void ObtenirTout_ExclutActivitesPassees_ParDefaut()
+    {
+        var db = CreerContexte(nameof(ObtenirTout_ExclutActivitesPassees_ParDefaut));
+        
+        // Ajout d'une activité passée
+        db.Activites.Add(new Activite
+        {
+            Id = 99,
+            Titre = "Conférence historique passée",
+            Description = "Activité terminée la semaine dernière",
+            Lieu = "Manoir Boucher de Niverville",
+            DateHeure = DateTime.UtcNow.AddDays(-7),
+            DateFin = DateTime.UtcNow.AddDays(-7).AddHours(2),
+            CapaciteMax = 30,
+            Statut = StatutActivite.Ouverte,
+            Tags = "Culture"
+        });
+        db.SaveChanges();
+
+        var service = new ActiviteService(db);
+        var activites = service.ObtenirTout();
+
+        // L'activité passée (Id = 99) ne doit pas être retournée dans la liste publique
+        Assert.DoesNotContain(activites, a => a.Id == 99);
+        // L'activité future (Id = 1) doit bien être retournée
+        Assert.Contains(activites, a => a.Id == 1);
+    }
+
+    [Fact]
+    public void Inscrire_ActivitePassee_LanceInvalidOperationException()
+    {
+        var db = CreerContexte(nameof(Inscrire_ActivitePassee_LanceInvalidOperationException));
+        
+        db.Activites.Add(new Activite
+        {
+            Id = 100,
+            Titre = "Atelier passé",
+            Description = "Atelier terminé",
+            Lieu = "Centre culturel",
+            DateHeure = DateTime.UtcNow.AddDays(-3),
+            DateFin = DateTime.UtcNow.AddDays(-3).AddHours(2),
+            CapaciteMax = 15,
+            Statut = StatutActivite.Ouverte,
+            Tags = "Atelier"
+        });
+        db.SaveChanges();
+
+        var service = new ActiviteService(db);
+
+        // Tenter de s'inscrire à une activité passée doit être strictement rejeté (délai 24h / activité passée)
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            service.Inscrire(100, "Paul Tremblay", "paul.tremblay@v3r.ca", "819-374-1234"));
+
+        Assert.Contains("fermées", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -10,8 +10,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:ital,wght@0,500;0,700;0,800;0,900;1,500;1,800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="app.css?v=@DateTime.Now.Ticks" />
-    <!-- 2. Bundle CSS Blazor (requis pour les composants enfants) -->
     <link rel="stylesheet" href="EngagementCitoyen.Web.styles.css" />
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('v3r_mode_sombre') === 'true') {
+                    document.documentElement.classList.add('dark-theme');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <script src="/js/site.js"></script>
     <HeadOutlet />
 </head>
 
@@ -19,7 +28,6 @@
     <Routes />
     <script src="_framework/blazor.web.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="/js/site.js"></script>
 
     <script>
         (function () {

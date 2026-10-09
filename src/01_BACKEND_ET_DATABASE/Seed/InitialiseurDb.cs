@@ -29,8 +29,10 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
-        // Si des activités avec les nouvelles coordonnées existent déjà (>= 10), on ne réinsère pas
-        if (context.Activites.Count() >= 10 && context.Activites.Any(a => a.MaterielRequis != null))
+        // Si les activités complètes de test existent déjà (incluant FestiVoix et l'activité passée de test), on ne réinsère pas
+        if (context.Activites.Count() >= 16 && 
+            context.Activites.Any(a => a.Titre.Contains("FestiVoix")) &&
+            context.Activites.Any(a => a.Titre.Contains("passée")))
         {
             return;
         }
@@ -40,6 +42,7 @@ public static class InitialiseurDb
         {
             context.Inscriptions.RemoveRange(context.Inscriptions);
             context.Activites.RemoveRange(context.Activites);
+            context.Citoyens.RemoveRange(context.Citoyens);
             context.SaveChanges();
         }
 
@@ -73,6 +76,20 @@ public static class InitialiseurDb
                 Latitude = 46.3155,
                 Longitude = -72.5855,
                 MaterielRequis = "Bottes de travail ou chaussures fermées tout-terrain, gants de travail robustes, bouteille d'eau réutilisable et vêtements adaptés à la météo."
+            },
+            new Activite
+            {
+                Titre = "Atelier d'initiation à la poterie et céramique",
+                Description = "Atelier pratique de tournage et façonnage de l'argile animé par les maîtres céramistes du Centre culturel Pauline-Julien. Places très limitées pour un apprentissage personnalisé.",
+                DateDebut = DateTime.UtcNow.AddDays(10).Date.AddHours(14),
+                DateFin = DateTime.UtcNow.AddDays(10).Date.AddHours(17),
+                Adresse = "Centre culturel Pauline-Julien, 150 Rue Fusey, Trois-Rivières",
+                CapaciteMax = 10,
+                ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Artisanat,Atelier pratique",
+                Latitude = 46.3610,
+                Longitude = -72.5320,
+                MaterielRequis = "Tablier ou vêtements confortables pouvant être tachés par l'argile, serviette à mains personnelle."
             },
             new Activite
             {
@@ -213,6 +230,76 @@ public static class InitialiseurDb
                 Latitude = 46.7450,
                 Longitude = -72.7750,
                 MaterielRequis = "Appareil photo ou téléphone intelligent, jumelles d'observation (optionnel), bottes de randonnée, imperméable et collation légère."
+            },
+            new Activite
+            {
+                Titre = "Défilé de Noël et Féerie hivernale (Événement annuel)",
+                Description = "Grande célébration hivernale annuelle illuminant le centre-ville historique de Trois-Rivières. Chants traditionnels, chars allégoriques et chocolat chaud offert aux familles.",
+                DateDebut = DateTime.UtcNow.AddDays(75).Date.AddHours(18),
+                DateFin = DateTime.UtcNow.AddDays(75).Date.AddHours(21).AddMinutes(30),
+                Adresse = "Rue des Forges et Place Royale, Centre-ville de Trois-Rivières",
+                CapaciteMax = 500,
+                ImageUrl = "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=900&q=80",
+                Tags = "Festivals et événements,Famille,Culture,Populaire",
+                Latitude = 46.3425,
+                Longitude = -72.5410,
+                MaterielRequis = "Habits chauds d'hiver (mitaines, tuque, bottes chaudes)."
+            },
+            new Activite
+            {
+                Titre = "Grand Prix de Trois-Rivières (GP3R) - Bénévolat & Accès citoyen",
+                Description = "Événement sportif et festivalier d'envergure internationale tenu chaque année. Pré-inscription citoyenne aux équipes d'accueil et d'animation communautaire.",
+                DateDebut = DateTime.UtcNow.AddDays(300).Date.AddHours(9),
+                DateFin = DateTime.UtcNow.AddDays(300).Date.AddHours(18),
+                Adresse = "Circuit de Trois-Rivières, 1740 Boulevard du Carmel, Trois-Rivières",
+                CapaciteMax = 250,
+                ImageUrl = "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sport,Festivals et événements,Vie communautaire,Populaire",
+                Latitude = 46.3505,
+                Longitude = -72.5650,
+                MaterielRequis = "Protection auditive (bouchons ou casque anti-bruit recommandés), casquette, crème solaire et bouteille d'eau."
+            },
+            new Activite
+            {
+                Titre = "FestiVoix de Trois-Rivières (Événement annuel majeur)",
+                Description = "Le grand festival de musique annuel au cœur du quartier historique et au bord du fleuve. Plus de 100 spectacles d'artistes québécois et internationaux sur 9 jours.",
+                DateDebut = DateTime.UtcNow.AddDays(260).Date.AddHours(17),
+                DateFin = DateTime.UtcNow.AddDays(260).Date.AddHours(23).AddMinutes(30),
+                Adresse = "Parc Portuaire et Scène du Fleuve, Trois-Rivières",
+                CapaciteMax = 800,
+                ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
+                Tags = "Festivals et événements,Culture,Musique,Populaire",
+                Latitude = 46.3421,
+                Longitude = -72.5385,
+                MaterielRequis = "Passeport ou bracelet du festival, gourde d'eau réutilisable vide."
+            },
+            new Activite
+            {
+                Titre = "Festival International de la Poésie (FIPTR - Événement annuel)",
+                Description = "Rassemblement annuel prestigieux réunissant des dizaines de poètes du monde entier à Trois-Rivières, Capitale de la poésie. Lectures, fresques poétiques et ateliers.",
+                DateDebut = DateTime.UtcNow.AddDays(350).Date.AddHours(13),
+                DateFin = DateTime.UtcNow.AddDays(350).Date.AddHours(18),
+                Adresse = "Maison de la Poésie, 1425 Place de l'Hôtel-de-Ville, Trois-Rivières",
+                CapaciteMax = 120,
+                ImageUrl = "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Festivals et événements,Vie communautaire,Populaire",
+                Latitude = 46.3432,
+                Longitude = -72.5429,
+                MaterielRequis = "Carnet de notes ou recueil de poésie personnel si désiré."
+            },
+            new Activite
+            {
+                Titre = "Fête du patrimoine et découverte historique (Activité passée)",
+                Description = "Visite historique des monuments du Vieux Trois-Rivières avec guides costumés. Événement terminé.",
+                DateDebut = DateTime.UtcNow.AddDays(-14).Date.AddHours(10),
+                DateFin = DateTime.UtcNow.AddDays(-14).Date.AddHours(16),
+                Adresse = "Manoir Boucher de Niverville, 168 Rue Bonaventure, Trois-Rivières",
+                CapaciteMax = 50,
+                ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Patrimoine,Histoire",
+                Latitude = 46.3440,
+                Longitude = -72.5390,
+                MaterielRequis = null
             }
         };
 
@@ -222,38 +309,18 @@ public static class InitialiseurDb
         // 2. Citoyens de test (Mauricie)
         var citoyens = new List<Citoyen>
         {
-            new Citoyen
-            {
-                Prenom = "Jean",
-                Nom = "Tremblay",
-                Courriel = "jean.tremblay@email.ca",
-                Telephone = "819-370-1122",
-                DateCreation = DateTime.UtcNow.AddMonths(-2)
-            },
-            new Citoyen
-            {
-                Prenom = "Sophie",
-                Nom = "Roy",
-                Courriel = "sophie.roy@email.ca",
-                Telephone = "819-375-4433",
-                DateCreation = DateTime.UtcNow.AddMonths(-1)
-            },
-            new Citoyen
-            {
-                Prenom = "Marc",
-                Nom = "Gagnon",
-                Courriel = "marc.gagnon@email.ca",
-                Telephone = "819-691-8899",
-                DateCreation = DateTime.UtcNow.AddDays(-15)
-            },
-            new Citoyen
-            {
-                Prenom = "Camille",
-                Nom = "Bouchard",
-                Courriel = "camille.bouchard@email.ca",
-                Telephone = "819-244-5566",
-                DateCreation = DateTime.UtcNow.AddDays(-5)
-            }
+            new Citoyen { Prenom = "Jean", Nom = "Tremblay", Courriel = "jean.tremblay@email.ca", Telephone = "819-370-1122", DateCreation = DateTime.UtcNow.AddMonths(-2) },
+            new Citoyen { Prenom = "Sophie", Nom = "Roy", Courriel = "sophie.roy@email.ca", Telephone = "819-375-4433", DateCreation = DateTime.UtcNow.AddMonths(-1) },
+            new Citoyen { Prenom = "Marc", Nom = "Gagnon", Courriel = "marc.gagnon@email.ca", Telephone = "819-691-8899", DateCreation = DateTime.UtcNow.AddDays(-15) },
+            new Citoyen { Prenom = "Camille", Nom = "Bouchard", Courriel = "camille.bouchard@email.ca", Telephone = "819-244-5566", DateCreation = DateTime.UtcNow.AddDays(-5) },
+            new Citoyen { Prenom = "Alexandre", Nom = "Dumas", Courriel = "alexandre.dumas@email.ca", Telephone = "819-374-1001", DateCreation = DateTime.UtcNow.AddDays(-4) },
+            new Citoyen { Prenom = "Émilie", Nom = "Lemay", Courriel = "emilie.lemay@email.ca", Telephone = "819-374-1002", DateCreation = DateTime.UtcNow.AddDays(-4) },
+            new Citoyen { Prenom = "David", Nom = "Caron", Courriel = "david.caron@email.ca", Telephone = "819-374-1003", DateCreation = DateTime.UtcNow.AddDays(-3) },
+            new Citoyen { Prenom = "Mélissa", Nom = "Plante", Courriel = "melissa.plante@email.ca", Telephone = "819-374-1004", DateCreation = DateTime.UtcNow.AddDays(-3) },
+            new Citoyen { Prenom = "Patrick", Nom = "Bélanger", Courriel = "patrick.belanger@email.ca", Telephone = "819-374-1005", DateCreation = DateTime.UtcNow.AddDays(-2) },
+            new Citoyen { Prenom = "Julie", Nom = "Lavoie", Courriel = "julie.lavoie@email.ca", Telephone = "819-374-1006", DateCreation = DateTime.UtcNow.AddDays(-2) },
+            new Citoyen { Prenom = "Antoine", Nom = "Fortin", Courriel = "antoine.fortin@email.ca", Telephone = "819-374-1007", DateCreation = DateTime.UtcNow.AddDays(-1) },
+            new Citoyen { Prenom = "Valérie", Nom = "Morin", Courriel = "valerie.morin@email.ca", Telephone = "819-374-1008", DateCreation = DateTime.UtcNow.AddDays(-1) }
         };
 
         context.Citoyens.AddRange(citoyens);
@@ -262,42 +329,26 @@ public static class InitialiseurDb
         // 3. Inscriptions de démonstration
         var inscriptions = new List<Inscription>
         {
-            new Inscription
-            {
-                ActiviteId = activites[0].Id,
-                CitoyenId = citoyens[0].Id,
-                ReservationToken = Guid.NewGuid().ToString("N"),
-                DateInscription = DateTime.UtcNow.AddDays(-3),
-                DateExpiration = DateTime.UtcNow.AddDays(-3),
-                Statut = StatutInscription.Confirmee
-            },
-            new Inscription
-            {
-                ActiviteId = activites[0].Id,
-                CitoyenId = citoyens[1].Id,
-                ReservationToken = Guid.NewGuid().ToString("N"),
-                DateInscription = DateTime.UtcNow.AddDays(-2),
-                DateExpiration = DateTime.UtcNow.AddDays(-2),
-                Statut = StatutInscription.Confirmee
-            },
-            new Inscription
-            {
-                ActiviteId = activites[1].Id,
-                CitoyenId = citoyens[2].Id,
-                ReservationToken = Guid.NewGuid().ToString("N"),
-                DateInscription = DateTime.UtcNow.AddDays(-1),
-                DateExpiration = DateTime.UtcNow.AddDays(-1),
-                Statut = StatutInscription.Confirmee
-            },
-            new Inscription
-            {
-                ActiviteId = activites[2].Id,
-                CitoyenId = citoyens[3].Id,
-                ReservationToken = Guid.NewGuid().ToString("N"),
-                DateInscription = DateTime.UtcNow,
-                DateExpiration = DateTime.UtcNow,
-                Statut = StatutInscription.Confirmee
-            }
+            // Activité 0 : 2 inscriptions (148 places restantes / 150)
+            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[1].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+
+            // Activité 1 : 1 inscription (39 places restantes / 40)
+            new Inscription { ActiviteId = activites[1].Id, CitoyenId = citoyens[2].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+
+            // Activité 2 (Poterie, Capacité = 10) : 9 inscriptions -> EXACTEMENT 1 PLACE RESTANTE (1 / 10) !
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[3].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-5), DateExpiration = DateTime.UtcNow.AddDays(-5), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[4].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[5].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[6].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[7].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[8].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[9].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[10].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[11].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+
+            // Activité 16 (Fête du patrimoine passée) : 1 inscription confirmée par Jean Tremblay (Cas 2 : citoyen ayant participé dans le passé)
+            new Inscription { ActiviteId = activites[16].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-15), DateExpiration = DateTime.UtcNow.AddDays(-15), Statut = StatutInscription.Confirmee }
         };
 
         context.Inscriptions.AddRange(inscriptions);

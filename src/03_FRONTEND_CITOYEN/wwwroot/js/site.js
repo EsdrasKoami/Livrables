@@ -1,5 +1,62 @@
 // Fonctions interactives citoyennes Ville de Trois-Rivières
 
+// 0. Gestion de la persistance des préférences citoyennes (Langue, Thème, etc.)
+window.sessionStateStorage = {
+    get: function (key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    },
+    set: function (key, value) {
+        try { 
+            localStorage.setItem(key, value); 
+            if (key === 'v3r_mode_sombre') {
+                var isDark = (value === 'true' || value === true);
+                if (document.documentElement) {
+                    document.documentElement.classList.toggle('dark-theme', isDark);
+                }
+                if (document.body) {
+                    document.body.classList.toggle('dark-theme', isDark);
+                }
+            }
+        } catch (e) { }
+    },
+    syncTheme: function () {
+        try {
+            var isDark = localStorage.getItem('v3r_mode_sombre') === 'true';
+            if (document.documentElement) {
+                document.documentElement.classList.toggle('dark-theme', isDark);
+            }
+            if (document.body) {
+                document.body.classList.toggle('dark-theme', isDark);
+            }
+            return isDark;
+        } catch (e) { return false; }
+    }
+};
+
+window.v3rGetStorage = function (key) {
+    return window.sessionStateStorage.get(key);
+};
+
+window.v3rSetStorage = function (key, value) {
+    window.sessionStateStorage.set(key, value);
+};
+
+window.v3rSyncTheme = function () {
+    return window.sessionStateStorage.syncTheme();
+};
+
+// Alias de sécurité universels pour Blazor JSInterop
+window["sessionStateStorage.get"] = window.sessionStateStorage.get;
+window["sessionStateStorage.set"] = window.sessionStateStorage.set;
+window["window.sessionStateStorage.get"] = window.sessionStateStorage.get;
+window["window.sessionStateStorage.set"] = window.sessionStateStorage.set;
+
+// Application immédiate du thème sombre sauvegardé pour éviter tout flash blanc
+try {
+    window.sessionStateStorage.syncTheme();
+} catch (e) { }
+
+
 // 1. Génération et téléchargement de fichier .ics pour calendrier (Outlook, Apple, Thunderbird)
 window.telechargerFichierIcs = function (titre, description, lieu, dateDebutStr, dateFinStr) {
     function formaterDateIcs(dStr) {

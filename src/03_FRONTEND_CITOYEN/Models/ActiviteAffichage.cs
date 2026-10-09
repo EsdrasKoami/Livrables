@@ -18,31 +18,19 @@ public class ActiviteAffichage
     public double Longitude { get; set; } = -72.5429;
     public double DistanceKm { get; set; }
 
-    public string DistanceTexte
-    {
-        get
-        {
-            if (DistanceKm < 0.1) return "À moins de 100 m";
-            if (DistanceKm < 1.0) return $"À {Math.Round(DistanceKm * 1000)} m";
-            return $"À {DistanceKm:F1} km";
-        }
-    }
+    public string ObtenirTitre(bool estAnglais) => TraductionActiviteHelper.TraduireTitre(Titre, estAnglais);
+    public string ObtenirDescription(bool estAnglais) => TraductionActiviteHelper.TraduireDescription(Description, estAnglais);
+    public List<string> ObtenirTags(bool estAnglais) => TraductionActiviteHelper.TraduireTags(Tags, estAnglais);
+    public string? ObtenirMaterielRequis(bool estAnglais) => TraductionActiviteHelper.TraduireMateriel(MaterielRequis, estAnglais);
+    public string ObtenirPlageHoraire(bool estAnglais) => TraductionActiviteHelper.FormaterPlageHoraire(Date, DateFin, estAnglais);
+    public string ObtenirDistanceTexte(bool estAnglais) => TraductionActiviteHelper.FormaterDistance(DistanceKm, estAnglais);
+
+    public string DistanceTexte => ObtenirDistanceTexte(false);
 
     public int PlacesRestantes => Math.Max(0, CapaciteMax - InscriptionsCount);
     public bool EstComplete => PlacesRestantes == 0;
+    public bool EstPassee => (DateFin != default ? DateFin : Date) < DateTime.UtcNow;
+    public bool InscriptionsNonOuvertes => Date > DateTime.UtcNow.AddDays(60);
 
-    public string PlageHoraireTexte
-    {
-        get
-        {
-            var culture = new System.Globalization.CultureInfo("fr-CA");
-            string dateJour = Date.ToString("dddd d MMMM yyyy", culture);
-            string heureDebut = Date.ToString("HH'h'mm");
-            string heureFin = DateFin != default ? DateFin.ToString("HH'h'mm") : "";
-
-            return string.IsNullOrEmpty(heureFin)
-                ? $"{dateJour} à {heureDebut}"
-                : $"{dateJour} de {heureDebut} à {heureFin}";
-        }
-    }
+    public string PlageHoraireTexte => ObtenirPlageHoraire(false);
 }

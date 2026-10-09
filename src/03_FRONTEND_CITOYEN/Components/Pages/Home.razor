@@ -6,11 +6,15 @@
 @inject SessionStateService SessionState
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
+@implements IDisposable
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
-<PageTitle>@(SessionState.EstAnglais ? "Activities Calendar - City of Trois-Rivières" : "Calendrier des activités - Ville de Trois-Rivières")</PageTitle>
+<PageTitle>@(SessionState.EstAnglais ? $"{TitreHero} - City of Trois-Rivières" : $"{TitreHero} - Ville de Trois-Rivières")</PageTitle>
 
 <div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "")">
+
+    <!-- Lien d'évitement WCAG 2.4.1 (Accessibilité lecteur d'écran et clavier) -->
+    <a href="#contenu-principal" class="skip-link">@(SessionState.EstAnglais ? "Skip to main content" : "Passer au contenu principal")</a>
 
     <!-- Affiche Promotionnelle Aléatoire au démarrage / redémarrage de la page -->
     <AffichePromo EstVisible="@_afficherPromo"
@@ -40,7 +44,7 @@
                 <button type="button" class="lang-toggle-btn" @onclick="BasculerLangue" title="Changer de langue / Switch language">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
-                <button type="button" class="theme-toggle-btn" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                <button type="button" class="theme-toggle-btn" @onclick="BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
                     @if (SessionState.ModeSombre)
                     {
                         <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -65,7 +69,7 @@
             </nav>
 
             <div class="header-right-mobile">
-                <button type="button" class="theme-toggle-btn-mobile" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                <button type="button" class="theme-toggle-btn-mobile" @onclick="BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
                     @if (SessionState.ModeSombre)
                     {
                         <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -153,7 +157,7 @@
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
-                <h2 class="grande-carte-titre">@_activiteDetail.Titre</h2>
+                <h2 class="grande-carte-titre">@_activiteDetail.ObtenirTitre(SessionState.EstAnglais)</h2>
                 <div class="grande-carte-info-badge" title="OpenStreetMap">ℹ</div>
             </header>
             
@@ -161,9 +165,9 @@
 
             <div class="grande-carte-bottom-card">
                 <div class="grande-carte-bottom-info">
-                    <strong>@_activiteDetail.Titre</strong>
+                    <strong>@_activiteDetail.ObtenirTitre(SessionState.EstAnglais)</strong>
                     <p>@_activiteDetail.Adresse</p>
-                    <small>@_activiteDetail.PlageHoraireTexte</small>
+                    <small>@_activiteDetail.ObtenirPlageHoraire(SessionState.EstAnglais)</small>
                 </div>
                 @if (!_activiteDetail.EstComplete)
                 {
@@ -177,7 +181,7 @@
 
     @if (_vueAide)
     {
-        <main class="main-body view-subpage">
+        <main class="main-body view-subpage" id="contenu-principal">
             <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
                 <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
             </button>
@@ -191,7 +195,7 @@
     }
     else if (_vueContact)
     {
-        <main class="main-body view-subpage">
+        <main class="main-body view-subpage" id="contenu-principal">
             <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
                 <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
             </button>
@@ -205,36 +209,36 @@
     }
     else if (_activiteDetail != null)
     {
-        <main class="main-body view-subpage">
+        <main class="main-body view-subpage" id="contenu-principal">
             <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
                 <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
             </button>
             <section class="detail-card">
                 <div class="detail-img-wrap">
-                    <img src="@_activiteDetail.ImageUrl" alt="@_activiteDetail.Titre" class="detail-img" />
+                    <img src="@_activiteDetail.ImageUrl" alt="@_activiteDetail.ObtenirTitre(SessionState.EstAnglais)" class="detail-img" />
                 </div>
 
                 <!-- Distance style Facebook en bas de l'image (affiché UNIQUEMENT si localisation partagée) -->
                 @if (SessionState.LocalisationPartagee)
                 {
                     <div class="detail-fb-distance-bar">
-                        <span>@(SessionState.EstAnglais ? "Nearby" : "À proximité") · @_activiteDetail.DistanceTexte</span>
+                        <span>@(SessionState.EstAnglais ? "Nearby" : "À proximité") · @_activiteDetail.ObtenirDistanceTexte(SessionState.EstAnglais)</span>
                     </div>
                 }
 
                 <div class="detail-content">
                     <div class="tags-distance-ligne">
                         <div class="tags">
-                            @foreach (var t in _activiteDetail.Tags)
+                            @foreach (var t in _activiteDetail.ObtenirTags(SessionState.EstAnglais))
                             {
                                 <span class="tag">@t</span>
                             }
                         </div>
                     </div>
 
-                    <h2>@_activiteDetail.Titre</h2>
-                    <p class="description">@_activiteDetail.Description</p>
-                    <p><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @_activiteDetail.PlageHoraireTexte</p>
+                    <h2>@_activiteDetail.ObtenirTitre(SessionState.EstAnglais)</h2>
+                    <p class="description">@_activiteDetail.ObtenirDescription(SessionState.EstAnglais)</p>
+                    <p><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @_activiteDetail.ObtenirPlageHoraire(SessionState.EstAnglais)</p>
 
                     <!-- MATÉRIEL REQUIS / ÉLÉMENTS À APPORTER (Affiché UNIQUEMENT si spécifié) -->
                     @if (!string.IsNullOrWhiteSpace(_activiteDetail.MaterielRequis))
@@ -244,7 +248,7 @@
                                 <span class="materiel-requis-icon">🎒</span>
                                 <strong>@(SessionState.EstAnglais ? "Required Equipment & Items to Bring:" : "Matériel requis et éléments à apporter :")</strong>
                             </div>
-                            <p class="materiel-requis-texte">@_activiteDetail.MaterielRequis</p>
+                            <p class="materiel-requis-texte">@_activiteDetail.ObtenirMaterielRequis(SessionState.EstAnglais)</p>
                         </div>
                     }
 
@@ -258,25 +262,55 @@
                         <p class="detail-lieu-adresse">@_activiteDetail.Adresse</p>
                     </div>
 
-                    @if (_activiteDetail.EstComplete)
+                    @if (_activiteDetail.EstPassee)
+                    {
+                        <p><strong style="color: #64748b;">ℹ️ @(SessionState.EstAnglais ? "This activity has already taken place." : "Cette activité a déjà eu lieu.")</strong></p>
+                    }
+                    else if (_activiteDetail.EstComplete)
                     {
                         <p><strong class="text-danger">@(SessionState.EstAnglais ? "This ActiviteAffichage is full." : "Cette activité est complète.")</strong></p>
                     }
                     else
                     {
-                        <p><strong>@(SessionState.EstAnglais ? "Available places:" : "Places disponibles :")</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
+                        <p><strong>@(SessionState.EstAnglais ? "Available spots:" : "Places disponibles :")</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
                     }
 
                     <div class="detail-actions-ligne">
-                        <button type="button"
-                                class="btn-primaire btn-submit-mobile"
-                                disabled="@_activiteDetail.EstComplete"
-                                @onclick="() => DemarrerInscription(_activiteDetail)">
-                            @(SessionState.EstAnglais ? "Register for this ActiviteAffichage" : "S'inscrire à cette activité")
-                        </button>
+                        @if (_activiteDetail.EstPassee)
+                        {
+                            <button type="button" class="btn-primaire btn-submit-mobile" disabled style="background-color: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important;">
+                                @(SessionState.EstAnglais ? "Activity ended" : "Activité terminée")
+                            </button>
+                        }
+                        else if (_activiteDetail.InscriptionsNonOuvertes)
+                        {
+                            <a href="@ObtenirLienGoogleCalendar(_activiteDetail)" target="_blank" rel="noopener noreferrer" class="btn-primaire btn-submit-mobile" style="text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                                📅 @(SessionState.EstAnglais ? "Add to Google Calendar" : "Ajouter à mon agenda")
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn-primaire btn-submit-mobile"
+                                    disabled="@_activiteDetail.EstComplete"
+                                    @onclick="() => DemarrerInscription(_activiteDetail)">
+                                @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
+                            </button>
+                        }
                     </div>
 
-                    <!-- NOTE : Les boutons d'agenda (Google, .ics) sont affichés UNIQUEMENT sur la page de confirmation d'inscription (InscriptionPage.razor) -->
+                    @if (!_activiteDetail.InscriptionsNonOuvertes && !_activiteDetail.EstPassee)
+                    {
+                        <!-- BONUS : Ajouter au calendrier -->
+                        <div class="agenda-box-section">
+                            <h4>@(SessionState.EstAnglais ? "Add to your calendar:" : "Ajouter à votre agenda :")</h4>
+                            <div class="agenda-btns-wrap">
+                                <a href="@ObtenirLienGoogleCalendar(_activiteDetail)" target="_blank" rel="noopener noreferrer" class="btn-agenda-google">
+                                    Google Agenda
+                                </a>
+                            </div>
+                        </div>
+                    }
                 </div>
             </section>
         </main>
@@ -286,10 +320,10 @@
         <!-- Bannière Hero Photo V3R -->
         <div class="hero-banner">
             <span class="hero-tag">@(SessionState.EstAnglais ? "Activities & Leisure" : "Activités et loisirs")</span>
-            <h1 class="hero-title">@(SessionState.EstAnglais ? "Citizen Activities Calendar" : "Calendrier des activités")</h1>
+            <h1 class="hero-title">@TitreHero</h1>
         </div>
 
-        <main class="main-body">
+        <main class="main-body" id="contenu-principal">
             <!-- BONUS : Barre de Recherche en direct par mot-clé & Toggle Vue Grille / Carte -->
             <div class="recherche-et-vue-ligne">
                 <div class="recherche-box">
@@ -348,7 +382,7 @@
             <select class="category-select" @bind="_filtreSelectionne" aria-label="Sélectionner une catégorie">
                 @foreach (var cat in _categories)
                 {
-                    <option value="@cat">@cat</option>
+                    <option value="@cat">@(TraductionActiviteHelper.TraduireTag(cat, SessionState.EstAnglais))</option>
                 }
             </select>
 
@@ -357,7 +391,7 @@
                 {
                     <button type="button" class="cat-btn @(_filtreSelectionne == cat ? "active" : "")"
                             @onclick="() => _filtreSelectionne = cat">
-                        @cat
+                        @(TraductionActiviteHelper.TraduireTag(cat, SessionState.EstAnglais))
                     </button>
                 }
             </div>
@@ -404,12 +438,12 @@
         <div class="footer-col-left">
             <img src="/images/logo-v3r.svg" alt="Trois-Rivières" class="footer-logo" />
             <div class="footer-coords">
-                <div class="footer-org">Ville de Trois-Rivières</div>
+                <div class="footer-org">@(SessionState.EstAnglais ? "City of Trois-Rivières" : "Ville de Trois-Rivières")</div>
                 <div>1325, place de l'Hôtel-de-Ville, C.P. 368</div>
                 <div>Trois-Rivières, QC G9A 5H3</div>
-                <div class="footer-phone">Téléphone : 311 ou 819 374–2002</div>
-                <div>Canada ou États-Unis : 1 833 374-2002</div>
-                <div>Courriel : 311@@v3r.net</div>
+                <div class="footer-phone">@(SessionState.EstAnglais ? "Phone: 311 or 819 374-2002" : "Téléphone : 311 ou 819 374–2002")</div>
+                <div>@(SessionState.EstAnglais ? "Canada or United States: 1 833 374-2002" : "Canada ou États-Unis : 1 833 374-2002")</div>
+                <div>@(SessionState.EstAnglais ? "Email: 311@v3r.net" : "Courriel : 311@v3r.net")</div>
             </div>
         </div>
 
@@ -442,10 +476,10 @@
                 </a>
             </div>
             <div class="footer-bottom-links">
-                Intranet | Portail d'accès aux organismes | Politique de confidentialité
+                @(SessionState.EstAnglais ? "Intranet | Organization Access Portal | Privacy Policy" : "Intranet | Portail d'accès aux organismes | Politique de confidentialité")
             </div>
             <div class="footer-copyright">
-                © Ville de Trois-Rivières. Tous droits réservés.
+                @(SessionState.EstAnglais ? "© City of Trois-Rivières. All rights reserved." : "© Ville de Trois-Rivières. Tous droits réservés.")
             </div>
         </div>
     </footer>
@@ -456,7 +490,7 @@
     private bool _afficherPromo = true;
     private bool _menuMobile = false;
     private string _filtreSelectionne = "Tous";
-    private string _ongletActif = "avenir";
+    private string _ongletActif = "";
     private bool _vueAide = false;
     private bool _vueContact = false;
     private string _rechercheTexte = string.Empty;
@@ -480,6 +514,26 @@
     private ActiviteAffichage? _activiteDetail;
 
     private bool EstSurAccueil => _activiteDetail == null && !_vueAide && !_vueContact && !_afficherGrandeCarteLieu;
+
+    private string TitreHero
+    {
+        get
+        {
+            if (_filtreProximiteActif)
+            {
+                return SessionState.EstAnglais ? "Activities Nearby" : "Activités à proximité";
+            }
+            if (_ongletActif == "avenir")
+            {
+                return SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir";
+            }
+            if (_ongletActif == "populaire")
+            {
+                return SessionState.EstAnglais ? "Popular Events" : "Événements populaires";
+            }
+            return SessionState.EstAnglais ? "Citizen Activities Calendar" : "Calendrier des activités";
+        }
+    }
 
     private readonly List<string> _categories = new()
     {
@@ -522,22 +576,34 @@
                     x.Tags.Any(t => t.ToLowerInvariant().Contains(q)));
             }
 
-            // 3. Filtrage et tri de proximité : n'afficher QUE les activités à proximité réelle (rayon <= 10 km)
+            // 3. Filtrage selon l'onglet ou la proximité
             if (_filtreProximiteActif)
             {
-                liste = liste.Where(x => x.DistanceKm <= 10.0)
+                // N'affiche que les activités en cours à proximité réelle (rayon <= 10 km)
+                liste = liste.Where(x => !x.InscriptionsNonOuvertes && x.DistanceKm <= 10.0)
                              .OrderBy(x => x.DistanceKm)
                              .ThenBy(x => x.Date);
             }
+            else if (_ongletActif == "avenir")
+            {
+                // N'affiche UNIQUEMENT que les événements à venir lointains (+2 mois / annuels)
+                liste = liste.Where(x => x.InscriptionsNonOuvertes)
+                             .OrderBy(x => x.Date)
+                             .ThenBy(x => x.DistanceKm);
+            }
             else if (_ongletActif == "populaire")
             {
-                liste = liste.OrderByDescending(x => (double)x.InscriptionsCount / x.CapaciteMax)
+                // N'affiche QUE les événements où l'on peut s'inscrire dès maintenant (exclut les événements à venir non ouverts)
+                liste = liste.Where(x => !x.InscriptionsNonOuvertes)
+                             .OrderByDescending(x => (double)x.InscriptionsCount / Math.Max(1, x.CapaciteMax))
                              .ThenBy(x => x.Date);
             }
             else
             {
-                // Rangement automatique par date croissante (liste initiale)
-                liste = liste.OrderBy(x => x.Date).ThenBy(x => x.DistanceKm);
+                // Page d'accueil par défaut : N'affiche QUE les activités régulières (les événements à venir lointains ne s'affichent pas ici)
+                liste = liste.Where(x => !x.InscriptionsNonOuvertes)
+                             .OrderBy(x => x.Date)
+                             .ThenBy(x => x.DistanceKm);
             }
 
             return liste.ToList();
@@ -546,6 +612,8 @@
 
     protected override void OnInitialized()
     {
+        SessionState.OnChange += OnSessionStateChanged;
+
         // Initialiser position selon l'état de session
         _userLatitude = SessionState.UserLatitude;
         _userLongitude = SessionState.UserLongitude;
@@ -563,8 +631,24 @@
         }
     }
 
+    private void OnSessionStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= OnSessionStateChanged;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await SessionState.InitialiserAsync(JSRuntime);
+            StateHasChanged();
+        }
+
         if (_vueCarte && _doitInitialiserCarte)
         {
             _doitInitialiserCarte = false;
@@ -781,9 +865,14 @@
         }
     }
 
-    private void BasculerLangue()
+    private async Task BasculerLangue()
     {
-        SessionState.BasculerLangue();
+        await SessionState.BasculerLangueAsync(JSRuntime);
+    }
+
+    private async Task BasculerModeSombre()
+    {
+        await SessionState.BasculerModeSombreAsync(JSRuntime);
     }
 
     private void OnRechercheInput(ChangeEventArgs e)
@@ -803,21 +892,43 @@
         _doitInitialiserMiniCarte = false;
         _vueAide = false;
         _vueContact = false;
-        _ongletActif = "avenir";
+        _afficherGrandeCarteLieu = false;
+        _filtreSelectionne = "Tous";
+        _rechercheTexte = string.Empty;
+        _filtreProximiteActif = false;
+        _vueCarte = false;
+        _ongletActif = ""; // Reste sur la page d'accueil par défaut sans présélection
+        _menuMobile = false;
     }
 
     private void FiltrerAVenir()
     {
-        _ongletActif = "avenir";
+        _activiteDetail = null;
+        _doitInitialiserMiniCarte = false;
+        _vueAide = false;
+        _vueContact = false;
+        _afficherGrandeCarteLieu = false;
         _filtreSelectionne = "Tous";
-        AfficherAccueil();
+        _rechercheTexte = string.Empty;
+        _filtreProximiteActif = false;
+        _vueCarte = false;
+        _ongletActif = "avenir";
+        _menuMobile = false;
     }
 
     private void FiltrerPopulaires()
     {
-        _ongletActif = "populaire";
+        _activiteDetail = null;
+        _doitInitialiserMiniCarte = false;
+        _vueAide = false;
+        _vueContact = false;
+        _afficherGrandeCarteLieu = false;
         _filtreSelectionne = "Tous";
-        AfficherAccueil();
+        _rechercheTexte = string.Empty;
+        _filtreProximiteActif = false;
+        _vueCarte = false;
+        _ongletActif = "populaire";
+        _menuMobile = false;
     }
 
     private void OuvrirInscriptionAffiche()
@@ -844,10 +955,10 @@
     private string ObtenirLienGoogleCalendar(ActiviteAffichage? act)
     {
         if (act == null) return "#";
-        var debut = act.Date.ToString("yyyyMMddTHHmmss");
-        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
-        var titre = Uri.EscapeDataString(act.Titre + " - Ville de Trois-Rivières");
-        var details = Uri.EscapeDataString(act.Description);
+        var debut = act.Date.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var fin = (act.DateFin != default ? act.DateFin : act.Date.AddHours(2)).ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var titre = Uri.EscapeDataString(act.ObtenirTitre(SessionState.EstAnglais) + " - Ville de Trois-Rivières");
+        var details = Uri.EscapeDataString(act.ObtenirDescription(SessionState.EstAnglais));
         var lieu = Uri.EscapeDataString(act.Adresse);
         return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
     }
@@ -856,8 +967,8 @@
     {
         if (act == null) return;
         var debut = act.Date.ToString("yyyyMMddTHHmmss");
-        var fin = act.Date.AddHours(2).ToString("yyyyMMddTHHmmss");
-        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.Titre, act.Description, act.Adresse, debut, fin);
+        var fin = (act.DateFin != default ? act.DateFin : act.Date.AddHours(2)).ToString("yyyyMMddTHHmmss");
+        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.ObtenirTitre(SessionState.EstAnglais), act.ObtenirDescription(SessionState.EstAnglais), act.Adresse, debut, fin);
     }
 
     public class GpsResultDto

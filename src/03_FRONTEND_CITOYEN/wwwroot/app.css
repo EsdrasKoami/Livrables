@@ -109,6 +109,29 @@ small, .text-sm { font-size: var(--fs-sm); }
     outline-offset: 2px !important;
 }
 
+/* LIEN D'ÉVITEMENT WCAG 2.4.1 (Skip to content) */
+.skip-link {
+    position: absolute;
+    top: -999px;
+    left: 12px;
+    background: #005596;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    z-index: 99999;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transition: top 0.2s ease-in-out;
+}
+
+.skip-link:focus {
+    top: 12px;
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px !important;
+}
+
 /* CONTENEUR GLOBAL */
 .app-shell {
     width: 100%;
@@ -748,6 +771,99 @@ small, .text-sm { font-size: var(--fs-sm); }
         border: 1px solid #cbd5e1 !important;
         cursor: not-allowed !important;
     }
+
+/* STYLES ÉVÉNEMENTS FUTURS (+2 MOIS / ANNUELS) - CARTE ET BOUTONS GRISÉS */
+.carte.carte-lointaine {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    opacity: 0.88;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.carte.carte-lointaine:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+.carte.carte-lointaine .carte-img {
+    filter: grayscale(0.5);
+    transition: filter 0.2s ease;
+}
+
+.carte.carte-lointaine:hover .carte-img {
+    filter: grayscale(0.2);
+}
+
+.carte.carte-lointaine .btn-secondaire {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #475569;
+}
+
+.carte.carte-lointaine .btn-secondaire:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.btn-agenda-carte {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #f1f5f9;
+    border: 1.5px solid #94a3b8;
+    color: #334155;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.btn-agenda-carte:hover {
+    background: #e2e8f0;
+    border-color: #64748b;
+    color: #0f172a;
+    transform: translateY(-1px);
+}
+
+.dark-theme .carte.carte-lointaine {
+    background: #131d2e;
+    border-color: #334155;
+    opacity: 0.85;
+}
+
+.dark-theme .carte.carte-lointaine:hover {
+    opacity: 1;
+}
+
+.dark-theme .carte.carte-lointaine .btn-secondaire {
+    background: #1e293b;
+    border-color: #475569;
+    color: #94a3b8;
+}
+
+.dark-theme .carte.carte-lointaine .btn-secondaire:hover {
+    background: #334155;
+    color: #f8fafc;
+}
+
+.dark-theme .carte.carte-lointaine .btn-agenda-carte {
+    background: #1e293b;
+    border-color: #475569;
+    color: #cbd5e1;
+}
+
+.dark-theme .carte.carte-lointaine .btn-agenda-carte:hover {
+    background: #334155;
+    border-color: #64748b;
+    color: #ffffff;
+}
 
 /* DÉTAILS & VUES AIDE/CONTACT */
 .btn-retour {
@@ -2337,8 +2453,12 @@ small, .text-sm { font-size: var(--fs-sm); }
 /* ==========================================================================
    MODE SOMBRE COMPLET (DARK MODE / WCAG COMPLIANT)
    ========================================================================== */
-.app-shell.dark-theme {
-    background: #0f172a;
+html.dark-theme,
+body.dark-theme,
+.dark-theme,
+.app-shell.dark-theme,
+html.dark-theme .app-shell {
+    background-color: #0f172a;
     color: #f8fafc;
 }
 
@@ -2557,6 +2677,41 @@ small, .text-sm { font-size: var(--fs-sm); }
     border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
+.dark-theme .carte.carte-lointaine {
+    background: #151f30;
+    border-color: #334155;
+}
+
+.dark-theme .badge-bientot {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.dark-theme .btn-disabled-bientot {
+    background: #334155 !important;
+    color: #64748b !important;
+    border: 1.5px solid #475569 !important;
+}
+
+.dark-theme .btn-agenda-carte {
+    background: #1e293b;
+    border: 1.5px solid #3b82f6;
+    color: #60a5fa;
+}
+
+.dark-theme .btn-agenda-carte:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.dark-theme .banner-bientot {
+    background: #451a03;
+    border-color: #78350f;
+    border-left-color: #f59e0b;
+    color: #fef3c7;
+}
+
 /* ==========================================================================
    PAGE DE DÉTAIL ET VUES SECONDAIRES EN MODE SOMBRE
    ========================================================================== */
@@ -2772,4 +2927,91 @@ small, .text-sm { font-size: var(--fs-sm); }
 .dark-theme .v3r-footer {
     background: #091120;
     border-top-color: #1e293b;
+}
+
+/* ==========================================================================
+   MENTION LÉGALE LOI 25 (PROTECTION DES RENSEIGNEMENTS PERSONNELS)
+   ========================================================================== */
+.loi25-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 20px;
+    font-size: 0.82rem;
+    color: #64748b;
+    line-height: 1.45;
+}
+
+.loi25-icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.loi25-notice p {
+    margin: 0;
+}
+
+.dark-theme .loi25-notice {
+    background: #0f172a;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+/* Mode sombre pour l'affiche promotionnelle dans app.css */
+.dark-theme .affiche-popup,
+.affiche-overlay.dark-theme .affiche-popup,
+html.dark-theme .affiche-popup {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+}
+
+.dark-theme .affiche-titre,
+.affiche-overlay.dark-theme .affiche-titre,
+html.dark-theme .affiche-titre {
+    color: #f8fafc !important;
+}
+
+.dark-theme .affiche-texte,
+.affiche-overlay.dark-theme .affiche-texte,
+html.dark-theme .affiche-texte {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .affiche-meta,
+.affiche-overlay.dark-theme .affiche-meta,
+html.dark-theme .affiche-meta {
+    color: #60a5fa !important;
+}
+
+.dark-theme .affiche-box-action,
+.affiche-overlay.dark-theme .affiche-box-action,
+html.dark-theme .affiche-box-action {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+.dark-theme .affiche-box-action p,
+.affiche-overlay.dark-theme .affiche-box-action p,
+html.dark-theme .affiche-box-action p {
+    color: #f8fafc !important;
+}
+
+.dark-theme .btn-affiche-non,
+.affiche-overlay.dark-theme .btn-affiche-non,
+html.dark-theme .btn-affiche-non {
+    background: #334155 !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .btn-affiche-non:hover,
+.affiche-overlay.dark-theme .btn-affiche-non:hover,
+html.dark-theme .btn-affiche-non:hover {
+    background: #475569 !important;
 }

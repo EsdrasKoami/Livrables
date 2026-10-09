@@ -1,18 +1,20 @@
 @using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@inject SessionStateService SessionState
 
-<article class="carte">
+<article class="carte @(Activite.InscriptionsNonOuvertes ? "carte-lointaine" : "")">
     <div class="carte-img-container">
-        <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="carte-img" />
+        <img src="@Activite.ImageUrl" alt="@Activite.ObtenirTitre(SessionState.EstAnglais)" class="carte-img" />
         @if (LocalisationPartagee && Activite.DistanceKm <= 15)
         {
-            <span class="badge-en-haut-proximite">À proximité</span>
+            <span class="badge-en-haut-proximite">@(SessionState.EstAnglais ? "Nearby" : "À proximité")</span>
         }
     </div>
 
     <div class="carte-corps">
         <div class="tags-distance-ligne">
             <div class="tags">
-                @foreach (var t in Activite.Tags)
+                @foreach (var t in Activite.ObtenirTags(SessionState.EstAnglais))
                 {
                     <span class="tag">@t</span>
                 }
@@ -20,39 +22,48 @@
         </div>
 
         <div class="titre-ligne">
-            <h3>@Activite.Titre</h3>
+            <h3>@Activite.ObtenirTitre(SessionState.EstAnglais)</h3>
             <div class="places">
                 @if (Activite.EstComplete)
                 {
-                    <span class="badge-complet">COMPLET</span>
+                    <span class="badge-complet">@(SessionState.EstAnglais ? "FULL" : "COMPLET")</span>
                 }
                 else
                 {
                     <span class="dispo">@Activite.PlacesRestantes</span>
                     <span class="total">/ @Activite.CapaciteMax</span>
-                    <small>places dispo.</small>
+                    <small>@(SessionState.EstAnglais ? "spots left" : "places dispo.")</small>
                 }
             </div>
         </div>
 
         <div class="info-ligne">
-            <strong>Date :</strong> <span>@Activite.PlageHoraireTexte</span>
+            <strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> <span>@Activite.ObtenirPlageHoraire(SessionState.EstAnglais)</span>
         </div>
 
         <div class="info-ligne">
-            <strong>Lieu :</strong> <span>@Activite.Adresse</span>
+            <strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> <span>@Activite.Adresse</span>
         </div>
 
         <div class="actions">
             <button type="button" class="btn-secondaire" @onclick="() => OnDetails.InvokeAsync(Activite)">
-                En savoir plus
+                @(SessionState.EstAnglais ? "Learn more" : "En savoir plus")
             </button>
-            <button type="button"
-                    class="btn-primaire"
-                    disabled="@Activite.EstComplete"
-                    @onclick="() => OnInscription.InvokeAsync(Activite)">
-                S'inscrire
-            </button>
+            @if (Activite.InscriptionsNonOuvertes)
+            {
+                <a href="@ObtenirLienGoogleCalendar(Activite)" target="_blank" rel="noopener noreferrer" class="btn-agenda-carte" title="@(SessionState.EstAnglais ? "Add this event to your calendar" : "Ajouter cet événement à votre agenda personnel")">
+                    📅 @(SessionState.EstAnglais ? "Add to calendar" : "Ajouter à l'agenda")
+                </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="btn-primaire"
+                        disabled="@Activite.EstComplete"
+                        @onclick="() => OnInscription.InvokeAsync(Activite)">
+                    @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                </button>
+            }
         </div>
     </div>
 </article>
@@ -62,4 +73,14 @@
     [Parameter] public bool LocalisationPartagee { get; set; } = false;
     [Parameter] public EventCallback<ActiviteAffichage> OnDetails { get; set; }
     [Parameter] public EventCallback<ActiviteAffichage> OnInscription { get; set; }
+
+    private string ObtenirLienGoogleCalendar(ActiviteAffichage a)
+    {
+        var titre = Uri.EscapeDataString(a.ObtenirTitre(SessionState.EstAnglais));
+        var desc = Uri.EscapeDataString($"{a.ObtenirDescription(SessionState.EstAnglais)}\n\nLieu : {a.Adresse}\nVille de Trois-Rivières");
+        var lieu = Uri.EscapeDataString(a.Adresse);
+        var debut = a.Date.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var fin = (a.DateFin != default ? a.DateFin : a.Date.AddHours(2)).ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={desc}&location={lieu}";
+    }
 }

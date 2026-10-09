@@ -5,11 +5,16 @@
 @inject SessionStateService SessionState
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
+@implements IDisposable
 @rendermode InteractiveServer
 
 <PageTitle>@(SessionState.EstAnglais ? "Registration" : "Inscription") - @_activite?.Titre</PageTitle>
 
 <div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "")">
+
+    <!-- Lien d'évitement WCAG 2.4.1 (Accessibilité lecteur d'écran et clavier) -->
+    <a href="#contenu-principal" class="skip-link">@(SessionState.EstAnglais ? "Skip to main content" : "Passer au contenu principal")</a>
+
     <header class="site-header">
         <div class="header-inner">
             <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
@@ -28,10 +33,10 @@
                 <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
                     @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
                 </button>
-                <button type="button" class="lang-toggle-btn" @onclick="SessionState.BasculerLangue" title="Changer de langue / Switch language">
+                <button type="button" class="lang-toggle-btn" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)" title="Changer de langue / Switch language">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
-                <button type="button" class="theme-toggle-btn" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                <button type="button" class="theme-toggle-btn" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
                     @if (SessionState.ModeSombre)
                     {
                         <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -56,7 +61,7 @@
             </nav>
 
             <div class="header-right-mobile">
-                <button type="button" class="theme-toggle-btn-mobile" @onclick="SessionState.BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                <button type="button" class="theme-toggle-btn-mobile" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
                     @if (SessionState.ModeSombre)
                     {
                         <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -78,7 +83,7 @@
                         </svg>
                     }
                 </button>
-                <button type="button" class="lang-toggle-btn-mobile" @onclick="SessionState.BasculerLangue">
+                <button type="button" class="lang-toggle-btn-mobile" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)">
                     @(SessionState.EstAnglais ? "FR" : "EN")
                 </button>
                 <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
@@ -106,7 +111,7 @@
         }
     </header>
 
-    <main class="main-body" style="max-width: 650px; margin: 0 auto; width: 100%;">
+    <main class="main-body" style="max-width: 650px; margin: 0 auto; width: 100%;" id="contenu-principal">
         <!-- Bouton retour mobile-first -->
         <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
             <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Cancel and return to calendar" : "Annuler et revenir au calendrier")
@@ -126,7 +131,7 @@
                 <div class="confirmation-icon">✓</div>
                 <h2 style="color: #065f46; margin: 0 0 10px 0;">@(SessionState.EstAnglais ? "Registration Confirmed!" : "Inscription confirmée !")</h2>
                 <p style="color: #047857; font-size: 1.05rem;">
-                    @(SessionState.EstAnglais ? "You are registered for" : "Vous êtes bien inscrit à") <strong>@_activite.Titre</strong>.
+                    @(SessionState.EstAnglais ? "You are registered for" : "Vous êtes bien inscrit à") <strong>@_activite.ObtenirTitre(SessionState.EstAnglais)</strong>.
                 </p>
                 <p style="color: #475569;">
                     @(SessionState.EstAnglais ? "A confirmation email was sent to" : "Un courriel récapitulatif avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
@@ -146,11 +151,11 @@
                             @foreach (var sim in similaires)
                             {
                                 <div class="similaire-card" @onclick='() => Navigation.NavigateTo($"/inscription/{sim.Id}")' title="@(SessionState.EstAnglais ? "Click to register" : "Cliquer pour s'inscrire")">
-                                    <img src="@sim.ImageUrl" alt="@sim.Titre" class="similaire-thumb" />
+                                    <img src="@sim.ImageUrl" alt="@sim.ObtenirTitre(SessionState.EstAnglais)" class="similaire-thumb" />
                                     <div class="similaire-info">
-                                        <strong class="similaire-titre">@sim.Titre</strong>
-                                        <small class="similaire-date">📅 @sim.PlageHoraireTexte</small>
-                                        <span class="similaire-places">@sim.PlacesRestantes place(s) dispo.</span>
+                                        <strong class="similaire-titre">@sim.ObtenirTitre(SessionState.EstAnglais)</strong>
+                                        <small class="similaire-date">📅 @sim.ObtenirPlageHoraire(SessionState.EstAnglais)</small>
+                                        <span class="similaire-places">@(SessionState.EstAnglais ? $"{sim.PlacesRestantes} spot(s) left" : $"{sim.PlacesRestantes} place(s) dispo.")</span>
                                     </div>
                                 </div>
                             }
@@ -163,16 +168,16 @@
         {
             <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
                 <span class="hero-tag" style="color: #005596;">@(SessionState.EstAnglais ? "Official Registration Form" : "Formulaire officiel d'inscription")</span>
-                <h2 style="margin: 4px 0 14px 0;">@_activite.Titre</h2>
+                <h2 style="margin: 4px 0 14px 0;">@_activite.ObtenirTitre(SessionState.EstAnglais)</h2>
 
                 <div class="activite-recap-box">
-                    <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Date & Time:" : "Date et heure :")</strong> @_activite.PlageHoraireTexte</div>
+                    <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Date & Time:" : "Date et heure :")</strong> @_activite.ObtenirPlageHoraire(SessionState.EstAnglais)</div>
                     <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> @_activite.Adresse</div>
                     <div class="recap-ligne"><strong>@(SessionState.EstAnglais ? "Remaining seats:" : "Places restantes :")</strong> <span class="recap-dispo">@_activite.PlacesRestantes</span> / @_activite.CapaciteMax</div>
                     @if (!string.IsNullOrWhiteSpace(_activite.MaterielRequis))
                     {
                         <div class="recap-ligne" style="margin-top: 6px; color: #92400e; font-weight: 500;">
-                            <strong>🎒 @(SessionState.EstAnglais ? "Items to bring:" : "Matériel à apporter :")</strong> @_activite.MaterielRequis
+                            <strong>🎒 @(SessionState.EstAnglais ? "Items to bring:" : "Matériel à apporter :")</strong> @_activite.ObtenirMaterielRequis(SessionState.EstAnglais)
                         </div>
                     }
                 </div>
@@ -231,6 +236,16 @@
                         </button>
                     </div>
                 </EditForm>
+
+                <!-- Mention légale de protection des renseignements personnels (Loi 25) -->
+                <div class="loi25-notice" role="note">
+                    <span class="loi25-icon">🔒</span>
+                    <p>
+                        @(SessionState.EstAnglais 
+                            ? "Privacy Protection (Law 25): Collected information (First Name, Last Name, Email) is strictly used for activity management. Data is anonymized 30 days after the event." 
+                            : "Protection des renseignements personnels (Loi 25) : Les données recueillies sont utilisées exclusivement pour l'organisation de l'activité. Conformément à la politique municipale, ces informations sont automatiquement anonymisées 30 jours après la tenue de l'événement.")
+                    </p>
+                </div>
             </div>
         }
     </main>
@@ -247,12 +262,33 @@
 
     protected override void OnInitialized()
     {
+        SessionState.OnChange += OnSessionStateChanged;
+
         _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId)
                     ?? ServiceActivite.ObtenirAfficheAlea();
 
         if (_activite?.Id != ActiviteId)
         {
             _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId);
+        }
+    }
+
+    private void OnSessionStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= OnSessionStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SessionState.InitialiserAsync(JSRuntime);
+            StateHasChanged();
         }
     }
 
@@ -306,5 +342,23 @@
             .Concat(autres.Except(avecTagCommun))
             .Take(3)
             .ToList();
+    }
+    private string ObtenirLienGoogleCalendar(ActiviteAffichage? act)
+    {
+        if (act == null) return "#";
+        var debut = act.Date.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var fin = (act.DateFin != default ? act.DateFin : act.Date.AddHours(2)).ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
+        var titre = Uri.EscapeDataString(act.ObtenirTitre(SessionState.EstAnglais) + " - Ville de Trois-Rivières");
+        var details = Uri.EscapeDataString(act.ObtenirDescription(SessionState.EstAnglais));
+        var lieu = Uri.EscapeDataString(act.Adresse);
+        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={details}&location={lieu}";
+    }
+
+    private async Task TelechargerIcs(ActiviteAffichage? act)
+    {
+        if (act == null) return;
+        var debut = act.Date.ToString("yyyyMMddTHHmmss");
+        var fin = (act.DateFin != default ? act.DateFin : act.Date.AddHours(2)).ToString("yyyyMMddTHHmmss");
+        await JSRuntime.InvokeVoidAsync("window.telechargerFichierIcs", act.ObtenirTitre(SessionState.EstAnglais), act.ObtenirDescription(SessionState.EstAnglais), act.Adresse, debut, fin);
     }
 }

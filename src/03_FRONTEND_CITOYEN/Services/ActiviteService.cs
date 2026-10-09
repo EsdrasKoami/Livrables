@@ -30,6 +30,7 @@ public class ActiviteService
         var entites = _context.Activites
             .AsNoTracking()
             .Include(a => a.Inscriptions)
+            .Where(a => (a.DateFin != default ? a.DateFin : a.DateHeure) >= maintenant)
             .ToList();
 
         return entites.Select(a =>
@@ -78,11 +79,19 @@ public class ActiviteService
     }
 
     /// <summary>
-    /// Sélectionne une activité aléatoire pour l'affiche promotionnelle
+    /// Sélectionne une activité aléatoire pour l'affiche promotionnelle parmi les activités courantes de l'année (ouvertes et non lointaines)
     /// </summary>
     public ActiviteAffichage ObtenirAfficheAlea()
     {
-        var liste = ObtenirTout();
+        var liste = ObtenirTout()
+            .Where(a => !a.InscriptionsNonOuvertes && !a.EstComplete)
+            .ToList();
+
+        if (!liste.Any())
+        {
+            liste = ObtenirTout().Where(a => !a.InscriptionsNonOuvertes).ToList();
+        }
+
         if (!liste.Any()) return new ActiviteAffichage();
         return liste[Random.Shared.Next(liste.Count)];
     }

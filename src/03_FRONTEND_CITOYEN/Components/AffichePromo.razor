@@ -1,28 +1,31 @@
 @using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@inject SessionStateService SessionState
+@implements IDisposable
 
 @if (EstVisible && Activite != null)
 {
-    <div class="affiche-overlay">
+    <div class="affiche-overlay @(SessionState.ModeSombre ? "dark-theme" : "")">
         <div class="affiche-popup">
-            <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="affiche-photo" />
+            <img src="@Activite.ImageUrl" alt="@Activite.ObtenirTitre(SessionState.EstAnglais)" class="affiche-photo" />
 
             <div class="affiche-body">
-                <h2 class="affiche-titre">@Activite.Titre</h2>
-                <p class="affiche-texte">@Activite.Description</p>
+                <h2 class="affiche-titre">@Activite.ObtenirTitre(SessionState.EstAnglais)</h2>
+                <p class="affiche-texte">@Activite.ObtenirDescription(SessionState.EstAnglais)</p>
 
                 <div class="affiche-meta">
-                    <div><strong>Date :</strong> @Activite.PlageHoraireTexte</div>
-                    <div><strong>Lieu :</strong> @Activite.Adresse</div>
+                    <div><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @Activite.ObtenirPlageHoraire(SessionState.EstAnglais)</div>
+                    <div><strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> @Activite.Adresse</div>
                 </div>
 
                 <div class="affiche-box-action">
-                    <p>Souhaitez-vous réserver votre place dès maintenant ?</p>
+                    <p>@(SessionState.EstAnglais ? "Would you like to book your spot right now?" : "Souhaitez-vous réserver votre place dès maintenant ?")</p>
                     <div class="affiche-actions">
                         <button type="button" class="btn-affiche-oui" @onclick="OnAccepter">
-                            Oui, m'inscrire
+                            @(SessionState.EstAnglais ? "Yes, Register" : "Oui, m'inscrire")
                         </button>
                         <button type="button" class="btn-affiche-non" @onclick="OnRefuser">
-                            Non, voir le calendrier
+                            @(SessionState.EstAnglais ? "No, View Calendar" : "Non, voir le calendrier")
                         </button>
                     </div>
                 </div>
@@ -170,41 +173,57 @@
     }
 
     /* Mode sombre pour l'affiche promotionnelle */
-    .dark-theme .affiche-popup {
-        background: #1e293b;
-        border: 1px solid #334155;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    .dark-theme .affiche-popup,
+    .affiche-overlay.dark-theme .affiche-popup,
+    html.dark-theme .affiche-popup {
+        background: #1e293b !important;
+        border: 1px solid #334155 !important;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
     }
 
-    .dark-theme .affiche-titre {
-        color: #f8fafc;
+    .dark-theme .affiche-titre,
+    .affiche-overlay.dark-theme .affiche-titre,
+    html.dark-theme .affiche-titre {
+        color: #f8fafc !important;
     }
 
-    .dark-theme .affiche-texte {
-        color: #cbd5e1;
+    .dark-theme .affiche-texte,
+    .affiche-overlay.dark-theme .affiche-texte,
+    html.dark-theme .affiche-texte {
+        color: #cbd5e1 !important;
     }
 
-    .dark-theme .affiche-meta {
-        color: #60a5fa;
+    .dark-theme .affiche-meta,
+    .affiche-overlay.dark-theme .affiche-meta,
+    html.dark-theme .affiche-meta {
+        color: #60a5fa !important;
     }
 
-    .dark-theme .affiche-box-action {
-        background: #0f172a;
-        border-color: #334155;
+    .dark-theme .affiche-box-action,
+    .affiche-overlay.dark-theme .affiche-box-action,
+    html.dark-theme .affiche-box-action {
+        background: #0f172a !important;
+        border-color: #334155 !important;
     }
 
-    .dark-theme .affiche-box-action p {
-        color: #f8fafc;
+    .dark-theme .affiche-box-action p,
+    .affiche-overlay.dark-theme .affiche-box-action p,
+    html.dark-theme .affiche-box-action p {
+        color: #f8fafc !important;
     }
 
-    .dark-theme .btn-affiche-non {
-        background: #334155;
-        border-color: #475569;
-        color: #f8fafc;
+    .dark-theme .btn-affiche-non,
+    .affiche-overlay.dark-theme .btn-affiche-non,
+    html.dark-theme .btn-affiche-non {
+        background: #334155 !important;
+        border-color: #475569 !important;
+        color: #f8fafc !important;
     }
 
-    .dark-theme .btn-affiche-non:hover {
-        background: #475569;
+    .dark-theme .btn-affiche-non:hover,
+    .affiche-overlay.dark-theme .btn-affiche-non:hover,
+    html.dark-theme .btn-affiche-non:hover {
+        background: #475569 !important;
     }
 </style>
 
@@ -213,4 +232,19 @@
     [Parameter] public ActiviteAffichage Activite { get; set; } = new();
     [Parameter] public EventCallback OnAccepter { get; set; }
     [Parameter] public EventCallback OnRefuser { get; set; }
+
+    protected override void OnInitialized()
+    {
+        SessionState.OnChange += OnStateChanged;
+    }
+
+    private void OnStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= OnStateChanged;
+    }
 }
