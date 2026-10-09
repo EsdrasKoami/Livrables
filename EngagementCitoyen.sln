@@ -18,6 +18,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{F04F587A-4642-4891-BE33-DCB9940B4C1A}"
 	ProjectSection(SolutionItems) = preProject
 		ServiceAuthentificationAdmin.cs = ServiceAuthentificationAdmin.cs
+		SessionAdminService.cs = SessionAdminService.cs
 	EndProjectSection
 EndProject
 Global

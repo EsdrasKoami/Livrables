@@ -2,7 +2,10 @@
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
 @using EngagementCitoyen.Web.Admin.Services
+
 @inject ServiceAuthentificationAdmin ServiceAuthentificationAdmin
+@inject SessionAdminService SessionAdminService
+@inject NavigationManager Navigation
 
 <PageTitle>Connexion administrateur</PageTitle>
 
@@ -55,7 +58,9 @@
 
         if (connexionValide)
         {
-            message = "Connexion réussie.";
+            SessionAdminService.OuvrirSession(connexion.Courriel);
+
+            Navigation.NavigateTo("/admin");
         }
         else
         {

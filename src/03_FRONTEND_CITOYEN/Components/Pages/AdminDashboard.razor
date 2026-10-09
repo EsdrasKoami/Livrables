@@ -1,0 +1,39 @@
+﻿@page "/admin"
+@rendermode InteractiveServer
+@using EngagementCitoyen.Web.Admin.Services
+
+@inject SessionAdminService SessionAdminService
+@inject NavigationManager Navigation
+
+@if (SessionAdminService.EstConnecte)
+{
+    <PageTitle>Administration</PageTitle>
+
+    <h1>Tableau de bord administrateur</h1>
+
+    <p>Connecté avec : @SessionAdminService.Courriel</p>
+
+    <button type="button"
+            class="btn-deconnexion"
+            @onclick="SeDeconnecter">
+        Déconnexion
+    </button>
+}
+
+@code {
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!SessionAdminService.EstConnecte)
+        {
+            Navigation.NavigateTo("/admin/connexion");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void SeDeconnecter()
+    {
+        SessionAdminService.FermerSession();
+        Navigation.NavigateTo("/admin/connexion");
+    }
+}

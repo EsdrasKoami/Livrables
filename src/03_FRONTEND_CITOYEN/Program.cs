@@ -36,6 +36,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<SessionStateService>();
+builder.Services.AddScoped<ServiceAuthentificationAdmin>();
+builder.Services.AddScoped<SessionAdminService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
 builder.Services.AddScoped(sp =>
@@ -49,7 +51,7 @@ builder.Services.AddScoped<ActiviteApiClient>();
 // Tâches de fond : Nettoyage automatique des réservations et Conformité Loi 25
 builder.Services.AddHostedService<TacheNettoyageReservations>();
 builder.Services.AddHostedService<TacheRetentionLoi25>();
-builder.Services.AddScoped<ServiceAuthentificationAdmin>();
+
 
 var app = builder.Build();
 

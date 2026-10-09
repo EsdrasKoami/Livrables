@@ -2581,3 +2581,24 @@ h1, h2, h3, h4, h5, h6,
     background: #091120;
     border-top-color: #1e293b;
 }
+
+.btn-deconnexion {
+    background-color: white;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    font-weight: bold;
+}
+
+    .btn-deconnexion:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-deconnexion:focus {
+        outline: 3px solid #0B2341;
+        outline-offset: 2px;
+    }
