@@ -2625,3 +2625,67 @@ h1, h2, h3, h4, h5, h6,
     .table-admin tbody tr:hover {
         background-color: #f2f4f7;
     }
+
+/* Fenêtre modale des participants */
+
+.modal-participants {
+    width: min(1000px, calc(100vw - 32px));
+    max-height: 85vh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: white;
+    color: #0f172a;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+    .modal-participants::backdrop {
+        background-color: rgba(15, 23, 42, 0.65);
+    }
+
+.modal-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .modal-entete h3 {
+        margin: 0;
+        font-size: 1.6rem;
+    }
+
+.modal-contenu {
+    padding: 16px 20px;
+    max-height: 60vh;
+    overflow: auto;
+}
+
+    .modal-contenu .table-admin {
+        margin-top: 12px;
+    }
+
+.modal-pied {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-fermer-modal {
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 1.8rem;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+    .btn-fermer-modal:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }

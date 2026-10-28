@@ -21,6 +21,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{F0
 		SessionAdminService.cs = SessionAdminService.cs
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Models", "Models", "{7A0DECB7-8390-4ED5-9C09-7A6826C1F2C3}"
+	ProjectSection(SolutionItems) = preProject
+		ParticipantAdmin.ca = ParticipantAdmin.ca
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,6 +71,7 @@ Global
 		{0182B2BB-C4BB-4564-96A3-A73A4CAB7656} = {080422C3-4349-9181-01B5-CFE5C1F5BE84}
 		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{F04F587A-4642-4891-BE33-DCB9940B4C1A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{7A0DECB7-8390-4ED5-9C09-7A6826C1F2C3} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {92C5551B-2C2D-4A31-B61E-D72432437E7A}

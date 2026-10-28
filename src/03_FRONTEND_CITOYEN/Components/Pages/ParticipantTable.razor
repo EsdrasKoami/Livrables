@@ -1,0 +1,38 @@
+﻿@using EngagementCitoyen.Web.Admin.Models
+
+
+@if (Participants.Count == 0)
+{
+    <p>Aucun participant confirmé pour cette activité.</p>
+}
+else
+{
+    <table class="table-admin">
+        <thead>
+            <tr>
+                <th scope="col">Prénom</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Courriel</th>
+                <th scope="col">Date d'inscription (UTC)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var participant in Participants)
+            {
+                <tr>
+                    <td>@participant.Prenom</td>
+                    <td>@participant.Nom</td>
+                    <td>@participant.Courriel</td>
+                    <td>@participant.DateInscription.ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter]
+    public IReadOnlyList<ParticipantAdmin> Participants { get; set; }
+        = Array.Empty<ParticipantAdmin>();
+}

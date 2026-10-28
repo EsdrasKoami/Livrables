@@ -1,12 +1,17 @@
 ﻿@page "/admin"
 @rendermode InteractiveServer
+
 @using EngagementCitoyen.Web.Admin.Services
-@using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Web.Admin.Models
 @using EngagementCitoyen.Web.Models
+@using Microsoft.JSInterop
 
 @inject SessionAdminService SessionAdminService
+@inject ServiceAdminActivites ServiceAdminActivites
 @inject NavigationManager Navigation
-@inject ActiviteService ActiviteService
+@inject IJSRuntime JS
+
+@implements IAsyncDisposable
 
 @if (SessionAdminService.EstConnecte)
 {
@@ -37,6 +42,7 @@
                     <th scope="col">Date</th>
                     <th scope="col">Capacité</th>
                     <th scope="col">Inscrits</th>
+                    <th scope="col">Actions</th>
                 </tr>
             </thead>
 
@@ -48,26 +54,133 @@
                         <td>@activite.Date.ToString("yyyy-MM-dd HH:mm")</td>
                         <td>@activite.CapaciteMax</td>
                         <td>@activite.InscriptionsCount</td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn-secondaire"
+                                    @onclick="() => AfficherParticipants(activite.Id, activite.Titre)">
+                                Voir les participants
+                            </button>
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
     }
 
+    <dialog @ref="modalParticipants"
+            class="modal-participants"
+            aria-labelledby="titre-modal-participants">
+
+        <div class="modal-entete">
+            <h3 id="titre-modal-participants">
+                Participants — @titreActiviteSelectionnee
+            </h3>
+
+            <button type="button"
+                    class="btn-fermer-modal"
+                    aria-label="Fermer la fenêtre des participants"
+                    @onclick="FermerParticipants">
+                ×
+            </button>
+        </div>
+
+        <div class="modal-contenu">
+
+            @if (chargementParticipants)
+            {
+                <p>Chargement des participants...</p>
+            }
+            else if (erreurParticipants is not null)
+            {
+                <p role="alert">@erreurParticipants</p>
+            }
+            else
+            {
+                <p>@participants.Count inscription(s) confirmée(s)</p>
+
+                <ParticipantTable Participants="@participants" />
+            }
+
+        </div>
+
+        <div class="modal-pied">
+            <button type="button"
+                    class="btn-secondaire"
+                    @onclick="FermerParticipants">
+                Fermer
+            </button>
+        </div>
+
+    </dialog>
 }
 
 @code {
-
     private List<ActiviteAffichage> activites = new();
+    private List<ParticipantAdmin> participants = new();
 
-    protected override void OnInitialized()
+    private string titreActiviteSelectionnee = string.Empty;
+
+    // Gestion du modal
+    private ElementReference modalParticipants;
+    private IJSObjectReference? moduleModal;
+
+    private bool chargementParticipants = false;
+    private string? erreurParticipants;
+
+    protected override async Task OnInitializedAsync()
     {
-        activites = ActiviteService.ObtenirTout();
+        if (!SessionAdminService.EstConnecte)
+            return;
+
+        activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
+    }
+
+    private async Task AfficherParticipants(int activiteId, string titre)
+    {
+        if (!SessionAdminService.EstConnecte)
+            return;
+
+        titreActiviteSelectionnee = titre;
+        participants = new();
+        erreurParticipants = null;
+        chargementParticipants = true;
+
+        // Importation du fichier JavaScript
+        moduleModal ??= await JS.InvokeAsync<IJSObjectReference>(
+            "import", "./js/admin-modal.js");
+
+        // Ouverture du modal
+        await moduleModal.InvokeVoidAsync(
+            "ouvrirModal", modalParticipants);
+
+        try
+        {
+            participants = await ServiceAdminActivites
+                .ObtenirParticipantsAsync(activiteId);
+        }
+        catch (Exception)
+        {
+            erreurParticipants = "Impossible de charger les participants.";
+        }
+        finally
+        {
+            chargementParticipants = false;
+        }
+    }
+
+    private async Task FermerParticipants()
+    {
+        if (moduleModal is not null)
+        {
+            await moduleModal.InvokeVoidAsync(
+                "fermerModal", modalParticipants);
+        }
     }
 
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!SessionAdminService.EstConnecte)
+        if (firstRender && !SessionAdminService.EstConnecte)
         {
             Navigation.NavigateTo("/admin/connexion");
         }
@@ -79,5 +192,20 @@
     {
         SessionAdminService.FermerSession();
         Navigation.NavigateTo("/admin/connexion");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (moduleModal is not null)
+        {
+            try
+            {
+                await moduleModal.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Connexion Blazor Server déjà fermée.
+            }
+        }
     }
 }
