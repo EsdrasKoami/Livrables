@@ -44,6 +44,26 @@ public class SessionStateService
     /// </summary>
     public bool ModeSombre { get; set; } = false;
 
+    /// <summary>
+    /// Indique si le mode contraste élevé (accessibilité malvoyants WCAG AAA) est activé
+    /// </summary>
+    public bool ContrasteEleve { get; set; } = false;
+
+    /// <summary>
+    /// Facteur de taille de texte pour malvoyants : "normal", "grand", "tres-grand"
+    /// </summary>
+    public string TaillePolice { get; set; } = "normal";
+
+    /// <summary>
+    /// Choix de consentement aux témoins (Loi 25) : null (non répondu), "tous", "necessaires"
+    /// </summary>
+    public string? ConsentementCookies { get; set; } = null;
+
+    /// <summary>
+    /// Indique si le panneau de gestion des témoins doit être affiché
+    /// </summary>
+    public bool AfficherGestionnaireCookies { get; set; } = false;
+
     public async Task InitialiserAsync(IJSRuntime js)
     {
         if (_initialise) return;
@@ -61,6 +81,24 @@ public class SessionStateService
             if (!string.IsNullOrEmpty(savedTheme))
             {
                 ModeSombre = savedTheme.ToLowerInvariant() == "true";
+            }
+
+            var savedContrast = await js.InvokeAsync<string?>("sessionStateStorage.get", "v3r_contraste_eleve");
+            if (!string.IsNullOrEmpty(savedContrast))
+            {
+                ContrasteEleve = savedContrast.ToLowerInvariant() == "true";
+            }
+
+            var savedSize = await js.InvokeAsync<string?>("sessionStateStorage.get", "v3r_taille_police");
+            if (!string.IsNullOrEmpty(savedSize))
+            {
+                TaillePolice = savedSize;
+            }
+
+            var savedCookies = await js.InvokeAsync<string?>("sessionStateStorage.get", "v3r_cookies_consent");
+            if (!string.IsNullOrEmpty(savedCookies))
+            {
+                ConsentementCookies = savedCookies;
             }
 
             OnChange?.Invoke();
@@ -110,6 +148,70 @@ public class SessionStateService
     public void BasculerModeSombre()
     {
         ModeSombre = !ModeSombre;
+        OnChange?.Invoke();
+    }
+
+    public async Task BasculerContrasteEleveAsync(IJSRuntime? js = null)
+    {
+        ContrasteEleve = !ContrasteEleve;
+        OnChange?.Invoke();
+
+        if (js != null)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("sessionStateStorage.set", "v3r_contraste_eleve", ContrasteEleve ? "true" : "false");
+            }
+            catch { }
+        }
+    }
+
+    public void BasculerContrasteEleve()
+    {
+        ContrasteEleve = !ContrasteEleve;
+        OnChange?.Invoke();
+    }
+
+    public async Task ChangerTaillePoliceAsync(string nouvelleTaille, IJSRuntime? js = null)
+    {
+        TaillePolice = nouvelleTaille;
+        OnChange?.Invoke();
+
+        if (js != null)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("sessionStateStorage.set", "v3r_taille_police", TaillePolice);
+            }
+            catch { }
+        }
+    }
+
+    public async Task EnregistrerConsentementCookiesAsync(string choix, IJSRuntime? js = null)
+    {
+        ConsentementCookies = choix;
+        AfficherGestionnaireCookies = false;
+        OnChange?.Invoke();
+
+        if (js != null)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("sessionStateStorage.set", "v3r_cookies_consent", choix);
+            }
+            catch { }
+        }
+    }
+
+    public void OuvrirGestionnaireCookies()
+    {
+        AfficherGestionnaireCookies = true;
+        OnChange?.Invoke();
+    }
+
+    public void FermerGestionnaireCookies()
+    {
+        AfficherGestionnaireCookies = false;
         OnChange?.Invoke();
     }
 }

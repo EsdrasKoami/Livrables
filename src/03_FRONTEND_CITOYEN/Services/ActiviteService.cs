@@ -1,3 +1,4 @@
+using EngagementCitoyen.Backend.Services;
 using System.Collections.Concurrent;
 using EngagementCitoyen.Web.Models;
 using EngagementCitoyen.Backend.Data;
@@ -13,11 +14,13 @@ namespace EngagementCitoyen.Web.Services;
 public class ActiviteService
 {
     private readonly AppDbContext _context;
+    private readonly IEmailService? _emailService;
     private static readonly ConcurrentDictionary<int, SemaphoreSlim> _locks = new();
 
-    public ActiviteService(AppDbContext context)
+    public ActiviteService(AppDbContext context, IEmailService? emailService = null)
     {
         _context = context;
+        _emailService = emailService;
     }
 
     /// <summary>
@@ -99,7 +102,7 @@ public class ActiviteService
     /// <summary>
     /// Enregistre une inscription citoyenne réelle dans la base de données SQLite
     /// </summary>
-    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null)
+    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null, bool autoriserIdempotence = false)
     {
         var maintenant = DateTime.UtcNow;
         var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
@@ -141,10 +144,14 @@ public class ActiviteService
         var courrielNorm = courriel.Trim().ToLower();
         var citoyen = _context.Citoyens.FirstOrDefault(c => c.Courriel == courrielNorm);
 
-        // Idempotence : si déjà inscrit, on retourne succès silencieusement
+        // Vérification d'unicité d'inscription (RA-VAL-03 et EC1.5)
         if (citoyen != null && _context.Inscriptions.Any(i => i.ActiviteId == activiteId && i.CitoyenId == citoyen.Id && i.Statut == StatutInscription.Confirmee))
         {
-            return; // Succès silencieux (idempotent)
+            if (autoriserIdempotence)
+            {
+                return; // Succès silencieux pour appels idempotents
+            }
+            throw new InvalidOperationException("Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel.");
         }
 
         if (citoyen == null)
@@ -173,13 +180,33 @@ public class ActiviteService
             DateInscription = maintenant,
             DateExpiration = maintenant,
             Statut = StatutInscription.Confirmee,
-            ReservationToken = Guid.NewGuid().ToString("N")
+            ReservationToken = Guid.NewGuid().ToString("N"),
+            JetonAnnulation = Guid.NewGuid().ToString("N")
         };
 
             _context.Inscriptions.Add(inscription);
             _context.SaveChanges();
             
             transaction?.Commit();
+
+            // Notification résiliente par courriel (IEmailService - EC-4)
+            if (_emailService != null)
+            {
+                try
+                {
+                    var lienAnnulation = $"/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+                    _ = Task.Run(() => _emailService.EnvoyerConfirmationInscriptionAsync(
+                        citoyen.Courriel,
+                        citoyen.Prenom,
+                        citoyen.Nom,
+                        activite.Titre,
+                        lienAnnulation));
+                }
+                catch
+                {
+                    // Résilience : l'échec d'envoi n'affecte jamais l'inscription validée
+                }
+            }
         }
         finally
         {

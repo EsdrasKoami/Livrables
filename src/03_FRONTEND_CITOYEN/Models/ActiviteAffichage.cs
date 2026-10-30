@@ -8,6 +8,7 @@ public class ActiviteAffichage
     public DateTime Date { get; set; }
     public DateTime DateFin { get; set; } // Plage horaire
     public string Adresse { get; set; } = string.Empty;
+    public string Lieu => Adresse;
     public int CapaciteMax { get; set; }
     public int InscriptionsCount { get; set; }
     public string ImageUrl { get; set; } = string.Empty;
@@ -17,6 +18,8 @@ public class ActiviteAffichage
     public double Latitude { get; set; } = 46.3432;
     public double Longitude { get; set; } = -72.5429;
     public double DistanceKm { get; set; }
+
+    public bool EstAnnulee { get; set; }
 
     public string ObtenirTitre(bool estAnglais) => TraductionActiviteHelper.TraduireTitre(Titre, estAnglais);
     public string ObtenirDescription(bool estAnglais) => TraductionActiviteHelper.TraduireDescription(Description, estAnglais);

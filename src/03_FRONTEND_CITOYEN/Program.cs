@@ -1,3 +1,5 @@
+using EngagementCitoyen.Backend.Services;
+using EngagementCitoyen.Admin.Services;
 using EngagementCitoyen.Web.Components;
 using EngagementCitoyen.Web.Services;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +41,8 @@ builder.Services.AddScoped<SessionStateService>();
 builder.Services.AddScoped<ServiceAuthentificationAdmin>();
 builder.Services.AddScoped<SessionAdminService>();
 builder.Services.AddScoped<ServiceAdminActivites>();
+builder.Services.AddScoped<IEmailService, ConsoleEmailService>();
+builder.Services.AddScoped<ICsvService, CsvService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
 builder.Services.AddScoped(sp =>

@@ -29,10 +29,11 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
-        // Si les activités complètes de test existent déjà (incluant FestiVoix et l'activité passée de test), on ne réinsère pas
+        // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée), on ne réinsère pas
         if (context.Activites.Count() >= 16 && 
             context.Activites.Any(a => a.Titre.Contains("FestiVoix")) &&
-            context.Activites.Any(a => a.Titre.Contains("passée")))
+            context.Activites.Any(a => a.Titre.Contains("passée")) &&
+            context.Inscriptions.Count() >= 20)
         {
             return;
         }
@@ -154,7 +155,7 @@ public static class InitialiseurDb
                 DateDebut = DateTime.UtcNow.AddDays(32).Date.AddHours(14),
                 DateFin = DateTime.UtcNow.AddDays(32).Date.AddHours(17),
                 Adresse = "Atelier des Métiers d'Art, 1425 Place de l'Hôtel-de-Ville",
-                CapaciteMax = 15,
+                CapaciteMax = 12,
                 ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
                 Tags = "Culture,Artisanat,Créativité",
                 Latitude = 46.3432,
@@ -233,7 +234,7 @@ public static class InitialiseurDb
             },
             new Activite
             {
-                Titre = "Défilé de Noël et Féerie hivernale (Événement annuel)",
+                Titre = "Défilé de Noël et Féerie hivernale",
                 Description = "Grande célébration hivernale annuelle illuminant le centre-ville historique de Trois-Rivières. Chants traditionnels, chars allégoriques et chocolat chaud offert aux familles.",
                 DateDebut = DateTime.UtcNow.AddDays(75).Date.AddHours(18),
                 DateFin = DateTime.UtcNow.AddDays(75).Date.AddHours(21).AddMinutes(30),
@@ -346,6 +347,20 @@ public static class InitialiseurDb
             new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[9].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
             new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[10].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
             new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[11].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+
+            // Activité 7 (Poterie Mauricienne, Capacité = 12) : 12 inscriptions -> EXACTEMENT 0 PLACE RESTANTE (ACTIVITÉ COMPLÈTE) !
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-6), DateExpiration = DateTime.UtcNow.AddDays(-6), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[1].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-6), DateExpiration = DateTime.UtcNow.AddDays(-6), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[2].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-5), DateExpiration = DateTime.UtcNow.AddDays(-5), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[3].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-5), DateExpiration = DateTime.UtcNow.AddDays(-5), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[4].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[5].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[6].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[7].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[8].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[9].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[10].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[11].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
 
             // Activité 16 (Fête du patrimoine passée) : 1 inscription confirmée par Jean Tremblay (Cas 2 : citoyen ayant participé dans le passé)
             new Inscription { ActiviteId = activites[16].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-15), DateExpiration = DateTime.UtcNow.AddDays(-15), Statut = StatutInscription.Confirmee }

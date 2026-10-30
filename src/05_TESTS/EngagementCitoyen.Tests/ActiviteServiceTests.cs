@@ -76,21 +76,36 @@ public class ActiviteServiceTests
     }
 
     [Fact]
-    public void Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux()
+    public void Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux_SiAutorise()
     {
-        var db = CreerContexte(nameof(Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux));
+        var db = CreerContexte(nameof(Inscrire_DoubleInscriptionMemeCourriel_RetourneSuccesSilencieux_SiAutorise));
         var service = new ActiviteService(db);
 
         service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
         
         var beforeCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
         
-        // Idempotence : Ne lève pas d'erreur, mais ne duplique pas
-        service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
+        // Idempotence : Ne lève pas d'erreur lorsque autoriserIdempotence est activé
+        service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111", autoriserIdempotence: true);
         
         var afterCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
         Assert.Equal(1, beforeCount);
         Assert.Equal(1, afterCount);
+    }
+
+    [Fact]
+    public void Inscrire_DoubleInscriptionMemeCourriel_LanceInvalidOperationException_ParDefaut()
+    {
+        var db = CreerContexte(nameof(Inscrire_DoubleInscriptionMemeCourriel_LanceInvalidOperationException_ParDefaut));
+        var service = new ActiviteService(db);
+
+        service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
+
+        // Par défaut (EC1.5 et RA-VAL-03) : Rejette avec message clair
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111"));
+
+        Assert.Contains("Un citoyen ne peut s'inscrire qu'une seule fois", ex.Message);
     }
 
     [Fact]

@@ -1,250 +1,600 @@
 @using EngagementCitoyen.Web.Models
+
 @using EngagementCitoyen.Web.Services
+
 @inject SessionStateService SessionState
+
 @implements IDisposable
 
+
+
 @if (EstVisible && Activite != null)
+
 {
-    <div class="affiche-overlay @(SessionState.ModeSombre ? "dark-theme" : "")">
-        <div class="affiche-popup">
-            <img src="@Activite.ImageUrl" alt="@Activite.ObtenirTitre(SessionState.EstAnglais)" class="affiche-photo" />
+
+    <aside class="affiche-overlay @(SessionState.ModeSombre ? "dark-theme" : "")"
+
+           role="dialog"
+
+           aria-modal="true"
+
+           aria-labelledby="titre-affiche-promo"
+
+           tabindex="-1"
+
+           @onkeydown="OnKeyDown">
+
+        <div class="affiche-popup" role="document">
+
+            <div style="position: relative;">
+
+                <img src="@Activite.ImageUrl" alt="@Activite.ObtenirTitre(SessionState.EstAnglais)" class="affiche-photo" />
+
+                <button type="button"
+
+                        class="btn-fermer-affiche-x"
+
+                        @onclick="OnRefuser"
+
+                        aria-label="@(SessionState.EstAnglais ? "Close this activity spotlight" : "Fermer cette suggestion d'activité")"
+
+                        title="@(SessionState.EstAnglais ? "Close (Esc)" : "Fermer (Échap)")">
+
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+
+                </button>
+
+            </div>
+
+
 
             <div class="affiche-body">
-                <h2 class="affiche-titre">@Activite.ObtenirTitre(SessionState.EstAnglais)</h2>
+
+                <h2 id="titre-affiche-promo" class="affiche-titre">@Activite.ObtenirTitre(SessionState.EstAnglais)</h2>
+
                 <p class="affiche-texte">@Activite.ObtenirDescription(SessionState.EstAnglais)</p>
 
+
+
                 <div class="affiche-meta">
+
                     <div><strong>@(SessionState.EstAnglais ? "Date:" : "Date :")</strong> @Activite.ObtenirPlageHoraire(SessionState.EstAnglais)</div>
+
                     <div><strong>@(SessionState.EstAnglais ? "Location:" : "Lieu :")</strong> @Activite.Adresse</div>
+
                 </div>
+
+
 
                 <div class="affiche-box-action">
+
                     <p>@(SessionState.EstAnglais ? "Would you like to book your spot right now?" : "Souhaitez-vous réserver votre place dès maintenant ?")</p>
+
                     <div class="affiche-actions">
+
                         <button type="button" class="btn-affiche-oui" @onclick="OnAccepter">
+
                             @(SessionState.EstAnglais ? "Yes, Register" : "Oui, m'inscrire")
+
                         </button>
+
                         <button type="button" class="btn-affiche-non" @onclick="OnRefuser">
+
                             @(SessionState.EstAnglais ? "No, View Calendar" : "Non, voir le calendrier")
+
                         </button>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
-    </div>
+
+    </aside>
+
 }
 
+
+
 <style>
-    /* Superposition plein écran sombre */
-    .affiche-overlay {
-        position: fixed;
-        inset: 0;
-        background-color: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(4px);
-        z-index: 9999;
+
+    .btn-fermer-affiche-x {
+
+        position: absolute;
+
+        top: 10px;
+
+        right: 10px;
+
+        width: 38px;
+
+        height: 38px;
+
+        border-radius: 50%;
+
+        background: rgba(15, 23, 42, 0.75);
+
+        color: #ffffff;
+
+        border: 2px solid #ffffff;
+
+        font-size: 1.1rem;
+
+        font-weight: 700;
+
+        cursor: pointer;
+
         display: flex;
+
         align-items: center;
+
         justify-content: center;
-        padding: 14px;
+
+        transition: transform 0.15s, background 0.15s;
+
+        z-index: 10;
+
     }
+
+    .btn-fermer-affiche-x:hover {
+
+        background: #005596;
+
+        transform: scale(1.08);
+
+    }
+
+    .btn-fermer-affiche-x:focus-visible {
+
+        outline: 3px solid #ffcc00 !important;
+
+        outline-offset: 2px !important;
+
+    }
+
+    /* Superposition plein écran sombre */
+
+    .affiche-overlay {
+
+        position: fixed;
+
+        inset: 0;
+
+        background-color: rgba(15, 23, 42, 0.75);
+
+        backdrop-filter: blur(4px);
+
+        z-index: 9999;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 14px;
+
+    }
+
+
 
     /* Carte centrée moderne et réaliste sans contour orange */
+
     .affiche-popup {
+
         background: #ffffff;
+
         width: 100%;
+
         max-width: 440px;
+
         max-height: 88vh;
+
         overflow-y: auto;
+
         overflow-x: hidden;
+
         border-radius: 16px;
+
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
         border: none;
+
         display: flex;
+
         flex-direction: column;
+
         animation: popIn 0.2s ease-out;
+
     }
+
+
 
     @@keyframes popIn {
+
         from {
+
             transform: scale(0.95);
+
             opacity: 0;
+
         }
+
         to {
+
             transform: scale(1);
+
             opacity: 1;
+
         }
+
     }
+
+
 
     /* Image agrandie et mise en valeur */
+
     .affiche-photo {
+
         width: 100%;
+
         height: 190px;
+
         object-fit: cover;
+
         display: block;
+
     }
+
+
 
     .affiche-body {
+
         padding: 16px 20px;
+
         text-align: center;
+
         display: flex;
+
         flex-direction: column;
+
         align-items: center;
+
     }
+
+
 
     .affiche-titre {
+
         font-size: 1.25rem;
+
         font-weight: 900;
+
         color: #0f172a;
+
         margin: 0 0 8px 0;
+
         line-height: 1.25;
+
     }
+
+
 
     .affiche-texte {
+
         font-size: 0.88rem;
+
         color: #475569;
+
         line-height: 1.4;
+
         margin: 0 0 10px 0;
+
         display: -webkit-box;
+
         -webkit-line-clamp: 2;
+
         -webkit-box-orient: vertical;
+
         overflow: hidden;
+
     }
+
+
 
     .affiche-meta {
+
         font-size: 0.85rem;
+
         font-weight: 700;
+
         color: #005596;
+
         display: flex;
+
         flex-direction: column;
+
         gap: 3px;
+
         margin-bottom: 12px;
+
     }
+
+
 
     .affiche-box-action {
+
         background: #f8fafc;
+
         border: 1px solid #e2e8f0;
+
         border-radius: 8px;
+
         padding: 12px 14px;
+
         width: 100%;
+
     }
+
+
 
     .affiche-box-action p {
+
         font-size: 0.9rem;
+
         font-weight: 800;
+
         color: #1e293b;
+
         margin: 0 0 10px 0;
+
     }
+
+
 
     .affiche-actions {
+
         display: flex;
+
         gap: 10px;
+
     }
+
+
 
     .btn-affiche-oui {
+
         flex: 1;
+
         padding: 9px 12px;
+
         background: #10b981;
+
         color: #ffffff;
+
         border: none;
+
         border-radius: 6px;
+
         font-size: 0.9rem;
+
         font-weight: 800;
+
         cursor: pointer;
+
     }
+
+
 
     .btn-affiche-oui:hover {
+
         background: #059669;
+
     }
+
+
 
     .btn-affiche-non {
+
         flex: 1;
+
         padding: 9px 12px;
+
         background: #ffffff;
+
         color: #475569;
+
         border: 1.5px solid #cbd5e1;
+
         border-radius: 6px;
+
         font-size: 0.9rem;
+
         font-weight: 700;
+
         cursor: pointer;
+
     }
+
+
 
     .btn-affiche-non:hover {
+
         background: #f1f5f9;
+
     }
+
+
 
     /* Mode sombre pour l'affiche promotionnelle */
+
     .dark-theme .affiche-popup,
+
     .affiche-overlay.dark-theme .affiche-popup,
+
     html.dark-theme .affiche-popup {
+
         background: #1e293b !important;
+
         border: 1px solid #334155 !important;
+
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+
     }
+
+
 
     .dark-theme .affiche-titre,
+
     .affiche-overlay.dark-theme .affiche-titre,
+
     html.dark-theme .affiche-titre {
+
         color: #f8fafc !important;
+
     }
+
+
 
     .dark-theme .affiche-texte,
+
     .affiche-overlay.dark-theme .affiche-texte,
+
     html.dark-theme .affiche-texte {
+
         color: #cbd5e1 !important;
+
     }
+
+
 
     .dark-theme .affiche-meta,
+
     .affiche-overlay.dark-theme .affiche-meta,
+
     html.dark-theme .affiche-meta {
+
         color: #60a5fa !important;
+
     }
+
+
 
     .dark-theme .affiche-box-action,
+
     .affiche-overlay.dark-theme .affiche-box-action,
+
     html.dark-theme .affiche-box-action {
+
         background: #0f172a !important;
+
         border-color: #334155 !important;
+
     }
+
+
 
     .dark-theme .affiche-box-action p,
+
     .affiche-overlay.dark-theme .affiche-box-action p,
+
     html.dark-theme .affiche-box-action p {
+
         color: #f8fafc !important;
+
     }
+
+
 
     .dark-theme .btn-affiche-non,
+
     .affiche-overlay.dark-theme .btn-affiche-non,
+
     html.dark-theme .btn-affiche-non {
+
         background: #334155 !important;
+
         border-color: #475569 !important;
+
         color: #f8fafc !important;
+
     }
+
+
 
     .dark-theme .btn-affiche-non:hover,
+
     .affiche-overlay.dark-theme .btn-affiche-non:hover,
+
     html.dark-theme .btn-affiche-non:hover {
+
         background: #475569 !important;
+
     }
+
 </style>
 
+
+
 @code {
+
     [Parameter] public bool EstVisible { get; set; } = true;
+
     [Parameter] public ActiviteAffichage Activite { get; set; } = new();
+
     [Parameter] public EventCallback OnAccepter { get; set; }
+
     [Parameter] public EventCallback OnRefuser { get; set; }
 
+
+
     protected override void OnInitialized()
+
     {
+
         SessionState.OnChange += OnStateChanged;
+
     }
+
+
 
     private void OnStateChanged()
+
     {
+
         InvokeAsync(StateHasChanged);
+
     }
 
-    public void Dispose()
+
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+
     {
-        SessionState.OnChange -= OnStateChanged;
+
+        if (e.Key == "Escape")
+
+        {
+
+            await OnRefuser.InvokeAsync();
+
+        }
+
     }
+
+
+
+    public void Dispose()
+
+    {
+
+        SessionState.OnChange -= OnStateChanged;
+
+    }
+
 }

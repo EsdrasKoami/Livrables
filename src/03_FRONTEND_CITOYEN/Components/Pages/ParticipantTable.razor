@@ -1,13 +1,24 @@
-﻿@using EngagementCitoyen.Web.Admin.Models
-
+@using EngagementCitoyen.Web.Admin.Models
 
 @if (Participants.Count == 0)
 {
-    <p>Aucun participant confirmé pour cette activité.</p>
+    <div class="empty-participants-state">
+        <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        </span>
+        <p class="empty-text">Aucun participant confirmé pour cette activité.</p>
+        <small class="empty-subtext">Les nouvelles inscriptions citoyennes s'afficheront ici en temps réel.</small>
+    </div>
 }
 else
 {
-    <table class="table-admin">
+    <table class="table-admin table-participants">
+        <caption class="sr-only">Liste des participants inscrits</caption>
         <thead>
             <tr>
                 <th scope="col">Prénom</th>
@@ -21,10 +32,18 @@ else
             @foreach (var participant in Participants)
             {
                 <tr>
-                    <td>@participant.Prenom</td>
-                    <td>@participant.Nom</td>
-                    <td>@participant.Courriel</td>
-                    <td>@participant.DateInscription.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td><strong>@participant.Prenom</strong></td>
+                    <td><strong>@participant.Nom</strong></td>
+                    <td>
+                        <a href="mailto:@participant.Courriel" class="participant-email-link">
+                            @participant.Courriel
+                        </a>
+                    </td>
+                    <td>
+                        <span class="date-inscription-badge">
+                            @participant.DateInscription.ToString("yyyy-MM-dd HH:mm")
+                        </span>
+                    </td>
                 </tr>
             }
         </tbody>
