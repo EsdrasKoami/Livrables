@@ -1,6 +1,16 @@
 @echo off
 chcp 65001 > nul
-title Portail Engagement Citoyen - Ville de Trois-Rivières
+setlocal EnableDelayedExpansion
+
+title Portail d'Engagement Citoyen - Ville de Trois-Rivières
+
+:: 1. Positionnement strict dans le répertoire du script
+cd /d "%~dp0"
+
+:: Si lancé depuis le dossier parent contenant Projet-V3R, on bascule dedans
+if exist "Projet-V3R\src\03_FRONTEND_CITOYEN\EngagementCitoyen.Web.csproj" (
+    cd /d "%~dp0Projet-V3R"
+)
 
 echo =========================================================================
 echo   PORTAIL D'ENGAGEMENT CITOYEN - VILLE DE TROIS-RIVIERES
@@ -13,11 +23,80 @@ echo   [Design UI/UX ^& WCAG 2.1 AA]     : EMILE RAPHAEL NTEFACK
 echo   [Module Admin, QA ^& Tests]       : JEREMY BEAUSOLEIL
 echo =========================================================================
 echo.
-echo [1/2] Preparation du navigateur...
+
+:: 2. Vérification de la présence du SDK .NET
+where dotnet >nul 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [ERREUR CRITIQUE] Le SDK .NET n'est pas installe ou n'est pas dans le PATH.
+    echo Veuillez installer .NET 8 SDK depuis https://dotnet.microsoft.com/download/dotnet/8.0
+    echo.
+    pause
+    exit /b 1
+)
+
+for /f "tokens=*" %%v in ('dotnet --version') do set DOTNET_VER=%%v
+echo [INFO] SDK .NET detecte : version !DOTNET_VER!
+
+:: 3. Localisation du projet Web
+set "PROJET_WEB=src\03_FRONTEND_CITOYEN\EngagementCitoyen.Web.csproj"
+if not exist "%PROJET_WEB%" (
+    echo [ERREUR] Impossible de localiser : %PROJET_WEB%
+    echo Repertoire courant : %CD%
+    echo.
+    pause
+    exit /b 1
+)
+
+:: 4. Libération des processus verrouillés (ex: instance précédente en arrière-plan)
+echo [1/3] Verification des processus existants...
+taskkill /F /IM EngagementCitoyen.Web.exe >nul 2>&1
+
+:: 5. Compilation préalable robuste (Architecture universelle AnyCPU)
+echo [2/3] Verification et compilation du projet...
+dotnet build "%PROJET_WEB%" --configuration Debug -v q --nologo
+if %ERRORLEVEL% neq 0 (
+    echo.
+    echo [ATTENTION] La premiere compilation a echoue. Nettoyage des caches (bin/obj) et re-tentative...
+    
+    :: Nettoyage automatique des caches obsolètes d'autres architectures (ARM64 vs x64)
+    if exist "src\03_FRONTEND_CITOYEN\bin" rd /s /q "src\03_FRONTEND_CITOYEN\bin"
+    if exist "src\03_FRONTEND_CITOYEN\obj" rd /s /q "src\03_FRONTEND_CITOYEN\obj"
+    
+    dotnet restore "%PROJET_WEB%" --nologo
+    dotnet build "%PROJET_WEB%" --configuration Debug --nologo
+    
+    if !ERRORLEVEL! neq 0 (
+        echo.
+        echo [ERREUR] La compilation a echoue malgre le nettoyage.
+        echo Veuillez verifier les erreurs ci-dessus.
+        echo.
+        pause
+        exit /b 1
+    )
+    echo [OK] Compilation reussie apres nettoyage des caches !
+) else (
+    echo [OK] Compilation valide sans erreur !
+)
+
+:: 6. Préparation du navigateur par défaut
+echo [3/3] Demarrage du serveur et ouverture du navigateur...
+echo.
+echo -------------------------------------------------------------------------
+echo   Portail Citoyen      : http://localhost:5229
+echo   Espace Gestionnaire  : http://localhost:5229/admin
+echo   Documentation API    : http://localhost:5229/swagger
+echo -------------------------------------------------------------------------
+echo.
+echo Appuyez sur [Ctrl+C] dans cette fenetre pour arreter le serveur.
+echo.
+
 start "" cmd /c "timeout /t 3 /nobreak > nul & start http://localhost:5229"
 
-echo [2/2] Demarrage du serveur ASP.NET Core et du portail Blazor...
-echo.
-dotnet run --project src/03_FRONTEND_CITOYEN
+:: 7. Lancement du serveur Web ASP.NET Core sur le port 5229
+dotnet run --project "%PROJET_WEB%" --no-build --urls "http://localhost:5229"
 
-pause
+if %ERRORLEVEL% neq 0 (
+    echo.
+    echo Le serveur s'est arrete avec une erreur (Code: %ERRORLEVEL%).
+    pause
+)
