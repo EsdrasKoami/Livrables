@@ -668,6 +668,7 @@ window.initialiserGrandeCarteLieu = function (elementId, lat, lon, titre, adress
 
 
 let _carteSelectionActivite = null;
+let _marqueurSelectionActivite = null;
 
 window.initialiserCarteSelectionActivite = function (
     elementId, latitude, longitude, dotNetRef
@@ -702,20 +703,20 @@ window.initialiserCarteSelectionActivite = function (
         }
     ).addTo(_carteSelectionActivite);
 
-    let marqueur = pointExistant
-        ? L.marker(centre).addTo(_carteSelectionActivite)
-        : null;
+    _marqueurSelectionActivite = pointExistant
+    ? L.marker(centre).addTo(_carteSelectionActivite)
+    : null;
 
     // Un clic sur la carte sélectionne ou déplace le point.
     _carteSelectionActivite.on("click", function (e) {
         const latitude = e.latlng.lat;
         const longitude = e.latlng.lng;
 
-        if (marqueur) {
-            marqueur.setLatLng([latitude, longitude]);
+        if (_marqueurSelectionActivite) {
+            _marqueurSelectionActivite.setLatLng([latitude, longitude]);
         } else {
-            marqueur = L.marker([latitude, longitude])
-                .addTo(_carteSelectionActivite);
+            _marqueurSelectionActivite = L.marker([latitude, longitude])
+            .addTo(_carteSelectionActivite);
         }
 
         // Communique les coordonnées au formulaire Blazor.
@@ -733,12 +734,9 @@ window.initialiserCarteSelectionActivite = function (
 };
 
 window.effacerPointCarteSelectionActivite = function () {
-    if (_carteSelectionActivite) {
-        _carteSelectionActivite.eachLayer(function (layer) {
-            if (layer instanceof L.Marker) {
-                _carteSelectionActivite.removeLayer(layer);
-            }
-        });
+    if (_carteSelectionActivite && _marqueurSelectionActivite) {
+        _carteSelectionActivite.removeLayer(_marqueurSelectionActivite);
+        _marqueurSelectionActivite = null;
     }
 };
 
@@ -769,9 +767,11 @@ window.rechercherCoordonneesAdresse = async function (adresse) {
     dernierGeocodage = Date.now();
 
     const params = new URLSearchParams({
-        q: `${recherche}, Québec, Canada`,
-        format: "jsonv2",
-        limit: "1"
+    q: recherche,
+    format: "jsonv2",
+    limit: "1",
+    countrycodes: "ca",
+    viewbox: "-73.5,47,-71.5,45.5"
     });
 
     const reponse = await fetch(

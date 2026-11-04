@@ -507,13 +507,29 @@
                                 Lieu / Adresse @(modeleEdition.SansAdresse ? "" : "*")
                             </label>
 
-                            <InputText id="edit-lieu"
-                                    class="admin-form-input"
-                                    @bind-Value="modeleEdition.Lieu"
-                                    @bind-Value:after="LocaliserAdresseAsync"
-                                    disabled="@modeleEdition.SansAdresse"
-                                    placeholder="Ex: Parc Portuaire, Trois-Rivières" />
+                            
+                        <InputText id="edit-lieu"
+                                class="admin-form-input"
+                                @bind-Value="modeleEdition.Lieu"
+                                @bind-Value:after="LocaliserAdresseAsync"
+                                disabled="@modeleEdition.SansAdresse"
+                                placeholder="Ex: 168 rue Bonaventure, Trois-Rivières" />
 
+                        <button type="button"
+                                class="btn-secondaire"
+                                style="margin-top: 10px;"
+                                disabled="@(modeleEdition.SansAdresse || localisationEnCours)"
+                                @onclick="LocaliserAdresseAsync">
+                            @(localisationEnCours ? "Recherche en cours..." : "Localiser l'adresse")
+                        </button>
+
+                        @if (!string.IsNullOrEmpty(messageLocalisation))
+                        {
+                            <p role="status" style="margin-top: 8px; font-size: 13px;">
+                                @messageLocalisation
+                            </p>
+                        }
+                        
                             <ValidationMessage For="@(() => modeleEdition.Lieu)" />
 
                             <div style="margin-top: 10px;">
@@ -704,6 +720,8 @@ else
     // État du formulaire d'édition / création
     private ActiviteEditionModel modeleEdition = new();
     private DotNetObjectReference<AdminDashboard>? referenceCarte;
+    private bool localisationEnCours = false;
+    private string? messageLocalisation;
     private bool estModeCreation = true;
     private string? erreurEdition;
     private bool chargementAction = false;
@@ -1045,23 +1063,41 @@ else
             "effacerPointCarteSelectionActivite");
     }
     
+    
     private async Task LocaliserAdresseAsync()
     {
-        if (modeleEdition.SansAdresse ||
+        if (localisationEnCours ||
+            modeleEdition.SansAdresse ||
             string.IsNullOrWhiteSpace(modeleEdition.Lieu))
         {
             return;
         }
 
+        localisationEnCours = true;
+        messageLocalisation = "Recherche de l'adresse...";
+        await InvokeAsync(StateHasChanged);
+
         try
         {
-            erreurEdition = null;
+            string adresseRecherchee = modeleEdition.Lieu.Trim();
 
             var coordonnees = await JS.InvokeAsync<double[]?>(
                 "rechercherCoordonneesAdresse",
-                modeleEdition.Lieu);
+                adresseRecherchee);
 
-            if (coordonnees is { Length: 2 })
+            // Ignore le résultat si l'adresse a changé.
+            if (modeleEdition.SansAdresse ||
+                !string.Equals(
+                    adresseRecherchee,
+                    modeleEdition.Lieu.Trim(),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (coordonnees is { Length: 2 } &&
+                double.IsFinite(coordonnees[0]) &&
+                double.IsFinite(coordonnees[1]))
             {
                 modeleEdition.Latitude = coordonnees[0];
                 modeleEdition.Longitude = coordonnees[1];
@@ -1074,23 +1110,30 @@ else
                     modeleEdition.Latitude,
                     modeleEdition.Longitude,
                     referenceCarte);
+
+                messageLocalisation =
+                    "Adresse localisée. Vérifiez le marqueur sur la carte.";
             }
             else
             {
-                modeleEdition.Latitude = 0;
-                modeleEdition.Longitude = 0;
-
-                await JS.InvokeVoidAsync(
-                    "effacerPointCarteSelectionActivite");
-
-                erreurEdition = "Adresse introuvable. Sélectionnez un point manuellement sur la carte.";
+                messageLocalisation =
+                    "Adresse introuvable. Essayez uniquement le numéro, la rue et la ville, ou placez le marqueur manuellement.";
             }
         }
-        catch (JSException)
+        catch (JSException ex)
         {
-            erreurEdition = "Impossible de localiser cette adresse. Vous pouvez placer le point manuellement.";
+            Console.Error.WriteLine($"Erreur de géocodage : {ex.Message}");
+
+            messageLocalisation =
+                "Impossible de contacter le service de localisation. Vous pouvez placer le marqueur manuellement.";
+        }
+        finally
+        {
+            localisationEnCours = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
+
 
 
 }
