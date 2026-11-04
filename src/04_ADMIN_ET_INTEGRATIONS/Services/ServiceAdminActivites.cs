@@ -74,6 +74,7 @@ public class ServiceAdminActivites
             DateDebut = a.DateHeure,
             DateFin = a.DateFin > a.DateHeure ? a.DateFin : a.DateHeure.AddHours(2),
             Lieu = a.Lieu,
+            SansAdresse = string.IsNullOrWhiteSpace(a.Lieu),
             CapaciteMax = a.CapaciteMax,
             Tags = a.Tags,
             MaterielRequis = a.MaterielRequis,
@@ -85,6 +86,11 @@ public class ServiceAdminActivites
 
     public async Task<(bool Succes, string Message, int ActiviteId)> EnregistrerActiviteAsync(ActiviteEditionModel modele, string auteur = "Gestionnaire")
     {
+        if (!modele.SansAdresse && string.IsNullOrWhiteSpace(modele.Lieu))
+        {
+            return (false, "Le lieu est obligatoire.", 0);
+        }
+        
         if (modele.DateFin <= modele.DateDebut)
         {
             return (false, "La date de fin doit être postérieure à la date et heure de début.", 0);
@@ -99,13 +105,15 @@ public class ServiceAdminActivites
                 Description = modele.Description.Trim(),
                 DateHeure = modele.DateDebut,
                 DateFin = modele.DateFin,
-                Lieu = modele.Lieu.Trim(),
+                Lieu = modele.SansAdresse
+                ? string.Empty
+                : modele.Lieu.Trim(),
                 CapaciteMax = modele.CapaciteMax,
                 Tags = modele.Tags ?? string.Empty,
                 MaterielRequis = modele.MaterielRequis,
                 ImageRef = string.IsNullOrWhiteSpace(modele.ImageRef) ? "/images/activites/culture-default.jpg" : modele.ImageRef.Trim(),
-                Latitude = modele.Latitude != 0 ? modele.Latitude : 46.3432,
-                Longitude = modele.Longitude != 0 ? modele.Longitude : -72.5429,
+                Latitude = modele.Latitude,
+                Longitude = modele.Longitude,
                 Statut = StatutActivite.Ouverte
             };
 
@@ -145,7 +153,9 @@ public class ServiceAdminActivites
             activite.Description = modele.Description.Trim();
             activite.DateHeure = modele.DateDebut;
             activite.DateFin = modele.DateFin;
-            activite.Lieu = modele.Lieu.Trim();
+            activite.Lieu = modele.SansAdresse
+            ? string.Empty
+            : modele.Lieu.Trim();
             activite.CapaciteMax = modele.CapaciteMax;
             activite.Tags = modele.Tags ?? string.Empty;
             activite.MaterielRequis = modele.MaterielRequis;

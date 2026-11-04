@@ -500,18 +500,79 @@
                                    @onchange="@((ChangeEventArgs e) => { if (DateTime.TryParse(e.Value?.ToString(), out var dt)) modeleEdition.DateFin = dt; })" />
                         </div>
                     </div>
-
+                    
                     <div class="admin-form-row">
                         <div class="admin-form-group">
-                            <label class="admin-form-label" for="edit-lieu">Lieu / Adresse *</label>
-                            <InputText id="edit-lieu" class="admin-form-input" @bind-Value="modeleEdition.Lieu" placeholder="Ex: Parc Portuaire, Trois-Rivières" />
+                            <label class="admin-form-label" for="edit-lieu">
+                                Lieu / Adresse @(modeleEdition.SansAdresse ? "" : "*")
+                            </label>
+
+                            <InputText id="edit-lieu"
+                                    class="admin-form-input"
+                                    @bind-Value="modeleEdition.Lieu"
+                                    @bind-Value:after="LocaliserAdresseAsync"
+                                    disabled="@modeleEdition.SansAdresse"
+                                    placeholder="Ex: Parc Portuaire, Trois-Rivières" />
+
                             <ValidationMessage For="@(() => modeleEdition.Lieu)" />
+
+                            <div style="margin-top: 10px;">
+                                <InputCheckbox id="edit-sans-adresse"
+                                            @bind-Value="modeleEdition.SansAdresse" />
+
+                                <label for="edit-sans-adresse">
+                                    Cette activité ne nécessite pas d'adresse
+                                </label>
+                            </div>
                         </div>
+
                         <div class="admin-form-group">
-                            <label class="admin-form-label" for="edit-capacite">Capacité maximale (places) *</label>
-                            <InputNumber id="edit-capacite" class="admin-form-input" @bind-Value="modeleEdition.CapaciteMax" min="1" max="10000" />
+                            <label class="admin-form-label" for="edit-capacite">
+                                Capacité maximale (places) *
+                            </label>
+
+                            <InputNumber id="edit-capacite"
+                                        class="admin-form-input"
+                                        @bind-Value="modeleEdition.CapaciteMax"
+                                        min="1"
+                                        max="10000" />
+
                             <ValidationMessage For="@(() => modeleEdition.CapaciteMax)" />
                         </div>
+                    </div>
+                    
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            Emplacement sur la carte (facultatif)
+                        </label>
+
+                        <p style="font-size: 13px; color: #64748b;">
+                            Cliquez sur la carte pour choisir l'emplacement
+                            de l'activité, même si elle n'a pas d'adresse.
+                        </p>
+
+                        <div id="carte-selection-activite"
+                            style="height: 280px; width: 100%; border-radius: 8px;">
+                        </div>
+
+                        @if (modeleEdition.Latitude != 0 || modeleEdition.Longitude != 0)
+                        {
+                            <p>
+                                Latitude : @modeleEdition.Latitude.ToString("F6")
+                                |
+                                Longitude : @modeleEdition.Longitude.ToString("F6")
+                            </p>
+                        }
+                        else
+                        {
+                            <p>Aucun point sélectionné.</p>
+                        }
+
+                        <button type="button"
+                                class="btn-secondaire"
+                                @onclick="EffacerPointActivite">
+                            Effacer le point
+                        </button>
                     </div>
 
                     <div class="admin-form-row">
@@ -642,6 +703,7 @@ else
 
     // État du formulaire d'édition / création
     private ActiviteEditionModel modeleEdition = new();
+    private DotNetObjectReference<AdminDashboard>? referenceCarte;
     private bool estModeCreation = true;
     private string? erreurEdition;
     private bool chargementAction = false;
@@ -748,6 +810,15 @@ else
 
         moduleModal ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/admin-modal.js");
         await moduleModal.InvokeVoidAsync("ouvrirModal", modalEdition);
+
+        referenceCarte ??= DotNetObjectReference.Create(this);
+
+        await JS.InvokeVoidAsync(
+            "initialiserCarteSelectionActivite",
+            "carte-selection-activite",
+            modeleEdition.Latitude,
+            modeleEdition.Longitude,
+            referenceCarte);
     }
 
     private async Task OuvrirModificationActivite(int activiteId)
@@ -760,6 +831,15 @@ else
             estModeCreation = false;
             moduleModal ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/admin-modal.js");
             await moduleModal.InvokeVoidAsync("ouvrirModal", modalEdition);
+
+            referenceCarte ??= DotNetObjectReference.Create(this);
+
+            await JS.InvokeVoidAsync(
+                "initialiserCarteSelectionActivite",
+                "carte-selection-activite",
+                modeleEdition.Latitude,
+                modeleEdition.Longitude,
+                referenceCarte);
         }
     }
 
@@ -931,6 +1011,8 @@ else
 
     public async ValueTask DisposeAsync()
     {
+        referenceCarte?.Dispose();
+
         if (moduleModal is not null)
         {
             try
@@ -942,4 +1024,73 @@ else
             }
         }
     }
+    
+    [JSInvokable]
+    public async Task MettreAJourPointActivite(
+        double latitude,
+        double longitude)
+    {
+        modeleEdition.Latitude = latitude;
+        modeleEdition.Longitude = longitude;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task EffacerPointActivite()
+    {
+        modeleEdition.Latitude = 0;
+        modeleEdition.Longitude = 0;
+
+        await JS.InvokeVoidAsync(
+            "effacerPointCarteSelectionActivite");
+    }
+    
+    private async Task LocaliserAdresseAsync()
+    {
+        if (modeleEdition.SansAdresse ||
+            string.IsNullOrWhiteSpace(modeleEdition.Lieu))
+        {
+            return;
+        }
+
+        try
+        {
+            erreurEdition = null;
+
+            var coordonnees = await JS.InvokeAsync<double[]?>(
+                "rechercherCoordonneesAdresse",
+                modeleEdition.Lieu);
+
+            if (coordonnees is { Length: 2 })
+            {
+                modeleEdition.Latitude = coordonnees[0];
+                modeleEdition.Longitude = coordonnees[1];
+
+                referenceCarte ??= DotNetObjectReference.Create(this);
+
+                await JS.InvokeVoidAsync(
+                    "initialiserCarteSelectionActivite",
+                    "carte-selection-activite",
+                    modeleEdition.Latitude,
+                    modeleEdition.Longitude,
+                    referenceCarte);
+            }
+            else
+            {
+                modeleEdition.Latitude = 0;
+                modeleEdition.Longitude = 0;
+
+                await JS.InvokeVoidAsync(
+                    "effacerPointCarteSelectionActivite");
+
+                erreurEdition = "Adresse introuvable. Sélectionnez un point manuellement sur la carte.";
+            }
+        }
+        catch (JSException)
+        {
+            erreurEdition = "Impossible de localiser cette adresse. Vous pouvez placer le point manuellement.";
+        }
+    }
+
+
 }
