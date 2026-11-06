@@ -500,47 +500,52 @@
                                    @onchange="@((ChangeEventArgs e) => { if (DateTime.TryParse(e.Value?.ToString(), out var dt)) modeleEdition.DateFin = dt; })" />
                         </div>
                     </div>
-                    
-                    <div class="admin-form-row">
-                        <div class="admin-form-group">
+
+
+                    <div class="admin-form-group">
+
+                        <div style="margin-bottom: 10px;">
+                            <InputCheckbox id="edit-sans-adresse"
+                                           @bind-Value="modeleEdition.SansAdresse" />
+
+                            <label for="edit-sans-adresse">
+                                Cette activité ne nécessite pas d'adresse
+                            </label>
+                        </div>
+
+                        @if (!modeleEdition.SansAdresse)
+                        {
                             <label class="admin-form-label" for="edit-lieu">
-                                Lieu / Adresse @(modeleEdition.SansAdresse ? "" : "*")
+                                Lieu / Adresse *
                             </label>
 
-                            
-                        <InputText id="edit-lieu"
-                                class="admin-form-input"
-                                @bind-Value="modeleEdition.Lieu"
-                                @bind-Value:after="LocaliserAdresseAsync"
-                                disabled="@modeleEdition.SansAdresse"
-                                placeholder="Ex: 168 rue Bonaventure, Trois-Rivières" />
+                            <InputText id="edit-lieu"
+                                       class="admin-form-input"
+                                       @bind-Value="modeleEdition.Lieu"
+                                       @bind-Value:after="LocaliserAdresseAsync"
+                                       placeholder="Ex: 168 rue Bonaventure, Trois-Rivières" />
 
-                        <button type="button"
-                                class="btn-secondaire"
-                                style="margin-top: 10px;"
-                                disabled="@(modeleEdition.SansAdresse || localisationEnCours)"
-                                @onclick="LocaliserAdresseAsync">
-                            @(localisationEnCours ? "Recherche en cours..." : "Localiser l'adresse")
-                        </button>
+                            <button type="button"
+                                    class="btn-secondaire"
+                                    style="margin-top: 10px;"
+                                    disabled="@localisationEnCours"
+                                    @onclick="LocaliserAdresseAsync">
+                                @(localisationEnCours
+                                                        ? "Recherche en cours..."
+                                                        : "Localiser l'adresse")
+                    </button>
 
-                        @if (!string.IsNullOrEmpty(messageLocalisation))
-                        {
-                            <p role="status" style="margin-top: 8px; font-size: 13px;">
-                                @messageLocalisation
-                            </p>
-                        }
-                        
+                    @if (!string.IsNullOrEmpty(messageLocalisation))
+                            {
+                                <p role="status" style="margin-top: 8px; font-size: 13px;">
+                                    @messageLocalisation
+                                </p>
+                            }
+
                             <ValidationMessage For="@(() => modeleEdition.Lieu)" />
+                        }
+                    </div>
 
-                            <div style="margin-top: 10px;">
-                                <InputCheckbox id="edit-sans-adresse"
-                                            @bind-Value="modeleEdition.SansAdresse" />
-
-                                <label for="edit-sans-adresse">
-                                    Cette activité ne nécessite pas d'adresse
-                                </label>
-                            </div>
-                        </div>
 
                         <div class="admin-form-group">
                             <label class="admin-form-label" for="edit-capacite">
@@ -555,7 +560,7 @@
 
                             <ValidationMessage For="@(() => modeleEdition.CapaciteMax)" />
                         </div>
-                    </div>
+                    
                     
                     <div class="admin-form-group">
                         <label class="admin-form-label">
