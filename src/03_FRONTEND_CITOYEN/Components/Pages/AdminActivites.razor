@@ -559,6 +559,7 @@ else
     private bool estModeCreation = true;
     private string? erreurEdition;
     private bool chargementAction = false;
+    private bool carteAInitialiser = false;
 
     // État de suppression / annulation
     private int idActiviteSuppression = 0;
@@ -644,18 +645,30 @@ else
         }
 
 
-        if (SessionAdminService.EstConnecte &&
-            ouvertureDepuisLienEnAttente &&
-            ActiviteAModifier.HasValue)
+        if (SessionAdminService.EstConnecte && ouvertureDepuisLienEnAttente && ActiviteAModifier.HasValue)
         {
             ouvertureDepuisLienEnAttente = false;
 
             await OuvrirModificationActivite(
                 ActiviteAModifier.Value);
 
-            await InvokeAsync(StateHasChanged);
+            return;
         }
 
+
+        if (carteAInitialiser && SessionAdminService.EstConnecte)
+        {
+            carteAInitialiser = false;
+
+            referenceCarte ??= DotNetObjectReference.Create(this);
+
+            await JS.InvokeVoidAsync(
+                "initialiserCarteSelectionActivite",
+                "carte-selection-activite",
+                modeleEdition.Latitude,
+                modeleEdition.Longitude,
+                referenceCarte);
+        }
     }
 
     private async Task OuvrirCreationActivite()
@@ -688,14 +701,8 @@ else
             moduleModal ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/admin-modal.js");
             await moduleModal.InvokeVoidAsync("ouvrirModal", modalEdition);
 
-            referenceCarte ??= DotNetObjectReference.Create(this);
-
-            await JS.InvokeVoidAsync(
-                "initialiserCarteSelectionActivite",
-                "carte-selection-activite",
-                modeleEdition.Latitude,
-                modeleEdition.Longitude,
-                referenceCarte);
+            carteAInitialiser = true;
+            await InvokeAsync(StateHasChanged);
         }
     }
 
