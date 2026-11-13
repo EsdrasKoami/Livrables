@@ -5454,3 +5454,323 @@ body.high-contrast .btn-creer-activite:hover {
     background: #ffcc00 !important;
     color: #000000 !important;
 }
+
+
+/* ==========================================================================
+   AMÉLIORATIONS CITOYENNES V3R (TITRES GROSSIS, FILTRE DATE, FORMULAIRE DESCRIPTION, TAILLES POLICE)
+   ========================================================================== */
+
+/* 1. Titres d'activités en pleine largeur et grossis */
+.titre-ligne-pleine-largeur,
+.titre-ligne {
+    width: 100% !important;
+    display: block !important;
+    margin-bottom: 8px !important;
+    min-height: auto !important;
+}
+
+.carte-titre-plein,
+.titre-ligne h3 {
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    width: 100% !important;
+    display: block !important;
+    color: #0f172a;
+    letter-spacing: -0.2px;
+    margin: 0 0 6px 0 !important;
+    -webkit-line-clamp: unset !important;
+    white-space: normal !important;
+}
+
+.dark-theme .carte-titre-plein,
+.dark-theme .titre-ligne h3 {
+    color: #f8fafc !important;
+}
+
+.places-ligne-carte {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* Titre sur la page de description d'une activité */
+.detail-titre-activite,
+.detail-card h1,
+.detail-card h2,
+.detail-content h1,
+.detail-content h2 {
+    font-size: 2.1rem !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    width: 100% !important;
+    color: #0f172a;
+    letter-spacing: -0.4px;
+    margin: 12px 0 16px 0 !important;
+}
+
+.dark-theme .detail-titre-activite,
+.dark-theme .detail-card h1,
+.dark-theme .detail-card h2,
+.dark-theme .detail-content h1,
+.dark-theme .detail-content h2 {
+    color: #f8fafc !important;
+}
+
+/* 2. Filtre d'activité par date */
+.filtre-date-section {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 14px 0 18px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.dark-theme .filtre-date-section {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.filtre-date-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filtre-date-titre {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #003366;
+    white-space: nowrap;
+}
+
+.dark-theme .filtre-date-titre {
+    color: #93c5fd;
+}
+
+.filtre-date-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+}
+
+.date-pill {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.date-pill:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+.date-pill.active {
+    background: #003366;
+    color: #ffffff;
+    border-color: #003366;
+    box-shadow: 0 2px 6px rgba(0, 51, 102, 0.25);
+}
+
+.dark-theme .date-pill {
+    background: #0f172a;
+    color: #cbd5e1;
+    border-color: #334155;
+}
+
+.dark-theme .date-pill:hover {
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+.dark-theme .date-pill.active {
+    background: #0076D5;
+    color: #ffffff;
+    border-color: #0076D5;
+}
+
+.filtre-date-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+}
+
+.date-input-control {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1e293b;
+    background: #ffffff;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.date-input-control:focus,
+.date-input-control.has-value {
+    border-color: #0076D5;
+    box-shadow: 0 0 0 2px rgba(0, 118, 213, 0.2);
+}
+
+.dark-theme .date-input-control {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+    color-scheme: dark;
+}
+
+.btn-clear-date {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+}
+
+.btn-clear-date:hover {
+    background: #fecaca;
+}
+
+.dark-theme .btn-clear-date {
+    background: rgba(185, 28, 28, 0.3);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+.filtre-date-bar-active {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 6px 12px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #1e3a8a;
+    font-weight: 600;
+}
+
+.dark-theme .filtre-date-bar-active {
+    background: rgba(30, 58, 138, 0.3);
+    border-color: #3b82f6;
+    color: #bfdbfe;
+}
+
+.btn-reset-date-link {
+    background: none;
+    border: none;
+    color: #005596;
+    text-decoration: underline;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.dark-theme .btn-reset-date-link {
+    color: #93c5fd;
+}
+
+/* 3. Formulaire d'inscription directement sur la page de description */
+.inline-inscription-wrapper {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid #e2e8f0;
+}
+
+.dark-theme .inline-inscription-wrapper {
+    border-top-color: #334155;
+}
+
+.detail-form-card {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.dark-theme .detail-form-card {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.detail-form-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #003366;
+}
+
+.dark-theme .detail-form-header {
+    color: #93c5fd;
+}
+
+.dark-theme .detail-form-header h3 {
+    color: #93c5fd !important;
+}
+
+/* 4. Tailles de police grandes et très grandes (WCAG AAA) */
+html[data-text-size="grand"],
+.text-size-grand {
+    font-size: 130% !important;
+}
+
+html[data-text-size="tres-grand"],
+.text-size-tres-grand {
+    font-size: 160% !important;
+}
+
+html[data-text-size="extra-grand"],
+.text-size-extra-grand {
+    font-size: 195% !important;
+}
+
+.text-size-grand p, .text-size-grand span, .text-size-grand a, .text-size-grand input, .text-size-grand button, .text-size-grand select, .text-size-grand label {
+    font-size: 1.15rem;
+}
+.text-size-grand h1 { font-size: 2.3rem !important; }
+.text-size-grand h2 { font-size: 2.0rem !important; }
+.text-size-grand h3 { font-size: 1.6rem !important; }
+
+.text-size-tres-grand p, .text-size-tres-grand span, .text-size-tres-grand a, .text-size-tres-grand input, .text-size-tres-grand button, .text-size-tres-grand select, .text-size-tres-grand label {
+    font-size: 1.35rem;
+}
+.text-size-tres-grand h1 { font-size: 2.7rem !important; }
+.text-size-tres-grand h2 { font-size: 2.4rem !important; }
+.text-size-tres-grand h3 { font-size: 1.9rem !important; }
+
+.text-size-extra-grand p, .text-size-extra-grand span, .text-size-extra-grand a, .text-size-extra-grand input, .text-size-extra-grand button, .text-size-extra-grand select, .text-size-extra-grand label {
+    font-size: 1.55rem;
+}
+.text-size-extra-grand h1 { font-size: 3.1rem !important; }
+.text-size-extra-grand h2 { font-size: 2.8rem !important; }
+.text-size-extra-grand h3 { font-size: 2.2rem !important; }

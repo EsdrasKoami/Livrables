@@ -1,374 +1,604 @@
-@page "/activites/{Id:int}"
-@using EngagementCitoyen.Frontend.Services
-@using EngagementCitoyen.Shared.DTOs
-@using EngagementCitoyen.Web.Models
-@using EngagementCitoyen.Web.Services
-@using System.Globalization
-@inject ActiviteApiClient ApiClient
-@inject NavigationManager Navigation
-@inject SessionStateService SessionState
-@inject IJSRuntime JSRuntime
-@implements IDisposable
-@rendermode InteractiveServer
-
-<PageTitle>@(SessionState.EstAnglais ? "Activity Details - City of Trois-Rivières" : "Détails de l'activité - Ville de Trois-Rivières")</PageTitle>
-
-<div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "")">
-
-    <!-- Lien d'évitement WCAG 2.4.1 (Accessibilité lecteur d'écran et clavier) -->
-    <a href="#contenu-principal" class="skip-link" style="position: fixed; top: -9999px; left: -9999px; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">@(SessionState.EstAnglais ? "Skip to main content" : "Passer au contenu principal")</a>
-
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
-                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" />
-            </div>
-            <nav class="desktop-nav">
-                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
-                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
-                </button>
-                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
-                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
-                </button>
-                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
-                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
-                </button>
-                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
-                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
-                </button>
-                <button type="button" class="lang-toggle-btn" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)" title="Changer de langue / Switch language">
-                    @(SessionState.EstAnglais ? "FR" : "EN")
-                </button>
-                <button type="button" class="theme-toggle-btn" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
-                    @if (SessionState.ModeSombre)
-                    {
-                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                    }
-                    else
-                    {
-                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                    }
-                </button>
-            </nav>
-
-            <div class="header-right-mobile">
-                <button type="button" class="theme-toggle-btn-mobile" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
-                    @if (SessionState.ModeSombre)
-                    {
-                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                    }
-                    else
-                    {
-                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                    }
-                </button>
-                <button type="button" class="lang-toggle-btn-mobile" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)">
-                    @(SessionState.EstAnglais ? "FR" : "EN")
-                </button>
-                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
-                    @if (_menuMobile)
-                    {
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    }
-                    else
-                    {
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    }
-                </button>
-            </div>
-        </div>
-
-        @if (_menuMobile)
-        {
-            <nav class="mobile-drawer">
-                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
-                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
-                </button>
-                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
-                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
-                </button>
-                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
-                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
-                </button>
-                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
-                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
-                </button>
-            </nav>
-        }
-    </header>
-
-    @if (_afficherGrandeCarte && activite != null)
-    {
-        <!-- Vue plein écran de la carte de lieu (Style Facebook Marketplace) -->
-        <div class="grande-carte-modal">
-            <header class="grande-carte-header">
-                <button type="button" class="grande-carte-btn-retour" @onclick="() => _afficherGrandeCarte = false" aria-label="Retour">
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <h2 class="grande-carte-titre">@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</h2>
-                <div class="grande-carte-info-badge" title="OpenStreetMap">ℹ</div>
-            </header>
-            
-            <div id="grande-carte-lieu-detail" class="grande-carte-canvas"></div>
-
-            <div class="grande-carte-bottom-card">
-                <div class="grande-carte-bottom-info">
-                    <strong>@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</strong>
-                    <p>@activite.Lieu</p>
-                    <small>@activite.DateHeure.ToString("f", new CultureInfo(SessionState.EstAnglais ? "en-CA" : "fr-CA"))</small>
-                </div>
-                @if (!activite.InscriptionsFermees && activite.PlacesRestantes > 0)
-                {
-                    <button type="button" class="btn-primaire btn-submit-mobile" @onclick='() => Navigation.NavigateTo($"/inscription/{activite.Id}")'>
-                        @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
-                    </button>
-                }
-            </div>
-        </div>
-    }
-
-    <main class="main-body" style="max-width: 800px; margin: 0 auto; width: 100%;" id="contenu-principal">
-        <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
-            <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
-        </button>
-
-        @if (chargement)
-        {
-            <div style="display: flex; align-items: center; gap: 12px; padding: 40px; justify-content: center;">
-                <div class="spinner-border text-primary" role="status"></div>
-                <span style="font-weight: 600; color: #475569;">@(SessionState.EstAnglais ? "Loading municipal information..." : "Chargement des informations municipales en cours...")</span>
-            </div>
-        }
-        else if (activite == null)
-        {
-            <div class="error-banner">
-                @(SessionState.EstAnglais ? "Activity not found or unavailable." : "Activité introuvable ou indisponible.")
-            </div>
-        }
-        else
-        {
-            <article class="detail-card">
-                @if (!string.IsNullOrEmpty(activite.ImageRef))
-                {
-                    <img src="@activite.ImageRef" alt="@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)" class="detail-img" />
-                }
-
-                <div class="detail-content">
-                    <h1 class="section-title" style="margin-bottom: 12px;">@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</h1>
-
-                    <div class="card-info-box" style="margin-bottom: 20px;">
-                        <p class="info-ligne"><strong>@(SessionState.EstAnglais ? "Date and time:" : "Date et heure :")</strong> @activite.DateHeure.ToString("f", new CultureInfo(SessionState.EstAnglais ? "en-CA" : "fr-CA"))</p>
-                        <p class="info-ligne"><strong>@(SessionState.EstAnglais ? "Available spots:" : "Places restantes :")</strong> <span class="recap-dispo">@activite.PlacesRestantes</span> / @activite.CapaciteMax</p>
-                        <p class="info-ligne" style="margin-bottom: 0;">
-                            <strong>@(SessionState.EstAnglais ? "Status:" : "Statut :")</strong> 
-                            <span class="tag" style="background: @(activite.Statut == "Ouverte" ? "#d1fae5" : "#fee2e2"); color: @(activite.Statut == "Ouverte" ? "#065f46" : "#991b1b"); font-weight: 800;">
-                                @(SessionState.EstAnglais ? (activite.Statut == "Ouverte" ? "Open" : activite.Statut == "Passée" ? "Past" : "Closed") : activite.Statut)
-                            </span>
-                        </p>
-                    </div>
-
-                    <!-- Section LIEU avec mini-carte capsule style Facebook -->
-                    <div class="detail-section-lieu">
-                        <h3 class="detail-lieu-titre">@(SessionState.EstAnglais ? "Location" : "Lieu")</h3>
-                        <div class="detail-mini-map-capsule" @onclick="OuvrirGrandeCarte" title="@(SessionState.EstAnglais ? "Click to view expanded map" : "Cliquer pour voir la carte agrandie")">
-                            <div id="detail-mini-map-page" class="detail-mini-map-canvas"></div>
-                            <div class="detail-mini-map-badge-info" title="OpenStreetMap">ℹ</div>
-                        </div>
-                        <p class="detail-lieu-adresse">@activite.Lieu</p>
-                    </div>
-
-                    <h2 style="font-size: 1.3rem; margin: 16px 0 8px 0;">@(SessionState.EstAnglais ? "Description and Guidelines" : "Description et consignes")</h2>
-                    <p style="color: #475569; line-height: 1.6; margin-bottom: 20px;">@TraductionActiviteHelper.TraduireDescription(activite.Description, SessionState.EstAnglais)</p>
-
-                    @if (!string.IsNullOrWhiteSpace(activite.MaterielRequis))
-                    {
-                        <div class="materiel-requis-box">
-                            <div class="materiel-requis-header">
-                                <span class="materiel-requis-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                            </svg>
-                        </span>
-                                <strong>@(SessionState.EstAnglais ? "Required Equipment & Items to Bring:" : "Matériel requis et éléments à apporter :")</strong>
-                            </div>
-                            <p class="materiel-requis-texte">@TraductionActiviteHelper.TraduireMateriel(activite.MaterielRequis, SessionState.EstAnglais)</p>
-                        </div>
-                    }
-
-                    @if (activite.Statut == "Passée" || activite.DateHeure <= DateTime.UtcNow)
-                    {
-                        <div class="error-banner" style="background: #f1f5f9; border-color: #cbd5e1; color: #475569; margin-bottom: 20px;">
-                            ℹ️ @(SessionState.EstAnglais ? "This activity has already taken place. Registrations are no longer available." : "Cette activité a déjà eu lieu. Les inscriptions ne sont plus disponibles.")
-                        </div>
-                        <button type="button" class="btn-primaire btn-submit-mobile" disabled style="background-color: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important;">
-                            @(SessionState.EstAnglais ? "Activity ended" : "Activité terminée")
-                        </button>
-                    }
-                    else if (activite.InscriptionsNonOuvertes)
-                    {
-                        <div class="banner-bientot" role="status" style="margin-bottom: 20px;">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                            </svg>
-                            <div>
-                                <strong>@(SessionState.EstAnglais ? "Upcoming Edition / Future Event:" : "Édition future / Événement annuel :")</strong>
-                                <p style="margin: 3px 0 0 0; font-size: 0.9rem;">@(SessionState.EstAnglais ? "Registrations will open 60 days before the event. You can save the date to your Google Calendar right now." : "Les inscriptions ouvriront 60 jours avant la tenue de l'activité. Vous pouvez dès maintenant l'ajouter à votre agenda.")</p>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                            <button class="btn-primaire btn-submit-mobile btn-disabled-bientot" disabled>
-                                @(SessionState.EstAnglais ? "Registration opening soon" : "Inscriptions à venir")
-                            </button>
-                            <a href="@CalendrierHelper.GenererUrlGoogleCalendar(activite, SessionState.EstAnglais)" target="_blank" rel="noopener noreferrer" class="btn-agenda-item btn-agenda-google" title="@(SessionState.EstAnglais ? "Add to Google Calendar" : "Ajouter à Google Agenda")">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                Google Agenda
-                            </a>
-                            <a href="@CalendrierHelper.GenererUrlOutlook(activite, SessionState.EstAnglais)" target="_blank" rel="noopener noreferrer" class="btn-agenda-item btn-agenda-outlook" title="@(SessionState.EstAnglais ? "Add to Outlook Calendar" : "Ajouter à Outlook")">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                                Outlook
-                            </a>
-                            <a href="@CalendrierHelper.GenererUrlIcs(activite.Id)" download="activite-@(activite.Id).ics" class="btn-agenda-item btn-agenda-apple" title="@(SessionState.EstAnglais ? "Apple Calendar / Universal .ics file" : "Apple Calendrier / Fichier universel .ics")">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                Apple / .ICS
-                            </a>
-                        </div>
-                    }
-                    else if (activite.InscriptionsFermees)
-                    {
-                        <div class="error-banner" style="background: #fffbeb; border-color: #f59e0b; color: #b45309;">
-                            <span style="display: flex; align-items: center; gap: 6px;">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                                </svg>
-                                <span>@(SessionState.EstAnglais ? "Registrations are closed (24h deadline or maximum capacity reached)." : "Les inscriptions sont fermées (délai de 24h atteint ou capacité maximale atteinte).")</span>
-                            </span>
-                        </div>
-                    }
-                    else
-                    {
-                        <button class="btn-primaire btn-submit-mobile" disabled="@(activite.PlacesRestantes <= 0)" @onclick='() => Navigation.NavigateTo($"/inscription/{activite.Id}")'>
-                            @(SessionState.EstAnglais ? "Register for this activity" : "S'inscrire à cette activité")
-                        </button>
-                    }
-                </div>
-            </article>
-        }
-    </main>
-</div>
-
-@code {
-    [Parameter]
-    public int Id { get; set; }
-
-    private ActiviteDetailDto? activite;
-    private bool chargement = true;
-    private bool _afficherGrandeCarte = false;
-    private bool _doitInitMini = false;
-    private bool _doitInitGrande = false;
-    private bool _menuMobile = false;
-
-    protected override async Task OnInitializedAsync()
-    {
-        SessionState.OnChange += OnSessionStateChanged;
-        activite = await ApiClient.ObtenirDetailAsync(Id);
-        chargement = false;
-        _doitInitMini = true;
-    }
-
-    private void OnSessionStateChanged()
-    {
-        InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        SessionState.OnChange -= OnSessionStateChanged;
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await SessionState.InitialiserAsync(JSRuntime);
-            StateHasChanged();
-        }
-
-        if (activite != null && _doitInitMini)
-        {
-            _doitInitMini = false;
-            await Task.Delay(150);
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("window.initialiserMiniCarteLieu", "detail-mini-map-page", activite.Latitude, activite.Longitude, activite.Titre);
-            }
-            catch { }
-        }
-
-        if (activite != null && _afficherGrandeCarte && _doitInitGrande)
-        {
-            _doitInitGrande = false;
-            await Task.Delay(100);
-            try
-            {
-                await JSRuntime.InvokeVoidAsync("window.initialiserGrandeCarteLieu", "grande-carte-lieu-detail", activite.Latitude, activite.Longitude, activite.Titre, activite.Lieu);
-            }
-            catch { }
-        }
-    }
-
-    private void OuvrirGrandeCarte()
-    {
-        _afficherGrandeCarte = true;
-        _doitInitGrande = true;
-    }
-
-    private string ObtenirLienGoogleCalendar(ActiviteDetailDto a)
-    {
-        var titre = Uri.EscapeDataString(TraductionActiviteHelper.TraduireTitre(a.Titre, SessionState.EstAnglais));
-        var desc = Uri.EscapeDataString($"{TraductionActiviteHelper.TraduireDescription(a.Description, SessionState.EstAnglais)}\n\nLieu : {a.Lieu}\nVille de Trois-Rivières");
-        var lieu = Uri.EscapeDataString(a.Lieu);
-        var debut = a.DateHeure.ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
-        var fin = a.DateHeure.AddHours(2).ToUniversalTime().ToString("yyyyMMddTHHmmssZ");
-        return $"https://calendar.google.com/calendar/render?action=TEMPLATE&text={titre}&dates={debut}/{fin}&details={desc}&location={lieu}";
-    }
-}
+@page "/activites/{Id:int}"
+@using EngagementCitoyen.Frontend.Services
+@using EngagementCitoyen.Shared.DTOs
+@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@using System.Globalization
+@inject ActiviteApiClient ApiClient
+@inject ActiviteService ServiceActivite
+@inject NavigationManager Navigation
+@inject SessionStateService SessionState
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+@rendermode InteractiveServer
+
+<PageTitle>@(SessionState.EstAnglais ? "Activity Details - City of Trois-Rivières" : "Détails de l'activité - Ville de Trois-Rivières")</PageTitle>
+
+<div class="app-shell @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "") @($"text-size-{SessionState.TaillePolice}")" role="document">
+
+    <!-- Lien d'évitement WCAG 2.4.1 (Accessibilité lecteur d'écran et clavier) -->
+    <a href="#contenu-principal" class="skip-link" style="position: fixed; top: -9999px; left: -9999px; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);">@(SessionState.EstAnglais ? "Skip to main content" : "Passer au contenu principal")</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo-badge-container" @onclick='() => Navigation.NavigateTo("/")' title="@(SessionState.EstAnglais ? "Back to Calendar" : "Retour au calendrier")">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" />
+            </div>
+            <nav class="desktop-nav">
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="nav-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+                
+                <!-- Contrôles d'accessibilité (Contraste et taille police) -->
+                <button type="button" 
+                        class="a11y-toggle-btn @(SessionState.ContrasteEleve ? "active" : "")" 
+                        @onclick="() => SessionState.BasculerContrasteEleveAsync(JSRuntime)" 
+                        title="Contraste élevé" 
+                        aria-label="Contraste élevé">
+                    <span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 4px;">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
+                        </svg>
+                        <span>@(SessionState.ContrasteEleve ? (SessionState.EstAnglais ? "Contrast ON" : "Contraste Actif") : (SessionState.EstAnglais ? "Contrast" : "Contraste"))</span>
+                    </span>
+                </button>
+
+                <button type="button" 
+                        class="text-size-btn" 
+                        @onclick="() => SessionState.CyclerTaillePoliceAsync(JSRuntime)" 
+                        title="@(SessionState.EstAnglais ? $"Text size: {SessionState.TaillePolice}. Click to change" : $"Taille du texte : {SessionState.TaillePolice}. Cliquer pour agrandir")" 
+                        aria-label="Ajuster la taille du texte">
+                    <span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 4px;">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                            <line x1="9" y1="20" x2="15" y2="20"></line>
+                            <line x1="12" y1="4" x2="12" y2="20"></line>
+                        </svg>
+                        <span>@(SessionState.TaillePolice == "extra-grand" ? "A+++" : (SessionState.TaillePolice == "tres-grand" ? "A++" : (SessionState.TaillePolice == "grand" ? "A+" : "A")))</span>
+                    </span>
+                </button>
+
+                <button type="button" class="lang-toggle-btn" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)" title="Changer de langue / Switch language">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+                <button type="button" class="theme-toggle-btn" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
+            </nav>
+
+            <div class="header-right-mobile">
+                <button type="button" 
+                        class="text-size-btn-mobile" 
+                        @onclick="() => SessionState.CyclerTaillePoliceAsync(JSRuntime)" 
+                        title="Taille de texte" 
+                        aria-label="Ajuster la taille de texte">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                        <line x1="9" y1="20" x2="15" y2="20"></line>
+                        <line x1="12" y1="4" x2="12" y2="20"></line>
+                    </svg>
+                </button>
+                <button type="button" class="theme-toggle-btn-mobile" @onclick="() => SessionState.BasculerModeSombreAsync(JSRuntime)" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
+                    @if (SessionState.ModeSombre)
+                    {
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    }
+                </button>
+                <button type="button" class="lang-toggle-btn-mobile" @onclick="() => SessionState.BasculerLangueAsync(JSRuntime)">
+                    @(SessionState.EstAnglais ? "FR" : "EN")
+                </button>
+                <button type="button" class="btn-burger" @onclick="() => _menuMobile = !_menuMobile" aria-label="Menu de navigation">
+                    @if (_menuMobile)
+                    {
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    }
+                </button>
+            </div>
+        </div>
+
+        @if (_menuMobile)
+        {
+            <nav class="mobile-drawer">
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/")'>
+                    @(SessionState.EstAnglais ? "Upcoming Events" : "Événements à venir")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?onglet=populaire")'>
+                    @(SessionState.EstAnglais ? "Popular" : "Populaires")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=aide")'>
+                    @(SessionState.EstAnglais ? "Help & Support" : "Aide et soutien")
+                </button>
+                <button type="button" class="drawer-btn" @onclick='() => Navigation.NavigateTo("/?vue=contact")'>
+                    @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
+                </button>
+            </nav>
+        }
+    </header>
+
+    @if (_afficherGrandeCarte && activite != null)
+    {
+        <!-- Vue plein écran de la carte de lieu (Style Facebook Marketplace) -->
+        <div class="grande-carte-modal">
+            <header class="grande-carte-header">
+                <button type="button" class="grande-carte-btn-retour" @onclick="() => _afficherGrandeCarte = false" aria-label="Retour">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h2 class="grande-carte-titre">@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</h2>
+                <div class="grande-carte-info-badge" title="OpenStreetMap">ℹ</div>
+            </header>
+            
+            <div id="grande-carte-lieu-detail" class="grande-carte-canvas"></div>
+
+            <div class="grande-carte-bottom-card">
+                <div class="grande-carte-bottom-info">
+                    <strong>@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</strong>
+                    <p>@activite.Lieu</p>
+                    <small>@activite.DateHeure.ToString("f", new CultureInfo(SessionState.EstAnglais ? "en-CA" : "fr-CA"))</small>
+                </div>
+            </div>
+        </div>
+    }
+
+    <main class="main-body" style="max-width: 800px; margin: 0 auto; width: 100%;" id="contenu-principal">
+        <button type="button" class="btn-retour-mobile" @onclick='() => Navigation.NavigateTo("/")'>
+            <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
+        </button>
+
+        @if (chargement)
+        {
+            <div style="display: flex; align-items: center; gap: 12px; padding: 40px; justify-content: center;">
+                <div class="spinner-border text-primary" role="status"></div>
+                <span style="font-weight: 600; color: #475569;">@(SessionState.EstAnglais ? "Loading municipal information..." : "Chargement des informations municipales en cours...")</span>
+            </div>
+        }
+        else if (activite == null)
+        {
+            <div class="error-banner">
+                @(SessionState.EstAnglais ? "Activity not found or unavailable." : "Activité introuvable ou indisponible.")
+            </div>
+        }
+        else
+        {
+            <article class="detail-card">
+                @if (!string.IsNullOrEmpty(activite.ImageRef))
+                {
+                    <img src="@activite.ImageRef" alt="@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)" class="detail-img" />
+                }
+
+                <div class="detail-content">
+                    <!-- Titre de l'activité grossi en pleine largeur -->
+                    <h1 class="detail-titre-activite" style="margin-bottom: 12px;">@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</h1>
+
+                    <div class="card-info-box" style="margin-bottom: 20px;">
+                        <p class="info-ligne"><strong>@(SessionState.EstAnglais ? "Date and time:" : "Date et heure :")</strong> @activite.DateHeure.ToString("f", new CultureInfo(SessionState.EstAnglais ? "en-CA" : "fr-CA"))</p>
+                        <p class="info-ligne"><strong>@(SessionState.EstAnglais ? "Available spots:" : "Places restantes :")</strong> <span class="recap-dispo">@activite.PlacesRestantes</span> / @activite.CapaciteMax</p>
+                        <p class="info-ligne" style="margin-bottom: 0;">
+                            <strong>@(SessionState.EstAnglais ? "Status:" : "Statut :")</strong> 
+                            <span class="tag" style="background: @(activite.Statut == "Ouverte" ? "#d1fae5" : "#fee2e2"); color: @(activite.Statut == "Ouverte" ? "#065f46" : "#991b1b"); font-weight: 800;">
+                                @(SessionState.EstAnglais ? (activite.Statut == "Ouverte" ? "Open" : activite.Statut == "Passée" ? "Past" : "Closed") : activite.Statut)
+                            </span>
+                        </p>
+                    </div>
+
+                    <!-- Section LIEU avec mini-carte capsule style Facebook -->
+                    <div class="detail-section-lieu">
+                        <h3 class="detail-lieu-titre">@(SessionState.EstAnglais ? "Location" : "Lieu")</h3>
+                        <div class="detail-mini-map-capsule" @onclick="OuvrirGrandeCarte" title="@(SessionState.EstAnglais ? "Click to view expanded map" : "Cliquer pour voir la carte agrandie")">
+                            <div id="detail-mini-map-page" class="detail-mini-map-canvas"></div>
+                            <div class="detail-mini-map-badge-info" title="OpenStreetMap">ℹ</div>
+                        </div>
+                        <p class="detail-lieu-adresse">@activite.Lieu</p>
+                    </div>
+
+                    <h2 style="font-size: 1.3rem; margin: 16px 0 8px 0;">@(SessionState.EstAnglais ? "Description and Guidelines" : "Description et consignes")</h2>
+                    <p style="color: #475569; line-height: 1.6; margin-bottom: 20px;">@TraductionActiviteHelper.TraduireDescription(activite.Description, SessionState.EstAnglais)</p>
+
+                    @if (!string.IsNullOrWhiteSpace(activite.MaterielRequis))
+                    {
+                        <div class="materiel-requis-box">
+                            <div class="materiel-requis-header">
+                                <span class="materiel-requis-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </span>
+                                <strong>@(SessionState.EstAnglais ? "Required Equipment & Items to Bring:" : "Matériel requis et éléments à apporter :")</strong>
+                            </div>
+                            <p class="materiel-requis-texte">@TraductionActiviteHelper.TraduireMateriel(activite.MaterielRequis, SessionState.EstAnglais)</p>
+                        </div>
+                    }
+
+                    @if (activite.Statut == "Passée" || activite.DateHeure <= DateTime.UtcNow)
+                    {
+                        <div class="error-banner" style="background: #f1f5f9; border-color: #cbd5e1; color: #475569; margin-bottom: 20px;">
+                            ℹ️ @(SessionState.EstAnglais ? "This activity has already taken place. Registrations are no longer available." : "Cette activité a déjà eu lieu. Les inscriptions ne sont plus disponibles.")
+                        </div>
+                        <button type="button" class="btn-primaire btn-submit-mobile" disabled style="background-color: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important;">
+                            @(SessionState.EstAnglais ? "Activity ended" : "Activité terminée")
+                        </button>
+                    }
+                    else if (activite.InscriptionsNonOuvertes)
+                    {
+                        <div class="banner-bientot" role="status" style="margin-bottom: 20px;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <div>
+                                <strong>@(SessionState.EstAnglais ? "Upcoming Edition / Future Event:" : "Édition future / Événement annuel :")</strong>
+                                <p style="margin: 3px 0 0 0; font-size: 0.9rem;">@(SessionState.EstAnglais ? "Registrations will open 60 days before the event. You can save the date to your Google Calendar right now." : "Les inscriptions ouvriront 60 jours avant la tenue de l'activité. Vous pouvez dès maintenant l'ajouter à votre agenda.")</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <button class="btn-primaire btn-submit-mobile btn-disabled-bientot" disabled>
+                                @(SessionState.EstAnglais ? "Registration opening soon" : "Inscriptions à venir")
+                            </button>
+                            <a href="@CalendrierHelper.GenererUrlGoogleCalendar(activite, SessionState.EstAnglais)" target="_blank" rel="noopener noreferrer" class="btn-agenda-item btn-agenda-google" title="@(SessionState.EstAnglais ? "Add to Google Calendar" : "Ajouter à Google Agenda")">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Google Agenda
+                            </a>
+                            <a href="@CalendrierHelper.GenererUrlOutlook(activite, SessionState.EstAnglais)" target="_blank" rel="noopener noreferrer" class="btn-agenda-item btn-agenda-outlook" title="@(SessionState.EstAnglais ? "Add to Outlook Calendar" : "Ajouter à Outlook")">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Outlook
+                            </a>
+                            <a href="@CalendrierHelper.GenererUrlIcs(activite.Id)" download="activite-@(activite.Id).ics" class="btn-agenda-item btn-agenda-apple" title="@(SessionState.EstAnglais ? "Apple Calendar / Universal .ics file" : "Apple Calendrier / Fichier universel .ics")">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                Apple / .ICS
+                            </a>
+                        </div>
+                    }
+                    else if (activite.InscriptionsFermees || activite.PlacesRestantes <= 0)
+                    {
+                        <div class="error-banner" style="background: #fffbeb; border-color: #f59e0b; color: #b45309;">
+                            <span style="display: flex; align-items: center; gap: 6px;">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                <span>@(SessionState.EstAnglais ? "Registrations are closed (maximum capacity reached or deadline passed)." : "Les inscriptions sont fermées (capacité maximale atteinte ou délai dépassé).")</span>
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- FORMULAIRE D'INSCRIPTION SUR LA MÊME PAGE QUE LA DESCRIPTION -->
+                        <div class="inline-inscription-wrapper" id="formulaire-inscription">
+                            @if (_inscriptionReussie)
+                            {
+                                <div class="confirmation-card-success" role="status" aria-live="polite" style="margin-top: 18px;">
+                                    <div class="confirmation-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <h3 style="color: #065f46; margin: 0 0 8px 0; font-weight: 800;">@(SessionState.EstAnglais ? "Registration Confirmed!" : "Inscription confirmée !")</h3>
+                                    <p style="color: #047857; font-size: 1.05rem; margin-bottom: 6px;">
+                                        @(SessionState.EstAnglais ? "You are successfully registered for" : "Vous êtes bien inscrit à") <strong>@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</strong>.
+                                    </p>
+                                    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 12px;">
+                                        @(SessionState.EstAnglais ? "A confirmation email with the details was sent to" : "Un courriel de confirmation avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
+                                    </p>
+                                    <button type="button" class="btn-secondaire" @onclick="() => { _inscriptionReussie = false; _formModel = new(); }" style="font-weight: 700;">
+                                        @(SessionState.EstAnglais ? "Register another participant" : "Inscrire un autre participant")
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-form-card">
+                                    <div class="detail-form-header">
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="8.5" cy="7" r="4"></circle>
+                                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                                        </svg>
+                                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #003366;">@(SessionState.EstAnglais ? "Registration Form" : "Formulaire d'inscription")</h3>
+                                    </div>
+                                    <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 16px 0;">@(SessionState.EstAnglais ? "Reserve your spot in one click. Required fields are marked with *" : "Inscrivez-vous directement ci-dessous. Les champs avec un astérisque (*) sont obligatoires.")</p>
+
+                                    @if (!string.IsNullOrEmpty(_erreurInscription))
+                                    {
+                                        <div class="error-banner" role="alert" aria-live="assertive" style="margin-bottom: 14px;">@_erreurInscription</div>
+                                    }
+
+                                    <EditForm Model="@_formModel" OnValidSubmit="ConfirmerInscription" class="form-en-longueur">
+                                        <DataAnnotationsValidator />
+
+                                        <div class="form-group">
+                                            <label for="detail-prenom-input">@(SessionState.EstAnglais ? "First Name *" : "Prénom *")</label>
+                                            <InputText id="detail-prenom-input" class="form-control" @bind-Value="_formModel.Prenom" placeholder='@(SessionState.EstAnglais ? "Ex: John" : "Ex: Jean")' />
+                                            <ValidationMessage For="@(() => _formModel.Prenom)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="detail-nom-input">@(SessionState.EstAnglais ? "Last Name *" : "Nom *")</label>
+                                            <InputText id="detail-nom-input" class="form-control" @bind-Value="_formModel.Nom" placeholder='@(SessionState.EstAnglais ? "Ex: Tremblay" : "Ex: Tremblay")' />
+                                            <ValidationMessage For="@(() => _formModel.Nom)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="detail-courriel-input">@(SessionState.EstAnglais ? "Email *" : "Courriel *")</label>
+                                            <InputText id="detail-courriel-input" class="form-control" type="email" @bind-Value="_formModel.Courriel" placeholder='@(SessionState.EstAnglais ? "john.tremblay@email.ca" : "jean.tremblay@courriel.ca")' />
+                                            <ValidationMessage For="@(() => _formModel.Courriel)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group checkbox-group" style="margin-top: 15px; margin-bottom: 20px;">
+                                            <label class="checkbox-label" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                                                <InputCheckbox @bind-Value="_formModel.AcceptePolitique" style="margin-top: 4px;" />
+                                                <span style="font-size: 0.88rem; color: #475569;">
+                                                    @(SessionState.EstAnglais 
+                                                        ? "I consent to the collection of my personal data in accordance with the Privacy Policy (Law 25). The data will be automatically anonymized 30 days after the event." 
+                                                        : "Je consens à la collecte de mes données personnelles conformément à la Politique de confidentialité (Loi 25). Les données seront automatiquement anonymisées 30 jours après l'événement.")
+                                                </span>
+                                            </label>
+                                            <ValidationMessage For="@(() => _formModel.AcceptePolitique)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group" style="display:none;" aria-hidden="true">
+                                            <InputText @bind-Value="_formModel.CodePostalRobot" tabindex="-1" autocomplete="off" />
+                                        </div>
+
+                                        <div class="form-actions-stack">
+                                            <button type="submit" class="btn-primaire btn-submit-mobile">
+                                                @(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")
+                                            </button>
+                                        </div>
+                                    </EditForm>
+
+                                    <div class="loi25-notice" role="note" style="margin-top: 16px;">
+                                        <div class="loi25-header">
+                                            <svg class="loi25-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                            </svg>
+                                            <strong class="loi25-title">@(SessionState.EstAnglais ? "Protection of Personal Information (Law 25)" : "Protection des renseignements personnels (Loi 25)")</strong>
+                                        </div>
+                                        <p class="loi25-desc" style="font-size: 0.82rem; margin: 4px 0 0 0;">
+                                            @(SessionState.EstAnglais 
+                                                ? "Information collected is strictly used for activity organization and will be automatically anonymized 30 days after the event." 
+                                                : "Les données recueillies sont utilisées exclusivement pour l'organisation de l'activité municipale et seront anonymisées 30 jours après sa tenue.")
+                                        </p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- D'AUTRES ACTIVITÉS SIMILAIRES SUGGÉRÉES EN BAS DE LA DESCRIPTION -->
+                    @if (_activitesSimilaires.Any())
+                    {
+                        <div class="similaires-box-section">
+                            <h4 style="margin: 0 0 12px 0; font-size: 1.1rem; color: #1e293b; font-weight: 800;">
+                                @(SessionState.EstAnglais ? "Other similar activities to discover:" : "D'autres activités similaires à découvrir :")
+                            </h4>
+                            <div class="similaires-grid">
+                                @foreach (var sim in _activitesSimilaires)
+                                {
+                                    <div class="similaire-card" role="button" tabindex="0" @onclick='() => Navigation.NavigateTo($"/activites/{sim.Id}")' title="@(SessionState.EstAnglais ? "Click to view description" : "Cliquer pour voir la description")">
+                                        <img src="@sim.ImageUrl" alt="@sim.ObtenirTitre(SessionState.EstAnglais)" class="similaire-thumb" />
+                                        <div class="similaire-info">
+                                            <strong class="similaire-titre">@sim.ObtenirTitre(SessionState.EstAnglais)</strong>
+                                            <small class="similaire-date">
+                                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 3px; vertical-align: -1px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>@sim.ObtenirPlageHoraire(SessionState.EstAnglais)
+                                            </small>
+                                            <span class="similaire-places">@(SessionState.EstAnglais ? $"{sim.PlacesRestantes} spot(s) left" : $"{sim.PlacesRestantes} place(s) dispo.")</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </main>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private ActiviteDetailDto? activite;
+    private bool chargement = true;
+    private bool _afficherGrandeCarte = false;
+    private bool _doitInitMini = false;
+    private bool _doitInitGrande = false;
+    private bool _menuMobile = false;
+
+    private Inscription _formModel = new();
+    private string _erreurInscription = string.Empty;
+    private bool _inscriptionReussie = false;
+    private List<ActiviteAffichage> _activitesSimilaires = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        SessionState.OnChange += OnSessionStateChanged;
+        await ChargerDonneesAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await ChargerDonneesAsync();
+    }
+
+    private async Task ChargerDonneesAsync()
+    {
+        chargement = true;
+        _inscriptionReussie = false;
+        _erreurInscription = string.Empty;
+        _formModel = new Inscription();
+
+        activite = await ApiClient.ObtenirDetailAsync(Id);
+        chargement = false;
+        _doitInitMini = true;
+
+        try
+        {
+            var toutes = ServiceActivite.ObtenirTout();
+            var actAff = toutes.FirstOrDefault(a => a.Id == Id);
+            var categorie = actAff?.Tags?.FirstOrDefault() ?? string.Empty;
+            _activitesSimilaires = toutes
+                .Where(a => a.Id != Id && (string.IsNullOrEmpty(categorie) || a.Tags.Contains(categorie)))
+                .Take(3)
+                .ToList();
+
+            if (_activitesSimilaires.Count < 3)
+            {
+                var complement = toutes
+                    .Where(a => a.Id != Id && !_activitesSimilaires.Any(s => s.Id == a.Id))
+                    .Take(3 - _activitesSimilaires.Count);
+                _activitesSimilaires.AddRange(complement);
+            }
+        }
+        catch { }
+    }
+
+    private void ConfirmerInscription()
+    {
+        try
+        {
+            _erreurInscription = string.Empty;
+            if (activite == null) return;
+
+            if (!string.IsNullOrEmpty(_formModel.CodePostalRobot))
+            {
+                _inscriptionReussie = true;
+                return;
+            }
+
+            if (!_formModel.AcceptePolitique)
+            {
+                _erreurInscription = SessionState.EstAnglais ? "You must accept the privacy policy." : "Vous devez accepter la politique de confidentialité.";
+                return;
+            }
+
+            var prenomPropre = _formModel.Prenom.Trim();
+            var nomPropre = _formModel.Nom.Trim();
+            var courrielPropre = _formModel.Courriel.Trim();
+
+            ServiceActivite.Inscrire(activite.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            activite.PlacesRestantes = Math.Max(0, activite.PlacesRestantes - 1);
+            _inscriptionReussie = true;
+        }
+        catch (Exception ex)
+        {
+            _erreurInscription = ex.Message;
+        }
+    }
+
+    private void OnSessionStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= OnSessionStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await SessionState.InitialiserAsync(JSRuntime);
+            StateHasChanged();
+        }
+
+        if (activite != null && _doitInitMini)
+        {
+            _doitInitMini = false;
+            await Task.Delay(150);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserMiniCarteLieu", "detail-mini-map-page", activite.Latitude, activite.Longitude, activite.Titre);
+            }
+            catch { }
+        }
+
+        if (activite != null && _afficherGrandeCarte && _doitInitGrande)
+        {
+            _doitInitGrande = false;
+            await Task.Delay(100);
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("window.initialiserGrandeCarteLieu", "grande-carte-lieu-detail", activite.Latitude, activite.Longitude, activite.Titre, activite.Lieu);
+            }
+            catch { }
+        }
+    }
+
+    private void OuvrirGrandeCarte()
+    {
+        _afficherGrandeCarte = true;
+        _doitInitGrande = true;
+    }
+}

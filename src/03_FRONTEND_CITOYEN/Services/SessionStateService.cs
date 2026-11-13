@@ -172,6 +172,18 @@ public class SessionStateService
         OnChange?.Invoke();
     }
 
+    public async Task CyclerTaillePoliceAsync(IJSRuntime? js = null)
+    {
+        var nouvelle = TaillePolice switch
+        {
+            "normal" => "grand",
+            "grand" => "tres-grand",
+            "tres-grand" => "extra-grand",
+            _ => "normal"
+        };
+        await ChangerTaillePoliceAsync(nouvelle, js);
+    }
+
     public async Task ChangerTaillePoliceAsync(string nouvelleTaille, IJSRuntime? js = null)
     {
         TaillePolice = nouvelleTaille;

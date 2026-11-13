@@ -25,24 +25,27 @@
             </div>
         </div>
 
-        <div class="titre-ligne">
-            <h3 id="titre-act-@Activite.Id">@Activite.ObtenirTitre(SessionState.EstAnglais)</h3>
-            <div class="places">
-                @if (Activite.EstComplete)
-                {
-                    <span class="badge-complet" role="status" aria-label="@(SessionState.EstAnglais ? $"Activity full (0/{Activite.CapaciteMax})" : $"Activité complète (0/{Activite.CapaciteMax})")">
-                        @(SessionState.EstAnglais ? $"FULL (0/{Activite.CapaciteMax})" : $"COMPLET (0/{Activite.CapaciteMax})")
-                    </span>
-                }
-                else
-                {
-                    <span class="places-wrap" aria-label="@(SessionState.EstAnglais ? $"{Activite.PlacesRestantes} available spots out of {Activite.CapaciteMax}" : $"{Activite.PlacesRestantes} places disponibles sur {Activite.CapaciteMax}")">
-                        <span class="dispo" aria-hidden="true">@Activite.PlacesRestantes</span>
-                        <span class="total" aria-hidden="true">/ @Activite.CapaciteMax</span>
-                        <small aria-hidden="true">@(SessionState.EstAnglais ? (Activite.PlacesRestantes <= 1 ? "spot available" : "spots available") : (Activite.PlacesRestantes <= 1 ? "place libre" : "places libres"))</small>
-                    </span>
-                }
-            </div>
+        <!-- Titre en pleine largeur avec taille grossie -->
+        <div class="titre-ligne-pleine-largeur">
+            <h3 id="titre-act-@Activite.Id" class="carte-titre-plein">@Activite.ObtenirTitre(SessionState.EstAnglais)</h3>
+        </div>
+
+        <!-- Places disponibles sur leur propre ligne sous le titre -->
+        <div class="places-ligne-carte">
+            @if (Activite.EstComplete)
+            {
+                <span class="badge-complet" role="status" aria-label="@(SessionState.EstAnglais ? $"Activity full (0/{Activite.CapaciteMax})" : $"Activité complète (0/{Activite.CapaciteMax})")">
+                    @(SessionState.EstAnglais ? $"FULL (0/{Activite.CapaciteMax})" : $"COMPLET (0/{Activite.CapaciteMax})")
+                </span>
+            }
+            else
+            {
+                <span class="places-wrap" aria-label="@(SessionState.EstAnglais ? $"{Activite.PlacesRestantes} available spots out of {Activite.CapaciteMax}" : $"{Activite.PlacesRestantes} places disponibles sur {Activite.CapaciteMax}")">
+                    <span class="dispo" aria-hidden="true">@Activite.PlacesRestantes</span>
+                    <span class="total" aria-hidden="true">/ @Activite.CapaciteMax</span>
+                    <small aria-hidden="true">@(SessionState.EstAnglais ? (Activite.PlacesRestantes <= 1 ? "spot available" : "spots available") : (Activite.PlacesRestantes <= 1 ? "place libre" : "places libres"))</small>
+                </span>
+            }
         </div>
 
         <div class="info-ligne">

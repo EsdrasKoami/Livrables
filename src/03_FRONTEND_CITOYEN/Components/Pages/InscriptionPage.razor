@@ -98,7 +98,7 @@
                             <line x1="9" y1="20" x2="15" y2="20"></line>
                             <line x1="12" y1="4" x2="12" y2="20"></line>
                         </svg>
-                        <span>@(SessionState.TaillePolice == "tres-grand" ? "A++" : (SessionState.TaillePolice == "grand" ? "A+" : "A"))</span>
+                        <span>@(SessionState.TaillePolice == "extra-grand" ? "A+++" : (SessionState.TaillePolice == "tres-grand" ? "A++" : (SessionState.TaillePolice == "grand" ? "A+" : "A")))</span>
                     </span>
                     <span class="sr-only">@(SessionState.EstAnglais ? $"Current text size {SessionState.TaillePolice}" : $"Taille du texte actuelle : {SessionState.TaillePolice}")</span>
                 </button>
@@ -726,7 +726,9 @@
         var nouvelle = SessionState.TaillePolice switch
         {
             "normal" => "grand",
-            "grand" => "tres-grand",
+            "grand" => "tres-grand",
+
+            "tres-grand" => "extra-grand",
             _ => "normal"
         };
         await SessionState.ChangerTaillePoliceAsync(nouvelle, JSRuntime);
