@@ -41,4 +41,10 @@ public class Inscription
     [MaxLength(20, ErrorMessage = "Le numéro de téléphone ne doit pas dépasser 20 caractères.")]
     [RegularExpression(TelephoneRegexPattern, ErrorMessage = "Format de téléphone invalide (ex: 819-555-1234).")]
     public string? Telephone { get; set; }
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Vous devez accepter la politique de confidentialité (Loi 25) pour vous inscrire.")]
+    public bool AcceptePolitique { get; set; }
+
+    // Honeypot anti-spam
+    public string? CodePostalRobot { get; set; }
 }

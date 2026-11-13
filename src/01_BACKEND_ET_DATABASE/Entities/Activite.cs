@@ -33,7 +33,6 @@ public class Activite
     public DateTime DateFin { get; set; }
 
     // Adresse ou nom du parc/lieu (exigence : Lieu - String(255))
-    [Required(ErrorMessage = "Le lieu est obligatoire.")]
     [MaxLength(255, ErrorMessage = "Le lieu ne peut pas dépasser 255 caractères.")]
     public string Lieu { get; set; } = string.Empty;
 

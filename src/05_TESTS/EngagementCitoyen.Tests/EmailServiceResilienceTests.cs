@@ -144,7 +144,7 @@ public class EmailServiceResilienceTests
         };
 
         // Act
-        var resultat = await controller.ConfirmRegistration(request);
+        var resultat = await controller.ConfirmerInscription(request);
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(resultat);
@@ -176,7 +176,7 @@ public class EmailServiceResilienceTests
         };
 
         // Act
-        var resultat = await controller.ConfirmRegistration(request);
+        var resultat = await controller.ConfirmerInscription(request);
 
         // Assert : Malgré la panne du courriel, l'inscription est garantie et retourne 200 OK
         var okResult = Assert.IsType<OkObjectResult>(resultat);
@@ -206,7 +206,7 @@ public class EmailServiceResilienceTests
         };
 
         // Act
-        var resultat = await controller.RegisterDirect(request);
+        var resultat = await controller.InscrireDirectement(request);
 
         // Assert
         var createdResult = Assert.IsType<CreatedAtActionResult>(resultat);

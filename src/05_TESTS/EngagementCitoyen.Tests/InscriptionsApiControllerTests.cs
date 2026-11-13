@@ -97,7 +97,7 @@ public class InscriptionsApiControllerTests
             Telephone = "819-555-4321"
         };
 
-        var resultat = await controller.RegisterDirect(requete);
+        var resultat = await controller.InscrireDirectement(requete);
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(resultat);
         var responseDto = Assert.IsType<ReponseInscriptionDto>(createdResult.Value);
@@ -128,7 +128,7 @@ public class InscriptionsApiControllerTests
             Courriel = "invalid-email"
         };
 
-        var resultat = await controller.RegisterDirect(requete);
+        var resultat = await controller.InscrireDirectement(requete);
 
         Assert.IsType<BadRequestObjectResult>(resultat);
     }
@@ -147,7 +147,7 @@ public class InscriptionsApiControllerTests
             Courriel = "emilie.gagnon@v3r.ca"
         };
 
-        var resultat = await controller.RegisterDirect(requete);
+        var resultat = await controller.InscrireDirectement(requete);
 
         Assert.IsType<NotFoundObjectResult>(resultat);
     }
@@ -166,7 +166,7 @@ public class InscriptionsApiControllerTests
             Courriel = "emilie.gagnon@v3r.ca"
         };
 
-        var resultat = await controller.RegisterDirect(requete);
+        var resultat = await controller.InscrireDirectement(requete);
 
         Assert.IsType<BadRequestObjectResult>(resultat);
     }
@@ -185,7 +185,7 @@ public class InscriptionsApiControllerTests
             Courriel = "nouveau@v3r.ca"
         };
 
-        var resultat = await controller.RegisterDirect(requete);
+        var resultat = await controller.InscrireDirectement(requete);
 
         Assert.IsType<ConflictObjectResult>(resultat);
     }
@@ -205,11 +205,11 @@ public class InscriptionsApiControllerTests
         };
 
         // 1ère inscription : Succès
-        var premierResultat = await controller.RegisterDirect(requete);
+        var premierResultat = await controller.InscrireDirectement(requete);
         Assert.IsType<CreatedAtActionResult>(premierResultat);
 
         // 2ème inscription avec le même courriel sur la même activité : Rejet Conflict
-        var deuxiemeResultat = await controller.RegisterDirect(requete);
+        var deuxiemeResultat = await controller.InscrireDirectement(requete);
         Assert.IsType<ConflictObjectResult>(deuxiemeResultat);
     }
 
@@ -220,7 +220,7 @@ public class InscriptionsApiControllerTests
         var controller = new InscriptionsController(db);
 
         // Étape 1 : Hold de place
-        var holdResult = await controller.HoldSeat(1);
+        var holdResult = await controller.ReserverPlace(1);
         var createdHold = Assert.IsType<CreatedAtActionResult>(holdResult);
         var holdDto = Assert.IsType<ReservationTemporaireDto>(createdHold.Value);
 
@@ -236,7 +236,7 @@ public class InscriptionsApiControllerTests
             Telephone = "819-555-9876"
         };
 
-        var confirmResult = await controller.ConfirmRegistration(confirmDto);
+        var confirmResult = await controller.ConfirmerInscription(confirmDto);
         var okConfirm = Assert.IsType<OkObjectResult>(confirmResult);
         var confirmResponse = Assert.IsType<ReponseInscriptionDto>(okConfirm.Value);
 
@@ -258,7 +258,7 @@ public class InscriptionsApiControllerTests
             Courriel = "luc.bouchard@v3r.ca"
         };
 
-        var confirmResult = await controller.ConfirmRegistration(confirmDto);
+        var confirmResult = await controller.ConfirmerInscription(confirmDto);
         Assert.IsType<NotFoundObjectResult>(confirmResult);
     }
 }

@@ -66,10 +66,10 @@ public class ListeAttenteTests
     }
 
     [Fact]
-    public async Task JoinWaitlist_ActiviteComplete_InscritEnPosition1()
+    public async Task RejoindreListeAttente_ActiviteComplete_InscritEnPosition1()
     {
         // Arrange
-        using var context = CreerContexte(nameof(JoinWaitlist_ActiviteComplete_InscritEnPosition1));
+        using var context = CreerContexte(nameof(RejoindreListeAttente_ActiviteComplete_InscritEnPosition1));
         var controller = new InscriptionsController(context, new ConsoleEmailService(NullLogger<ConsoleEmailService>.Instance));
 
         var demande = new DemandeInscriptionDto
@@ -80,7 +80,7 @@ public class ListeAttenteTests
         };
 
         // Act
-        var result = await controller.JoinWaitlist(10, demande);
+        var result = await controller.RejoindreListeAttente(10, demande);
 
         // Assert
         var createdResult = Assert.IsType<CreatedAtActionResult>(result);
@@ -94,18 +94,18 @@ public class ListeAttenteTests
     }
 
     [Fact]
-    public async Task JoinWaitlist_DeuxCitoyensAttente_AffectePositionsFifo()
+    public async Task RejoindreListeAttente_DeuxCitoyensAttente_AffectePositionsFifo()
     {
         // Arrange
-        using var context = CreerContexte(nameof(JoinWaitlist_DeuxCitoyensAttente_AffectePositionsFifo));
+        using var context = CreerContexte(nameof(RejoindreListeAttente_DeuxCitoyensAttente_AffectePositionsFifo));
         var controller = new InscriptionsController(context, new ConsoleEmailService(NullLogger<ConsoleEmailService>.Instance));
 
         var demande1 = new DemandeInscriptionDto { ActiviteId = 10, NomComplet = "Tremblay Marie", Courriel = "marie@test.ca" };
         var demande2 = new DemandeInscriptionDto { ActiviteId = 10, NomComplet = "Roy Paul", Courriel = "paul@test.ca" };
 
         // Act
-        var res1 = await controller.JoinWaitlist(10, demande1);
-        var res2 = await controller.JoinWaitlist(10, demande2);
+        var res1 = await controller.RejoindreListeAttente(10, demande1);
+        var res2 = await controller.RejoindreListeAttente(10, demande2);
 
         // Assert
         var dto1 = Assert.IsType<ReponseListeAttenteDto>(((CreatedAtActionResult)res1).Value);
@@ -124,10 +124,10 @@ public class ListeAttenteTests
 
         // Inscription de Marie en liste d'attente
         var demandeMarie = new DemandeInscriptionDto { ActiviteId = 10, NomComplet = "Tremblay Marie", Courriel = "marie@test.ca" };
-        await controller.JoinWaitlist(10, demandeMarie);
+        await controller.RejoindreListeAttente(10, demandeMarie);
 
         // Act : Jean annule sa réservation confirmée (place libérée)
-        var resultAnnulation = await controller.CancelRegistration("jeton-jean-dupont");
+        var resultAnnulation = await controller.AnnulerInscription("jeton-jean-dupont");
 
         // Assert
         Assert.IsType<OkObjectResult>(resultAnnulation);
@@ -147,10 +147,10 @@ public class ListeAttenteTests
     }
 
     [Fact]
-    public async Task JoinWaitlist_CitoyenDejaInscrit_RetourneConflict()
+    public async Task RejoindreListeAttente_CitoyenDejaInscrit_RetourneConflict()
     {
         // Arrange
-        using var context = CreerContexte(nameof(JoinWaitlist_CitoyenDejaInscrit_RetourneConflict));
+        using var context = CreerContexte(nameof(RejoindreListeAttente_CitoyenDejaInscrit_RetourneConflict));
         var controller = new InscriptionsController(context);
 
         var demandeExistante = new DemandeInscriptionDto
@@ -161,7 +161,7 @@ public class ListeAttenteTests
         };
 
         // Act
-        var result = await controller.JoinWaitlist(10, demandeExistante);
+        var result = await controller.RejoindreListeAttente(10, demandeExistante);
 
         // Assert
         Assert.IsType<ConflictObjectResult>(result);

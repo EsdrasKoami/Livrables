@@ -1,0 +1,142 @@
+@using EngagementCitoyen.Web.Services
+@inject SessionStateService SessionState
+@inject IJSRuntime JSRuntime
+
+@if (DoitAfficher)
+{
+    <aside class="cookie-consent-overlay @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "")"
+           role="dialog"
+           aria-modal="false"
+           aria-labelledby="cookie-banner-title"
+           aria-describedby="cookie-banner-desc">
+        <div class="cookie-consent-card" role="document">
+            <div class="cookie-card-header">
+                <div class="cookie-title-wrap">
+                    <span class="cookie-icon-shield" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </span>
+                    <h3 id="cookie-banner-title" class="cookie-banner-heading">
+                        @(SessionState.EstAnglais 
+                            ? "Cookie Management & Privacy Protection (Law 25)" 
+                            : "Gestion des témoins (cookies) & Vie privée (Loi 25)")
+                    </h3>
+                </div>
+                @if (SessionState.ConsentementCookies != null)
+                {
+                    <button type="button" class="cookie-btn-close-x" @onclick="Fermer" aria-label="Fermer le panneau des témoins" title="Fermer">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                }
+            </div>
+
+            <p id="cookie-banner-desc" class="cookie-banner-body-text">
+                @(SessionState.EstAnglais
+                    ? "The City of Trois-Rivières uses strictly necessary cookies and local storage to preserve your accessibility preferences (high contrast, text size, dark mode) and language. In accordance with Quebec Law 25, no commercial advertising or third-party tracking cookies are deployed."
+                    : "La Ville de Trois-Rivières utilise des témoins strictement nécessaires afin de sauvegarder vos préférences d'accessibilité (contraste élevé, taille du texte, mode sombre) et votre langue de navigation. Conformément à la Loi 25 du Québec, aucun témoin publicitaire ou de pistage commercial tiers n'est utilisé.")
+            </p>
+
+            @if (_afficherDetails)
+            {
+                <div class="cookie-details-table-wrap" role="region" aria-label="@(SessionState.EstAnglais ? "Cookie breakdown" : "Détail des témoins municipaux")">
+                    <table class="cookie-details-table">
+                        <thead>
+                            <tr>
+                                <th>@(SessionState.EstAnglais ? "Cookie / Storage Key" : "Clé / Témoin")</th>
+                                <th>@(SessionState.EstAnglais ? "Purpose & Legal Basis (Law 25)" : "Finalité (Loi 25)")</th>
+                                <th>@(SessionState.EstAnglais ? "Category" : "Catégorie")</th>
+                                <th>@(SessionState.EstAnglais ? "Retention" : "Durée")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>v3r_contraste_eleve</code></td>
+                                <td>@(SessionState.EstAnglais ? "Saves WCAG AAA high-contrast accessibility preference for low-vision citizens" : "Mémorise le mode contraste élevé pour personnes malvoyantes (Norme WCAG AAA)")</td>
+                                <td><span class="cookie-badge-essentiel">@(SessionState.EstAnglais ? "Strictly Necessary" : "Strictement nécessaire")</span></td>
+                                <td>1 an</td>
+                            </tr>
+                            <tr>
+                                <td><code>v3r_taille_police</code></td>
+                                <td>@(SessionState.EstAnglais ? "Preserves text size zoom (normal, large, extra large) for seniors and vision comfort" : "Conserve la taille de texte adaptée (normal, grand, très grand) pour le confort visuel")</td>
+                                <td><span class="cookie-badge-essentiel">@(SessionState.EstAnglais ? "Strictly Necessary" : "Strictement nécessaire")</span></td>
+                                <td>1 an</td>
+                            </tr>
+                            <tr>
+                                <td><code>v3r_langue</code></td>
+                                <td>@(SessionState.EstAnglais ? "Remembers bilingual choice (French or English)" : "Conserve le choix de langue officiel (Français ou Anglais)")</td>
+                                <td><span class="cookie-badge-essentiel">@(SessionState.EstAnglais ? "Strictly Necessary" : "Strictement nécessaire")</span></td>
+                                <td>1 an</td>
+                            </tr>
+                            <tr>
+                                <td><code>v3r_mode_sombre</code></td>
+                                <td>@(SessionState.EstAnglais ? "Maintains light/dark theme preference" : "Maintient le mode sombre pour réduire l'éblouissement")</td>
+                                <td><span class="cookie-badge-essentiel">@(SessionState.EstAnglais ? "Strictly Necessary" : "Strictement nécessaire")</span></td>
+                                <td>1 an</td>
+                            </tr>
+                            <tr>
+                                <td><code>v3r_cookies_consent</code></td>
+                                <td>@(SessionState.EstAnglais ? "Logs your privacy and cookie choice under Law 25" : "Trace votre choix de consentement sous la Loi 25")</td>
+                                <td><span class="cookie-badge-essentiel">@(SessionState.EstAnglais ? "Strictly Necessary" : "Strictement nécessaire")</span></td>
+                                <td>1 an</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <div class="cookie-actions-row">
+                <button type="button" class="btn-cookie-accepter" @onclick="AccepterTout">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>@(SessionState.EstAnglais ? "Accept All" : "Tout accepter")</span>
+                </button>
+
+                <button type="button" class="btn-cookie-necessaires" @onclick="AccepterNecessaires">
+                    <span>@(SessionState.EstAnglais ? "Strictly Necessary Only" : "Strictement nécessaires uniquement")</span>
+                </button>
+
+                <button type="button" class="btn-cookie-details" @onclick="() => _afficherDetails = !_afficherDetails" aria-expanded="@(_afficherDetails ? "true" : "false")">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 5px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>@(_afficherDetails 
+                        ? (SessionState.EstAnglais ? "Hide Details" : "Masquer les détails") 
+                        : (SessionState.EstAnglais ? "View Cookie Details" : "Détails des témoins"))</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+}
+
+@code {
+    private bool _afficherDetails = false;
+
+    private bool DoitAfficher =>
+        SessionState.ConsentementCookies == null || SessionState.AfficherGestionnaireCookies;
+
+    private async Task AccepterTout()
+    {
+        await SessionState.EnregistrerConsentementCookiesAsync("tous", JSRuntime);
+        _afficherDetails = false;
+    }
+
+    private async Task AccepterNecessaires()
+    {
+        await SessionState.EnregistrerConsentementCookiesAsync("necessaires", JSRuntime);
+        _afficherDetails = false;
+    }
+
+    private void Fermer()
+    {
+        SessionState.FermerGestionnaireCookies();
+        _afficherDetails = false;
+    }
+}
+

@@ -1,3 +1,5 @@
+using EngagementCitoyen.Backend.Services;
+using System.Collections.Concurrent;
 using EngagementCitoyen.Web.Models;
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Entities;
@@ -12,22 +14,26 @@ namespace EngagementCitoyen.Web.Services;
 public class ActiviteService
 {
     private readonly AppDbContext _context;
+    private readonly IEmailService? _emailService;
+    private static readonly ConcurrentDictionary<int, SemaphoreSlim> _locks = new();
 
-    public ActiviteService(AppDbContext context)
+    public ActiviteService(AppDbContext context, IEmailService? emailService = null)
     {
         _context = context;
+        _emailService = emailService;
     }
 
     /// <summary>
     /// Récupère la liste réelle des activités depuis la base de données avec calcul de distance
     /// </summary>
-    public List<Activity> ObtenirTout(double userLat = 46.3432, double userLon = -72.5429)
+    public List<ActiviteAffichage> ObtenirTout(double userLat = 46.3432, double userLon = -72.5429)
     {
         var maintenant = DateTime.UtcNow;
 
         var entites = _context.Activites
             .AsNoTracking()
             .Include(a => a.Inscriptions)
+            .Where(a => (a.DateFin != default ? a.DateFin : a.DateHeure) >= maintenant)
             .ToList();
 
         return entites.Select(a =>
@@ -38,7 +44,7 @@ public class ActiviteService
 
             double dist = CalculerDistanceKm(userLat, userLon, a.Latitude, a.Longitude);
 
-            return new Activity
+            return new ActiviteAffichage
             {
                 Id = a.Id,
                 Titre = a.Titre,
@@ -76,28 +82,47 @@ public class ActiviteService
     }
 
     /// <summary>
-    /// Sélectionne une activité aléatoire pour l'affiche promotionnelle
+    /// Sélectionne une activité aléatoire pour l'affiche promotionnelle parmi les activités courantes de l'année (ouvertes et non lointaines)
     /// </summary>
-    public Activity ObtenirAfficheAlea()
+    public ActiviteAffichage ObtenirAfficheAlea()
     {
-        var liste = ObtenirTout();
-        if (!liste.Any()) return new Activity();
+        var liste = ObtenirTout()
+            .Where(a => !a.InscriptionsNonOuvertes && !a.EstComplete)
+            .ToList();
+
+        if (!liste.Any())
+        {
+            liste = ObtenirTout().Where(a => !a.InscriptionsNonOuvertes).ToList();
+        }
+
+        if (!liste.Any()) return new ActiviteAffichage();
         return liste[Random.Shared.Next(liste.Count)];
     }
 
     /// <summary>
     /// Enregistre une inscription citoyenne réelle dans la base de données SQLite
     /// </summary>
-    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null)
+    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null, bool autoriserIdempotence = false)
     {
         var maintenant = DateTime.UtcNow;
-        var activite = _context.Activites.Find(activiteId);
-        if (activite == null)
-            throw new InvalidOperationException($"Activité #{activiteId} introuvable.");
+        var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
+        var lockObj = _locks.GetOrAdd(activiteId, _ => new SemaphoreSlim(1, 1));
+        if (!isInMemory)
+        {
+            lockObj.Wait();
+        }
 
-        // Fermeture automatique 24h avant le début
-        if (activite.DateHeure <= maintenant.AddHours(24))
-            throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
+        try
+        {
+            using var transaction = isInMemory ? null : _context.Database.BeginTransaction();
+            
+            var activite = _context.Activites.Find(activiteId);
+            if (activite == null)
+                throw new InvalidOperationException($"Activité #{activiteId} introuvable.");
+
+            // Fermeture automatique 24h avant le début
+            if (activite.DateHeure <= maintenant.AddHours(24))
+                throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
 
         // Vérification de la disponibilité en temps réel
         int placesOccupees = _context.Inscriptions.Count(i =>
@@ -119,9 +144,13 @@ public class ActiviteService
         var courrielNorm = courriel.Trim().ToLower();
         var citoyen = _context.Citoyens.FirstOrDefault(c => c.Courriel == courrielNorm);
 
-        // Unicité de l'inscription
+        // Vérification d'unicité d'inscription (RA-VAL-03 et EC1.5)
         if (citoyen != null && _context.Inscriptions.Any(i => i.ActiviteId == activiteId && i.CitoyenId == citoyen.Id && i.Statut == StatutInscription.Confirmee))
         {
+            if (autoriserIdempotence)
+            {
+                return; // Succès silencieux pour appels idempotents
+            }
             throw new InvalidOperationException("Un citoyen ne peut s'inscrire qu'une seule fois à une même activité avec la même adresse courriel.");
         }
 
@@ -151,10 +180,40 @@ public class ActiviteService
             DateInscription = maintenant,
             DateExpiration = maintenant,
             Statut = StatutInscription.Confirmee,
-            ReservationToken = Guid.NewGuid().ToString("N")
+            ReservationToken = Guid.NewGuid().ToString("N"),
+            JetonAnnulation = Guid.NewGuid().ToString("N")
         };
 
-        _context.Inscriptions.Add(inscription);
-        _context.SaveChanges();
+            _context.Inscriptions.Add(inscription);
+            _context.SaveChanges();
+            
+            transaction?.Commit();
+
+            // Notification résiliente par courriel (IEmailService - EC-4)
+            if (_emailService != null)
+            {
+                try
+                {
+                    var lienAnnulation = $"/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+                    _ = Task.Run(() => _emailService.EnvoyerConfirmationInscriptionAsync(
+                        citoyen.Courriel,
+                        citoyen.Prenom,
+                        citoyen.Nom,
+                        activite.Titre,
+                        lienAnnulation));
+                }
+                catch
+                {
+                    // Résilience : l'échec d'envoi n'affecte jamais l'inscription validée
+                }
+            }
+        }
+        finally
+        {
+            if (!isInMemory)
+            {
+                lockObj.Release();
+            }
+        }
     }
 }

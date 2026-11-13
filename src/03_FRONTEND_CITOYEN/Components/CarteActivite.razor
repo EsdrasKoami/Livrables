@@ -1,65 +1,161 @@
 @using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@inject SessionStateService SessionState
 
-<article class="carte">
-    <div class="carte-img-container">
-        <img src="@Activite.ImageUrl" alt="@Activite.Titre" class="carte-img" />
+<article class="carte @(Activite.InscriptionsNonOuvertes ? "carte-lointaine" : "")" role="article" aria-labelledby="titre-act-@Activite.Id">
+    <header class="carte-img-container">
+        <img src="@Activite.ImageUrl"
+             alt="@(SessionState.EstAnglais ? $"Photo of {Activite.ObtenirTitre(true)}" : $"Photo illustrant l'activité {Activite.ObtenirTitre(false)}")"
+             class="carte-img" />
         @if (LocalisationPartagee && Activite.DistanceKm <= 15)
         {
-            <span class="badge-en-haut-proximite">À proximité</span>
+            <span class="badge-en-haut-proximite" role="status" aria-label="@(SessionState.EstAnglais ? "Activity nearby your location" : "Activité à proximité de votre localisation")">
+                @(SessionState.EstAnglais ? "Nearby" : "À proximité")
+            </span>
         }
-    </div>
+    </header>
 
     <div class="carte-corps">
         <div class="tags-distance-ligne">
-            <div class="tags">
-                @foreach (var t in Activite.Tags)
+            <div class="tags" role="list" aria-label="@(SessionState.EstAnglais ? "Categories" : "Thématiques de l'activité")">
+                @foreach (var t in Activite.ObtenirTags(SessionState.EstAnglais))
                 {
-                    <span class="tag">@t</span>
+                    <span class="tag" role="listitem">@t</span>
                 }
             </div>
         </div>
 
         <div class="titre-ligne">
-            <h3>@Activite.Titre</h3>
+            <h3 id="titre-act-@Activite.Id">@Activite.ObtenirTitre(SessionState.EstAnglais)</h3>
             <div class="places">
                 @if (Activite.EstComplete)
                 {
-                    <span class="badge-complet">COMPLET</span>
+                    <span class="badge-complet" role="status" aria-label="@(SessionState.EstAnglais ? $"Activity full (0/{Activite.CapaciteMax})" : $"Activité complète (0/{Activite.CapaciteMax})")">
+                        @(SessionState.EstAnglais ? $"FULL (0/{Activite.CapaciteMax})" : $"COMPLET (0/{Activite.CapaciteMax})")
+                    </span>
                 }
                 else
                 {
-                    <span class="dispo">@Activite.PlacesRestantes</span>
-                    <span class="total">/ @Activite.CapaciteMax</span>
-                    <small>places dispo.</small>
+                    <span class="places-wrap" aria-label="@(SessionState.EstAnglais ? $"{Activite.PlacesRestantes} available spots out of {Activite.CapaciteMax}" : $"{Activite.PlacesRestantes} places disponibles sur {Activite.CapaciteMax}")">
+                        <span class="dispo" aria-hidden="true">@Activite.PlacesRestantes</span>
+                        <span class="total" aria-hidden="true">/ @Activite.CapaciteMax</span>
+                        <small aria-hidden="true">@(SessionState.EstAnglais ? (Activite.PlacesRestantes <= 1 ? "spot available" : "spots available") : (Activite.PlacesRestantes <= 1 ? "place libre" : "places libres"))</small>
+                    </span>
                 }
             </div>
         </div>
 
         <div class="info-ligne">
-            <strong>Date :</strong> <span>@Activite.PlageHoraireTexte</span>
+            <svg class="info-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>@Activite.ObtenirPlageHoraire(SessionState.EstAnglais)</span>
         </div>
 
         <div class="info-ligne">
-            <strong>Lieu :</strong> <span>@Activite.Adresse</span>
+            <svg class="info-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>@Activite.Adresse</span>
         </div>
 
-        <div class="actions">
-            <button type="button" class="btn-secondaire" @onclick="() => OnDetails.InvokeAsync(Activite)">
-                En savoir plus
-            </button>
+        <footer class="actions">
             <button type="button"
-                    class="btn-primaire"
-                    disabled="@Activite.EstComplete"
-                    @onclick="() => OnInscription.InvokeAsync(Activite)">
-                S'inscrire
+                    class="btn-secondaire"
+                    aria-label="@(SessionState.EstAnglais ? $"Learn more about {Activite.ObtenirTitre(true)}" : $"En savoir plus sur l'activité {Activite.ObtenirTitre(false)}")"
+                    @onclick="() => OnDetails.InvokeAsync(Activite)">
+                @(SessionState.EstAnglais ? "Learn more" : "En savoir plus")
             </button>
-        </div>
+            @if (Activite.InscriptionsNonOuvertes)
+            {
+                <div class="calendar-picker-wrapper">
+                    <button type="button"
+                            class="btn-agenda-carte"
+                            @onclick="BasculerMenuCalendrier"
+                            aria-expanded="@_afficherMenuCalendrier"
+                            aria-haspopup="true"
+                            aria-label="@(SessionState.EstAnglais ? $"Add {Activite.ObtenirTitre(true)} to calendar" : $"Ajouter {Activite.ObtenirTitre(false)} à l'agenda")"
+                            title="@(SessionState.EstAnglais ? "Add to calendar (Google, Outlook, Apple .ics)" : "Ajouter à l'agenda (Google, Outlook, Apple .ics)")">
+                        <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span>@(SessionState.EstAnglais ? "Add to calendar" : "Ajouter à l'agenda")</span>
+                        <span style="font-size: 0.75rem; margin-left: 3px;" aria-hidden="true">▾</span>
+                    </button>
+
+                    @if (_afficherMenuCalendrier)
+                    {
+                        <div class="calendar-dropdown-menu" role="menu">
+                            <a href="@CalendrierHelper.GenererUrlGoogleCalendar(Activite, SessionState.EstAnglais)"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               role="menuitem"
+                               class="calendar-dropdown-item"
+                               @onclick="() => _afficherMenuCalendrier = false">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Google Agenda
+                            </a>
+                            <a href="@CalendrierHelper.GenererUrlOutlook(Activite, SessionState.EstAnglais)"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               role="menuitem"
+                               class="calendar-dropdown-item"
+                               @onclick="() => _afficherMenuCalendrier = false">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Outlook
+                            </a>
+                            <a href="@CalendrierHelper.GenererUrlIcs(Activite.Id)"
+                               download="activite-@(Activite.Id).ics"
+                               role="menuitem"
+                               class="calendar-dropdown-item"
+                               @onclick="() => _afficherMenuCalendrier = false">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                Apple / .ICS
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+            else if (Activite.EstComplete)
+            {
+                <button type="button"
+                        class="btn-primaire btn-disabled"
+                        disabled
+                        aria-disabled="true"
+                        aria-label="@(SessionState.EstAnglais ? $"Activity {Activite.ObtenirTitre(true)} is full" : $"Activité {Activite.ObtenirTitre(false)} complète, aucune inscription possible")">
+                    @(SessionState.EstAnglais ? "Full" : "Complet")
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        class="btn-primaire"
+                        aria-label="@(SessionState.EstAnglais ? $"Register for {Activite.ObtenirTitre(true)}" : $"S'inscrire à l'activité {Activite.ObtenirTitre(false)}")"
+                        @onclick="() => OnInscription.InvokeAsync(Activite)">
+                    @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                </button>
+            }
+        </footer>
     </div>
 </article>
 
 @code {
-    [Parameter] public Activity Activite { get; set; } = new();
+    [Parameter] public ActiviteAffichage Activite { get; set; } = new();
     [Parameter] public bool LocalisationPartagee { get; set; } = false;
-    [Parameter] public EventCallback<Activity> OnDetails { get; set; }
-    [Parameter] public EventCallback<Activity> OnInscription { get; set; }
+    [Parameter] public EventCallback<ActiviteAffichage> OnDetails { get; set; }
+    [Parameter] public EventCallback<ActiviteAffichage> OnInscription { get; set; }
+
+    private bool _afficherMenuCalendrier = false;
+
+    private void BasculerMenuCalendrier()
+    {
+        _afficherMenuCalendrier = !_afficherMenuCalendrier;
+    }
 }

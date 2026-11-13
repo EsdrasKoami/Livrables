@@ -37,7 +37,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(typeof(ReservationTemporaireDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> HoldSeat(int id)
+    public async Task<IActionResult> ReserverPlace(int id)
     {
         var activite = await _context.Activites
             .AsNoTracking()
@@ -93,7 +93,7 @@ public class InscriptionsController : ControllerBase
             Message = "Place réservée temporairement pour 10 minutes. Veuillez compléter le formulaire."
         };
 
-        return CreatedAtAction(nameof(GetById), new { id = hold.Id }, response);
+        return CreatedAtAction(nameof(ObtenirParId), new { id = hold.Id }, response);
     }
 
     // POST: api/inscriptions/confirmer (ou api/registrations/confirm)
@@ -105,7 +105,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status408RequestTimeout)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> ConfirmRegistration([FromBody] ConfirmationInscriptionDto request)
+    public async Task<IActionResult> ConfirmerInscription([FromBody] ConfirmationInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -240,7 +240,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> RegisterDirect([FromBody] DemandeInscriptionDto request)
+    public async Task<IActionResult> InscrireDirectement([FromBody] DemandeInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -364,14 +364,14 @@ public class InscriptionsController : ControllerBase
             Message = "Inscription confirmée avec succès."
         };
 
-        return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
+        return CreatedAtAction(nameof(ObtenirParId), new { id = inscription.Id }, response);
     }
 
     // GET: api/inscriptions/5 (ou api/registrations/5)
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<IActionResult> ObtenirParId(int id)
     {
         var inscription = await _context.Inscriptions
             .AsNoTracking()
@@ -403,11 +403,10 @@ public class InscriptionsController : ControllerBase
         return Ok(response);
     }
 
-    // GET: api/inscriptions/activite/5 (ou api/registrations/activity/5)
+    // GET: api/inscriptions/activite/5 (ou api/registrations/ActiviteAffichage/5)
     [HttpGet("activite/{activiteId:int}")]
-    [HttpGet("activity/{activiteId:int}")]
     [ProducesResponseType(typeof(List<ReponseInscriptionDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetByActivity(int activiteId)
+    public async Task<IActionResult> ObtenirParActivite(int activiteId)
     {
         var inscriptions = await _context.Inscriptions
             .AsNoTracking()
@@ -442,7 +441,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> CancelRegistration(string jetonAnnulation)
+    public async Task<IActionResult> AnnulerInscription(string jetonAnnulation)
     {
         if (string.IsNullOrWhiteSpace(jetonAnnulation))
         {
@@ -526,7 +525,7 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> JoinWaitlist(int id, [FromBody] DemandeInscriptionDto request)
+    public async Task<IActionResult> RejoindreListeAttente(int id, [FromBody] DemandeInscriptionDto request)
     {
         if (!ModelState.IsValid)
         {
@@ -616,6 +615,6 @@ public class InscriptionsController : ControllerBase
             Message = $"Vous avez été ajouté à la liste d'attente en position #{position}. Vous serez notifié dès qu'une place se libère."
         };
 
-        return CreatedAtAction(nameof(GetById), new { id = inscription.Id }, response);
+        return CreatedAtAction(nameof(ObtenirParId), new { id = inscription.Id }, response);
     }
 }

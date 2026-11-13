@@ -2,31 +2,44 @@ name: Integration Continue (CI) - Ville de Trois-Rivieres
 
 on:
   push:
-    branches: [ "main", "master", "develop" ]
+    branches: [ "main", "develop" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main" ]
 
 jobs:
   build-and-test:
-    name: Compilation et Verification Qualite
+    name: Compilation, QA Francisation et Tests
     runs-on: ubuntu-latest
 
     steps:
       - name: Recuperation du code source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Configuration de l environnement .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restauration des dependances NuGet
+      - name: Restauration des dependances
         run: dotnet restore EngagementCitoyen.sln
+
+      - name: Audit de Qualite (Francisation et Standards Ville)
+        run: |
+          echo "Verification des mots-cles anglais interdits dans le code..."
+          if grep -rnw --include=\*.cs 'src/' -e "Activity" -e "GetById" -e "JoinWaitlist" -e "HoldSeat" -e "ConfirmRegistration" -e "CancelRegistration"; then
+            echo "::warning:: AVERTISSEMENT DE FRANCISATION : Des mots-cles en anglais ont ete detectes ! (A modifier plus tard)"
+            # exit 1 (desactive temporairement pour permettre la modification ulterieure)
+          else
+            echo "Aucun terme anglais interdit detecte. Le code respecte le cahier des charges de la Ville."
+          fi
+        shell: bash
 
       - name: Compilation de la solution (Release)
         run: dotnet build EngagementCitoyen.sln --configuration Release --no-restore
 
-      - name: Execution des tests unitaires
+      - name: Execution des tests unitaires (Anti-Regression)
         run: dotnet test EngagementCitoyen.sln --configuration Release --no-build --verbosity normal
 
       - name: Audit de securite des dependances

@@ -23,6 +23,9 @@ namespace EngagementCitoyen.Backend.DTOs
 
         // Fermeture automatique 24 heures avant le début
         public bool InscriptionsFermees { get; set; }
+
+        // Inscriptions non encore ouvertes (+ de 60 jours ou édition future)
+        public bool InscriptionsNonOuvertes => DateHeure > DateTime.UtcNow.AddDays(60);
     }
 }
 

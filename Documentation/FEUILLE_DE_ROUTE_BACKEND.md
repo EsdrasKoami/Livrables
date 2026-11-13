@@ -91,14 +91,15 @@
 
 ## 🤝 3. Intégrations & Soutien aux Coéquipiers
 
-- [ ] **Export CSV (Module 4 - Jeremy) :**
-  - Implémenter l'interface `ICsvService` dans `src/04_ADMIN_ET_INTEGRATIONS/Exports/CsvExportService.cs`.
-  - Exporter uniquement `Nom;Prenom` (ou pseudonymisé conforme Loi 25).
-- [ ] **Liaison Connexion Admin (Module 3 & 4) :**
-  - Créer l'endpoint API de validation des identifiants `POST /api/admin/connexion`.
-  - Valider le hash de mot de passe face à la table `Utilisateurs`.
-- [ ] **Nettoyage du dossier fantôme `tests/` :**
-  - Supprimer le projet obsolète ciblant .NET 9 dans `tests/EngagementCitoyen.Tests` pour ne garder que la suite propre et officielle dans `src/05_TESTS/`.
+- [x] **Export CSV (Module 4 - Jeremy) :**
+  - Implémenter l'interface ICsvService dans src/04_ADMIN_ET_INTEGRATIONS/Services/CsvService.cs.
+  - Exporter uniquement Nom;Prenom (pseudonymisé conforme Loi 25, encodage UTF-8 BOM pour Excel et respect RFC 4180).
+  - 5 tests unitaires automatisés validant la conformité et la sécurité des données.
+- [x] **Liaison Connexion Admin (Module 3 & 4) :**
+  - Validation des identifiants et rôles via ServiceAuthentificationAdmin avec PasswordHasher<Utilisateur>.
+  - Interface Blazor fluide (ConnexionAdmin.razor), session sécurisée (SessionAdminService) et dashboard interactif (AdminDashboard.razor).
+- [x] **Nettoyage du dossier fantôme 	ests/ :**
+  - Dossier obsolète .NET 9 supprimé ; suite de tests unifiée dans src/05_TESTS/EngagementCitoyen.Tests/ avec cible native ARM64.
 
 ---
 
@@ -115,3 +116,7 @@
 | *2026-10-07* | Boîte à idées & Vote citoyen (Démocratie participative) | ✅ Fait (103 tests) | Esdras |
 
 
+| *2026-10-29* | Implémentation ICsvService (Loi 25, UTF-8 BOM Excel, RFC 4180) | ✅ Fait (103 tests) | Esdras |
+| *2026-10-29* | Intégration IEmailService, duplicate check et annulation citoyenne | ✅ Fait (106 tests) | Esdras |
+| *2026-10-29* | Modernisation Mobile UX & Dashboard Admin avec export 1-clic | ✅ Fait | Esdras |
+| *2026-10-29* | Validation intégrale de la grille d'acceptation EC-1 à EC-4 | ✅ Fait (100%) | Esdras |

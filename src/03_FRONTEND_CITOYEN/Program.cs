@@ -1,9 +1,12 @@
+using EngagementCitoyen.Backend.Services;
+using EngagementCitoyen.Admin.Services;
 using EngagementCitoyen.Web.Components;
 using EngagementCitoyen.Web.Services;
 using Microsoft.EntityFrameworkCore;
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Seed;
 using EngagementCitoyen.Backend.BackgroundJobs;
+using EngagementCitoyen.Web.Admin.Services;
 
 using EngagementCitoyen.Frontend.Services;
 using Microsoft.AspNetCore.Components;
@@ -35,7 +38,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<SessionStateService>();
-builder.Services.AddScoped<EngagementCitoyen.Backend.Services.IEmailService, EngagementCitoyen.Admin.Services.ConsoleEmailService>();
+builder.Services.AddScoped<ServiceAuthentificationAdmin>();
+builder.Services.AddScoped<SessionAdminService>();
+builder.Services.AddScoped<ServiceAdminActivites>();
+builder.Services.AddScoped<IEmailService, ConsoleEmailService>();
+builder.Services.AddScoped<ICsvService, CsvService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique
 builder.Services.AddScoped(sp =>
@@ -49,6 +56,7 @@ builder.Services.AddScoped<ActiviteApiClient>();
 // Tâches de fond : Nettoyage automatique des réservations et Conformité Loi 25
 builder.Services.AddHostedService<TacheNettoyageReservations>();
 builder.Services.AddHostedService<TacheRetentionLoi25>();
+
 
 var app = builder.Build();
 
