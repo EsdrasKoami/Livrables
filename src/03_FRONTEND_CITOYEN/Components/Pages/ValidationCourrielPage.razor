@@ -79,22 +79,48 @@
                         </div>
                     </div>
 
+                    
                     <!-- Options d'agenda -->
                     <div style="margin: 20px 0; text-align: center;">
-                        <p style="font-weight: 600; margin-bottom: 10px;">Ajouter à mon agenda personnel :</p>
+                        <p style="font-weight: 600; margin-bottom: 10px;">
+                            Ajouter à mon agenda personnel :
+                        </p>
+
                         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                            <a href="@CalendrierHelper.GenererUrlGoogleCalendar(_inscription.Activite.Titre, _inscription.Activite.Description, _inscription.Activite.Lieu, _inscription.Activite.DateHeure, _inscription.Activite.DateFin)"
-                               target="_blank" rel="noopener noreferrer"
+                            <a href="@(CalendrierHelper.GenererUrlGoogleCalendar(
+                                        new ActiviteAffichage
+                                        {
+                                            Titre = _inscription.Activite.Titre,
+                                            Description = _inscription.Activite.Description,
+                                            Date = _inscription.Activite.DateHeure,
+                                            DateFin = _inscription.Activite.DateFin,
+                                            Adresse = _inscription.Activite.Lieu
+                                        },
+                                        SessionState.EstAnglais))"
+                               target="_blank"
+                               rel="noopener noreferrer"
                                class="btn-agenda btn-google"
                                style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: #1e293b; font-weight: 600;">
                                 📅 Google Agenda
                             </a>
-                            <a href="@CalendrierHelper.GenererUrlOutlook(_inscription.Activite.Titre, _inscription.Activite.Description, _inscription.Activite.Lieu, _inscription.Activite.DateHeure, _inscription.Activite.DateFin)"
-                               target="_blank" rel="noopener noreferrer"
+
+                            <a href="@(CalendrierHelper.GenererUrlOutlook(
+                                        new ActiviteAffichage
+                                        {
+                                            Titre = _inscription.Activite.Titre,
+                                            Description = _inscription.Activite.Description,
+                                            Date = _inscription.Activite.DateHeure,
+                                            DateFin = _inscription.Activite.DateFin,
+                                            Adresse = _inscription.Activite.Lieu
+                                        },
+                                        SessionState.EstAnglais))"
+                               target="_blank"
+                               rel="noopener noreferrer"
                                class="btn-agenda btn-outlook"
                                style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: #1e293b; font-weight: 600;">
                                 📅 Outlook
                             </a>
+
                         </div>
                     </div>
 
