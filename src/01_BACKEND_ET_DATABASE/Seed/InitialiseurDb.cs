@@ -29,6 +29,9 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
+        // Toujours garantir que les 3 comptes de test (Admin, Gestionnaire, Modérateur) existent
+        AssurerUtilisateurs(context);
+
         // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée), on ne réinsère pas
         if (context.Activites.Count() >= 16 && 
             context.Activites.Any(a => a.Titre.Contains("FestiVoix")) &&
@@ -98,208 +101,194 @@ public static class InitialiseurDb
                 Description = "Découvertes littéraires animées pour les 4 à 10 ans et leurs parents. Rencontre avec des auteurs jeunesse de la Mauricie.",
                 DateDebut = DateTime.UtcNow.AddDays(14).Date.AddHours(10),
                 DateFin = DateTime.UtcNow.AddDays(14).Date.AddHours(12),
-                Adresse = "Bibliothèque Gatien-Lapointe, 520 Rue Cécile, Trois-Rivières",
-                CapaciteMax = 35,
-                ImageUrl = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80",
-                Tags = "Bibliothèques,Famille,Jeunesse",
-                Latitude = 46.3530,
-                Longitude = -72.5620,
-                MaterielRequis = null
-            },
-            new Activite
-            {
-                Titre = "Midi-conférence Innovation et Gens d'affaires",
-                Description = "Panel sur la transition verte des PME trifluviennes et opportunités de maillage d'affaires au District 55.",
-                DateDebut = DateTime.UtcNow.AddDays(18).Date.AddHours(11).AddMinutes(30),
-                DateFin = DateTime.UtcNow.AddDays(18).Date.AddHours(14),
-                Adresse = "Centre d'événements, 1620 Rue Notre-Dame Centre, Trois-Rivières",
-                CapaciteMax = 80,
-                ImageUrl = "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80",
-                Tags = "Développement économique,Affaires,Conférence",
-                Latitude = 46.3440,
-                Longitude = -72.5410,
-                MaterielRequis = null
-            },
-            new Activite
-            {
-                Titre = "Grand Festival Sonore Trifluvien",
-                Description = "Trois scènes extérieures en plein cœur du quartier historique. Concerts pop-rock, jazz et musiques du monde.",
-                DateDebut = DateTime.UtcNow.AddDays(25).Date.AddHours(17),
-                DateFin = DateTime.UtcNow.AddDays(25).Date.AddHours(23),
-                Adresse = "Parc Portuaire, Rue du Fleuve, Trois-Rivières",
-                CapaciteMax = 300,
-                ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
-                Tags = "Festivals et événements,Culture,Grand public",
-                Latitude = 46.3421,
-                Longitude = -72.5385,
-                MaterielRequis = null
-            },
-            new Activite
-            {
-                Titre = "Initiation au Kayak et Planche à Pagaie",
-                Description = "Découvrez la rivière Saint-Maurice lors d'un circuit encadré par des moniteurs certifiés. Matériel et gilets de sauvetage inclus.",
-                DateDebut = DateTime.UtcNow.AddDays(28).Date.AddHours(10),
-                DateFin = DateTime.UtcNow.AddDays(28).Date.AddHours(13),
-                Adresse = "Île Saint-Quentin, Trois-Rivières",
+                Adresse = "Bibliothèque Gatien-Lapointe, 1225 Place de l'Hôtel-de-Ville, Trois-Rivières",
                 CapaciteMax = 25,
-                ImageUrl = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
-                Tags = "Sport,Plein air,Nautique",
-                Latitude = 46.3550,
-                Longitude = -72.5250,
-                MaterielRequis = "Maillot de bain ou vêtements de sport séchant rapidement, serviette, crème solaire, souliers d'eau ou vieilles espadrilles (veste de sauvetage fournie sur place)."
-            },
-            new Activite
-            {
-                Titre = "Atelier Poterie et Céramique Mauricienne",
-                Description = "Création manuelle guidée par une artisane locale : tournage, modelage et glaçage de bols en terre cuite.",
-                DateDebut = DateTime.UtcNow.AddDays(32).Date.AddHours(14),
-                DateFin = DateTime.UtcNow.AddDays(32).Date.AddHours(17),
-                Adresse = "Atelier des Métiers d'Art, 1425 Place de l'Hôtel-de-Ville",
-                CapaciteMax = 12,
-                ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Artisanat,Créativité",
-                Latitude = 46.3432,
-                Longitude = -72.5429,
-                MaterielRequis = "Tablier ou vieux vêtements ne craignant pas l'argile, petite serviette à main."
-            },
-            new Activite
-            {
-                Titre = "Consultation Citoyenne : Le Cœur Urbain de Demain",
-                Description = "Venez partager vos idées pour l'aménagement des pistes cyclables, des îlots de fraîcheur et des espaces piétons.",
-                DateDebut = DateTime.UtcNow.AddDays(35).Date.AddHours(18).AddMinutes(30),
-                DateFin = DateTime.UtcNow.AddDays(35).Date.AddHours(21),
-                Adresse = "Salle du Conseil, Hôtel de Ville, Trois-Rivières",
-                CapaciteMax = 100,
-                ImageUrl = "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80",
-                Tags = "Participation publique,Urbanisme,Vie communautaire",
-                Latitude = 46.3432,
-                Longitude = -72.5429,
+                ImageUrl = "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=80",
+                Tags = "Jeunesse,Famille,Lecture",
+                Latitude = 46.3425,
+                Longitude = -72.5440,
                 MaterielRequis = null
             },
             new Activite
             {
-                Titre = "Fête des lumières et concert au Sanctuaire",
-                Description = "Illuminations féériques et concert d'orgue et violon au bord de l'eau. Visite guidée nocturne des jardins.",
-                DateDebut = DateTime.UtcNow.AddDays(15).Date.AddHours(19).AddMinutes(30),
-                DateFin = DateTime.UtcNow.AddDays(15).Date.AddHours(22),
-                Adresse = "Sanctuaire Notre-Dame-du-Cap, 626 Rue Notre-Dame Est, Cap-de-la-Madeleine",
-                CapaciteMax = 200,
-                ImageUrl = "https://images.unsplash.com/photo-1519751138087-5bf79df62d5b?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Festivals et événements,Patrimoine",
-                Latitude = 46.3688,
-                Longitude = -72.4975,
-                MaterielRequis = null
-            },
-            new Activite
-            {
-                Titre = "Randonnée historique et contes au Moulin Seigneurial",
-                Description = "Parcours pédestre d'interprétation dans la forêt seigneuriale suivi d'une dégustation de pain artisanal cuit au four d'époque.",
-                DateDebut = DateTime.UtcNow.AddDays(20).Date.AddHours(13).AddMinutes(30),
-                DateFin = DateTime.UtcNow.AddDays(20).Date.AddHours(16).AddMinutes(30),
-                Adresse = "Moulin seigneurial, 10500 Chemin Sainte-Marguerite, Pointe-du-Lac",
-                CapaciteMax = 45,
-                ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Plein air,Vie communautaire",
-                Latitude = 46.2890,
-                Longitude = -72.6840,
-                MaterielRequis = "Souliers ou bottes de marche confortables, chasse-moustiques, bouteille d'eau."
-            },
-            new Activite
-            {
-                Titre = "Circuit d'escalade et découverte à la Cité de l'Énergie",
-                Description = "Journée aventure famille et ados : tyrolienne panoramique et ateliers interactifs sur les sciences et l'hydroélectricité.",
-                DateDebut = DateTime.UtcNow.AddDays(22).Date.AddHours(10),
-                DateFin = DateTime.UtcNow.AddDays(22).Date.AddHours(16),
-                Adresse = "Cité de l'Énergie, 1000 Avenue de la Cité de l'Énergie, Shawinigan",
+                Titre = "Consultation citoyenne : Le Cœur Urbain de Demain",
+                Description = "Forum ouvert et tables rondes citoyennes sur le plan d'aménagement urbain et les pistes cyclables du centre-ville. Venez faire entendre votre voix.",
+                DateDebut = DateTime.UtcNow.AddDays(18).Date.AddHours(18).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(18).Date.AddHours(21),
+                Adresse = "Hôtel de Ville de Trois-Rivières, 1325 Place de l'Hôtel-de-Ville, Trois-Rivières",
                 CapaciteMax = 60,
-                ImageUrl = "https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=900&q=80",
-                Tags = "Sport,Famille,Développement économique",
-                Latitude = 46.5380,
-                Longitude = -72.7530,
-                MaterielRequis = "Chaussures de sport fermées (espadrilles obligatoires pour l'escalade), vêtements souples et confortables."
+                ImageUrl = "https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=900&q=80",
+                Tags = "Politique municipale,Consultation,Urbanisme",
+                Latitude = 46.3432,
+                Longitude = -72.5429,
+                MaterielRequis = "Bloc-notes et stylo (documents de consultation fournis sur place)."
+            },
+            new Activite
+            {
+                Titre = "Course familiale et marche santé au Parc de l'Île Saint-Quentin",
+                Description = "Événement sportif intergénérationnel (boucles de 1 km, 3 km et 5 km). Médailles pour tous les jeunes participants et collations locales offertes à l'arrivée.",
+                DateDebut = DateTime.UtcNow.AddDays(21).Date.AddHours(9),
+                DateFin = DateTime.UtcNow.AddDays(21).Date.AddHours(12),
+                Adresse = "Île Saint-Quentin, 10 Place Saint-Quentin, Trois-Rivières",
+                CapaciteMax = 120,
+                ImageUrl = "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sports et loisirs,Santé,Plein air",
+                Latitude = 46.3530,
+                Longitude = -72.5180,
+                MaterielRequis = "Chaussures de course ou de marche adaptées, tenue sportive selon la météo et gourde d'eau."
             },
             new Activite
             {
                 Titre = "Safari photo et observation de la faune boréale",
-                Description = "Excursion guidée par un naturaliste au cœur de la forêt laurentienne : observation des oiseaux migrateurs et du castor.",
-                DateDebut = DateTime.UtcNow.AddDays(30).Date.AddHours(8).AddMinutes(30),
-                DateFin = DateTime.UtcNow.AddDays(30).Date.AddHours(14),
+                Description = "Excursion guidée avec un naturaliste et photographe professionnel à la découverte de la biodiversité des tourbières et forêts du parc national.",
+                DateDebut = DateTime.UtcNow.AddDays(15).Date.AddHours(8),
+                DateFin = DateTime.UtcNow.AddDays(15).Date.AddHours(12),
                 Adresse = "Parc national de la Mauricie, Secteur Saint-Jean-des-Piles",
                 CapaciteMax = 30,
-                ImageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
-                Tags = "Environnement,Plein air,Faune",
-                Latitude = 46.7450,
-                Longitude = -72.7750,
-                MaterielRequis = "Appareil photo ou téléphone intelligent, jumelles d'observation (optionnel), bottes de randonnée, imperméable et collation légère."
-            },
-            new Activite
-            {
-                Titre = "Défilé de Noël et Féerie hivernale",
-                Description = "Grande célébration hivernale annuelle illuminant le centre-ville historique de Trois-Rivières. Chants traditionnels, chars allégoriques et chocolat chaud offert aux familles.",
-                DateDebut = DateTime.UtcNow.AddDays(75).Date.AddHours(18),
-                DateFin = DateTime.UtcNow.AddDays(75).Date.AddHours(21).AddMinutes(30),
-                Adresse = "Rue des Forges et Place Royale, Centre-ville de Trois-Rivières",
-                CapaciteMax = 500,
-                ImageUrl = "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=900&q=80",
-                Tags = "Festivals et événements,Famille,Culture,Populaire",
-                Latitude = 46.3425,
-                Longitude = -72.5410,
-                MaterielRequis = "Habits chauds d'hiver (mitaines, tuque, bottes chaudes)."
-            },
-            new Activite
-            {
-                Titre = "Grand Prix de Trois-Rivières (GP3R) - Bénévolat & Accès citoyen",
-                Description = "Événement sportif et festivalier d'envergure internationale tenu chaque année. Pré-inscription citoyenne aux équipes d'accueil et d'animation communautaire.",
-                DateDebut = DateTime.UtcNow.AddDays(300).Date.AddHours(9),
-                DateFin = DateTime.UtcNow.AddDays(300).Date.AddHours(18),
-                Adresse = "Circuit de Trois-Rivières, 1740 Boulevard du Carmel, Trois-Rivières",
-                CapaciteMax = 250,
-                ImageUrl = "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=900&q=80",
-                Tags = "Sport,Festivals et événements,Vie communautaire,Populaire",
-                Latitude = 46.3505,
-                Longitude = -72.5650,
-                MaterielRequis = "Protection auditive (bouchons ou casque anti-bruit recommandés), casquette, crème solaire et bouteille d'eau."
-            },
-            new Activite
-            {
-                Titre = "FestiVoix de Trois-Rivières (Événement annuel majeur)",
-                Description = "Le grand festival de musique annuel au cœur du quartier historique et au bord du fleuve. Plus de 100 spectacles d'artistes québécois et internationaux sur 9 jours.",
-                DateDebut = DateTime.UtcNow.AddDays(260).Date.AddHours(17),
-                DateFin = DateTime.UtcNow.AddDays(260).Date.AddHours(23).AddMinutes(30),
-                Adresse = "Parc Portuaire et Scène du Fleuve, Trois-Rivières",
-                CapaciteMax = 800,
-                ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
-                Tags = "Festivals et événements,Culture,Musique,Populaire",
-                Latitude = 46.3421,
-                Longitude = -72.5385,
-                MaterielRequis = "Passeport ou bracelet du festival, gourde d'eau réutilisable vide."
-            },
-            new Activite
-            {
-                Titre = "Festival International de la Poésie (FIPTR - Événement annuel)",
-                Description = "Rassemblement annuel prestigieux réunissant des dizaines de poètes du monde entier à Trois-Rivières, Capitale de la poésie. Lectures, fresques poétiques et ateliers.",
-                DateDebut = DateTime.UtcNow.AddDays(350).Date.AddHours(13),
-                DateFin = DateTime.UtcNow.AddDays(350).Date.AddHours(18),
-                Adresse = "Maison de la Poésie, 1425 Place de l'Hôtel-de-Ville, Trois-Rivières",
-                CapaciteMax = 120,
-                ImageUrl = "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Festivals et événements,Vie communautaire,Populaire",
-                Latitude = 46.3432,
-                Longitude = -72.5429,
-                MaterielRequis = "Carnet de notes ou recueil de poésie personnel si désiré."
-            },
-            new Activite
-            {
-                Titre = "Fête du patrimoine et découverte historique (Activité passée)",
-                Description = "Visite historique des monuments du Vieux Trois-Rivières avec guides costumés. Événement terminé.",
-                DateDebut = DateTime.UtcNow.AddDays(-14).Date.AddHours(10),
-                DateFin = DateTime.UtcNow.AddDays(-14).Date.AddHours(16),
-                Adresse = "Manoir Boucher de Niverville, 168 Rue Bonaventure, Trois-Rivières",
-                CapaciteMax = 50,
                 ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
-                Tags = "Culture,Patrimoine,Histoire",
+                Tags = "Environnement,Plein air,Faune",
+                Latitude = 46.7200,
+                Longitude = -72.7600,
+                MaterielRequis = "Appareil photo reflex/hybride ou téléphone avec bon zoom, jumelles recommandées, souliers de marche tout-terrain."
+            },
+            new Activite
+            {
+                Titre = "Atelier de poterie mauricienne (Complet - Test Liste d'Attente)",
+                Description = "Atelier créatif de poterie traditionnelle québécoise animé par des maîtres artisans locaux. COMPLET : vous pouvez tester la file d'attente prioritaire !",
+                DateDebut = DateTime.UtcNow.AddDays(8).Date.AddHours(13).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(8).Date.AddHours(16),
+                Adresse = "Centre culturel Pauline-Julien, Trois-Rivières",
+                CapaciteMax = 12,
+                ImageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Artisanat,Poterie",
+                Latitude = 46.3610,
+                Longitude = -72.5320,
+                MaterielRequis = "Vêtements confortables."
+            },
+            new Activite
+            {
+                Titre = "Concert symphonique au coucher du soleil",
+                Description = "Les grands airs classiques et œuvres québécoises interprétés par l'Orchestre symphonique de Trois-Rivières.",
+                DateDebut = DateTime.UtcNow.AddDays(9).Date.AddHours(20),
+                DateFin = DateTime.UtcNow.AddDays(9).Date.AddHours(22),
+                Adresse = "Parc Portuaire de Trois-Rivières",
+                CapaciteMax = 100,
+                ImageUrl = "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Musique,Concert",
+                Latitude = 46.3420,
+                Longitude = -72.5380,
+                MaterielRequis = null
+            },
+            new Activite
+            {
+                Titre = "Atelier Zéro Déchet et Compostage Urbain",
+                Description = "Apprenez les gestes simples pour réduire vos déchets au quotidien, fabriquer vos produits ménagers naturels et bien composter en ville.",
+                DateDebut = DateTime.UtcNow.AddDays(11).Date.AddHours(10),
+                DateFin = DateTime.UtcNow.AddDays(11).Date.AddHours(12),
+                Adresse = "Éco-centre de Trois-Rivières, 1800 Rue Saint-François-Xavier",
+                CapaciteMax = 35,
+                ImageUrl = "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Environnement,Écologie,Atelier pratique",
+                Latitude = 46.3490,
+                Longitude = -72.5510,
+                MaterielRequis = "Petits bocaux en verre avec couvercles pour emporter vos confections d'entretien naturel."
+            },
+            new Activite
+            {
+                Titre = "Tournoi d'échecs citoyen et blitz du samedi",
+                Description = "Tournoi convivial ouvert aux joueurs de tous calibres, des débutants aux maîtres. Horloges et pendules fournies.",
+                DateDebut = DateTime.UtcNow.AddDays(13).Date.AddHours(13),
+                DateFin = DateTime.UtcNow.AddDays(13).Date.AddHours(17),
+                Adresse = "Maison de la culture de Trois-Rivières, Salle Rodolphe-Mathieu",
+                CapaciteMax = 48,
+                ImageUrl = "https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sports et loisirs,Jeux,Culture",
                 Latitude = 46.3440,
-                Longitude = -72.5390,
+                Longitude = -72.5450,
+                MaterielRequis = null
+            },
+            new Activite
+            {
+                Titre = "Découverte des étoiles et astronomie au télescope",
+                Description = "Soirée d'observation astronomique des constellations, de la lune et des planètes avec le Club d'astronomie de la Mauricie.",
+                DateDebut = DateTime.UtcNow.AddDays(16).Date.AddHours(20).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(16).Date.AddHours(23),
+                Adresse = "Observatoire du Cégep de Trois-Rivières, 3500 Rue de Courval",
+                CapaciteMax = 40,
+                ImageUrl = "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sciences,Plein air,Astronomie",
+                Latitude = 46.3580,
+                Longitude = -72.5760,
+                MaterielRequis = "Vêtements chauds en couches (soirée fraîche), lampe de poche avec filtre rouge si possible."
+            },
+            new Activite
+            {
+                Titre = "Initiation au canot et kayak sur la rivière Saint-Maurice",
+                Description = "Sortie nautique sécuritaire encadrée par des moniteurs certifiés. Gilet de sauvetage et pagaies fournis.",
+                DateDebut = DateTime.UtcNow.AddDays(17).Date.AddHours(10),
+                DateFin = DateTime.UtcNow.AddDays(17).Date.AddHours(13),
+                Adresse = "Club nautique de la Mauricie, Parc de l'Île Saint-Quentin",
+                CapaciteMax = 20,
+                ImageUrl = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sports et loisirs,Plein air,Nautique",
+                Latitude = 46.3540,
+                Longitude = -72.5200,
+                MaterielRequis = "Maillot de bain ou vêtements synthétiques légers à séchage rapide, serviette et cordon pour lunettes."
+            },
+            new Activite
+            {
+                Titre = "Rendez-vous littéraire et poésie au Café Bistro",
+                Description = "Micro ouvert, lecture poétique et discussions littéraires animées par des poètes de Trois-Rivières, Capitale de la poésie.",
+                DateDebut = DateTime.UtcNow.AddDays(19).Date.AddHours(19),
+                DateFin = DateTime.UtcNow.AddDays(19).Date.AddHours(21).AddMinutes(30),
+                Adresse = "Café Bistro Le Temps d'une Pinte, 1465 Rue Notre-Dame Centre, Trois-Rivières",
+                CapaciteMax = 50,
+                ImageUrl = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Poésie,Vie communautaire",
+                Latitude = 46.3435,
+                Longitude = -72.5405,
+                MaterielRequis = null
+            },
+            new Activite
+            {
+                Titre = "Grand pique-nique interculturel et danses traditionnelles",
+                Description = "Célébrons la richesse de notre communauté avec des dégustations culinaires du monde, des musiques et des danses traditionnelles.",
+                DateDebut = DateTime.UtcNow.AddDays(22).Date.AddHours(11).AddMinutes(30),
+                DateFin = DateTime.UtcNow.AddDays(22).Date.AddHours(16),
+                Adresse = "Parc Pie-XII, 2400 Rue Saint-Maurice, Trois-Rivières",
+                CapaciteMax = 200,
+                ImageUrl = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80",
+                Tags = "Vie communautaire,Famille,Diversité",
+                Latitude = 46.3650,
+                Longitude = -72.5650,
+                MaterielRequis = "Couverture de pique-nique ou chaises pliantes, assiettes et ustensiles réutilisables personnels."
+            },
+            new Activite
+            {
+                Titre = "FestiVoix de Trois-Rivières - Concert d'ouverture",
+                Description = "Grande célébration musicale estivale annuelle au cœur du quartier historique de Trois-Rivières.",
+                DateDebut = DateTime.UtcNow.AddMonths(4).Date.AddHours(18),
+                DateFin = DateTime.UtcNow.AddMonths(4).Date.AddHours(23),
+                Adresse = "Scène du Fleuve, Parc Portuaire, Trois-Rivières",
+                CapaciteMax = 500,
+                ImageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
+                Tags = "Festivals et événements,Musique,Culture",
+                Latitude = 46.3422,
+                Longitude = -72.5375,
+                MaterielRequis = null
+            },
+            new Activite
+            {
+                Titre = "Fête du patrimoine trifluvien (Activité passée)",
+                Description = "Reconstitution historique et visites théâtralisées des rues du Vieux Trois-Rivières.",
+                DateDebut = DateTime.UtcNow.AddDays(-15).Date.AddHours(10),
+                DateFin = DateTime.UtcNow.AddDays(-15).Date.AddHours(16),
+                Adresse = "Manoir Boucher de Niverville, 168 Rue Bonaventure, Trois-Rivières",
+                CapaciteMax = 80,
+                ImageUrl = "https://images.unsplash.com/photo-1569429593410-b498b3fb3387?auto=format&fit=crop&w=900&q=80",
+                Tags = "Histoire,Culture,Patrimoine",
+                Latitude = 46.3445,
+                Longitude = -72.5395,
                 MaterielRequis = null
             }
         };
@@ -307,46 +296,37 @@ public static class InitialiseurDb
         context.Activites.AddRange(activites);
         context.SaveChanges();
 
-        // 2. Citoyens de test (Mauricie)
+        // 2. Citoyens de test pour la simulation
         var citoyens = new List<Citoyen>
         {
-            new Citoyen { Prenom = "Jean", Nom = "Tremblay", Courriel = "jean.tremblay@email.ca", Telephone = "819-370-1122", DateCreation = DateTime.UtcNow.AddMonths(-2) },
-            new Citoyen { Prenom = "Sophie", Nom = "Roy", Courriel = "sophie.roy@email.ca", Telephone = "819-375-4433", DateCreation = DateTime.UtcNow.AddMonths(-1) },
-            new Citoyen { Prenom = "Marc", Nom = "Gagnon", Courriel = "marc.gagnon@email.ca", Telephone = "819-691-8899", DateCreation = DateTime.UtcNow.AddDays(-15) },
-            new Citoyen { Prenom = "Camille", Nom = "Bouchard", Courriel = "camille.bouchard@email.ca", Telephone = "819-244-5566", DateCreation = DateTime.UtcNow.AddDays(-5) },
-            new Citoyen { Prenom = "Alexandre", Nom = "Dumas", Courriel = "alexandre.dumas@email.ca", Telephone = "819-374-1001", DateCreation = DateTime.UtcNow.AddDays(-4) },
-            new Citoyen { Prenom = "Émilie", Nom = "Lemay", Courriel = "emilie.lemay@email.ca", Telephone = "819-374-1002", DateCreation = DateTime.UtcNow.AddDays(-4) },
-            new Citoyen { Prenom = "David", Nom = "Caron", Courriel = "david.caron@email.ca", Telephone = "819-374-1003", DateCreation = DateTime.UtcNow.AddDays(-3) },
-            new Citoyen { Prenom = "Mélissa", Nom = "Plante", Courriel = "melissa.plante@email.ca", Telephone = "819-374-1004", DateCreation = DateTime.UtcNow.AddDays(-3) },
-            new Citoyen { Prenom = "Patrick", Nom = "Bélanger", Courriel = "patrick.belanger@email.ca", Telephone = "819-374-1005", DateCreation = DateTime.UtcNow.AddDays(-2) },
-            new Citoyen { Prenom = "Julie", Nom = "Lavoie", Courriel = "julie.lavoie@email.ca", Telephone = "819-374-1006", DateCreation = DateTime.UtcNow.AddDays(-2) },
-            new Citoyen { Prenom = "Antoine", Nom = "Fortin", Courriel = "antoine.fortin@email.ca", Telephone = "819-374-1007", DateCreation = DateTime.UtcNow.AddDays(-1) },
-            new Citoyen { Prenom = "Valérie", Nom = "Morin", Courriel = "valerie.morin@email.ca", Telephone = "819-374-1008", DateCreation = DateTime.UtcNow.AddDays(-1) }
+            new Citoyen { Prenom = "Jean", Nom = "Tremblay", Courriel = "jean.tremblay@v3r.net", Telephone = "819-370-1111", DateCreation = DateTime.UtcNow.AddDays(-30) },
+            new Citoyen { Prenom = "Marie", Nom = "Gagnon", Courriel = "marie.gagnon@v3r.net", Telephone = "819-370-2222", DateCreation = DateTime.UtcNow.AddDays(-28) },
+            new Citoyen { Prenom = "Pierre", Nom = "Roy", Courriel = "pierre.roy@v3r.net", Telephone = "819-370-3333", DateCreation = DateTime.UtcNow.AddDays(-25) },
+            new Citoyen { Prenom = "Sophie", Nom = "Côté", Courriel = "sophie.cote@v3r.net", Telephone = "819-370-4444", DateCreation = DateTime.UtcNow.AddDays(-20) },
+            new Citoyen { Prenom = "Michel", Nom = "Bouchard", Courriel = "michel.bouchard@v3r.net", Telephone = "819-370-5555", DateCreation = DateTime.UtcNow.AddDays(-18) },
+            new Citoyen { Prenom = "Isabelle", Nom = "Gauthier", Courriel = "isabelle.gauthier@v3r.net", Telephone = "819-370-6666", DateCreation = DateTime.UtcNow.AddDays(-15) },
+            new Citoyen { Prenom = "Luc", Nom = "Morin", Courriel = "luc.morin@v3r.net", Telephone = "819-370-7777", DateCreation = DateTime.UtcNow.AddDays(-12) },
+            new Citoyen { Prenom = "Catherine", Nom = "Lavoie", Courriel = "catherine.lavoie@v3r.net", Telephone = "819-370-8888", DateCreation = DateTime.UtcNow.AddDays(-10) },
+            new Citoyen { Prenom = "François", Nom = "Fortin", Courriel = "francois.fortin@v3r.net", Telephone = "819-370-9999", DateCreation = DateTime.UtcNow.AddDays(-8) },
+            new Citoyen { Prenom = "Nathalie", Nom = "Ouellet", Courriel = "nathalie.ouellet@v3r.net", Telephone = "819-371-0000", DateCreation = DateTime.UtcNow.AddDays(-6) },
+            new Citoyen { Prenom = "Alexandre", Nom = "Pelletier", Courriel = "alexandre.pelletier@v3r.net", Telephone = "819-371-1111", DateCreation = DateTime.UtcNow.AddDays(-4) },
+            new Citoyen { Prenom = "Julie", Nom = "Bélanger", Courriel = "julie.belanger@v3r.net", Telephone = "819-371-2222", DateCreation = DateTime.UtcNow.AddDays(-2) }
         };
 
         context.Citoyens.AddRange(citoyens);
         context.SaveChanges();
 
-        // 3. Inscriptions de démonstration
+        // 3. Inscriptions de test
         var inscriptions = new List<Inscription>
         {
-            // Activité 0 : 2 inscriptions (148 places restantes / 150)
-            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[1].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
-
-            // Activité 1 : 1 inscription (39 places restantes / 40)
-            new Inscription { ActiviteId = activites[1].Id, CitoyenId = citoyens[2].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
-
-            // Activité 2 (Poterie, Capacité = 10) : 9 inscriptions -> EXACTEMENT 1 PLACE RESTANTE (1 / 10) !
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[3].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-5), DateExpiration = DateTime.UtcNow.AddDays(-5), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[4].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[5].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[6].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[7].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[8].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[9].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[10].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
-            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[11].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-5), DateExpiration = DateTime.UtcNow.AddDays(-5), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[1].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-4), DateExpiration = DateTime.UtcNow.AddDays(-4), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[0].Id, CitoyenId = citoyens[2].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[1].Id, CitoyenId = citoyens[3].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-3), DateExpiration = DateTime.UtcNow.AddDays(-3), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[1].Id, CitoyenId = citoyens[4].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[2].Id, CitoyenId = citoyens[5].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-2), DateExpiration = DateTime.UtcNow.AddDays(-2), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[3].Id, CitoyenId = citoyens[6].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
+            new Inscription { ActiviteId = activites[4].Id, CitoyenId = citoyens[7].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
 
             // Activité 7 (Poterie Mauricienne, Capacité = 12) : 12 inscriptions -> EXACTEMENT 0 PLACE RESTANTE (ACTIVITÉ COMPLÈTE) !
             new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-6), DateExpiration = DateTime.UtcNow.AddDays(-6), Statut = StatutInscription.Confirmee },
@@ -362,30 +342,12 @@ public static class InitialiseurDb
             new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[10].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
             new Inscription { ActiviteId = activites[7].Id, CitoyenId = citoyens[11].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-1), DateExpiration = DateTime.UtcNow.AddDays(-1), Statut = StatutInscription.Confirmee },
 
-            // Activité 16 (Fête du patrimoine passée) : 1 inscription confirmée par Jean Tremblay (Cas 2 : citoyen ayant participé dans le passé)
+            // Activité 16 (Fête du patrimoine passée) : 1 inscription confirmée par Jean Tremblay
             new Inscription { ActiviteId = activites[16].Id, CitoyenId = citoyens[0].Id, ReservationToken = Guid.NewGuid().ToString("N"), DateInscription = DateTime.UtcNow.AddDays(-15), DateExpiration = DateTime.UtcNow.AddDays(-15), Statut = StatutInscription.Confirmee }
         };
 
         context.Inscriptions.AddRange(inscriptions);
         context.SaveChanges();
-
-        // 4. Utilisateurs de test (Section 4 : Gestionnaires Admin)
-        if (!context.Utilisateurs.Any())
-        {
-            var admin = new Utilisateur
-            {
-                Identifiant = "gestionnaire@v3r.net",
-                Role = "Gestionnaire"
-            };
-
-            var passwordHasher = new PasswordHasher<Utilisateur>();
-
-            admin.MotDePasseHash =
-                passwordHasher.HashPassword(admin, "Admin123!");
-
-            context.Utilisateurs.Add(admin);
-            context.SaveChanges();
-        }
 
         // 5. Logs Audit initiaux (Section 5 : Traçabilité)
         if (!context.LogsAudit.Any())
@@ -398,6 +360,47 @@ public static class InitialiseurDb
                 DateAction = DateTime.UtcNow,
                 Auteur = "Système"
             });
+            context.SaveChanges();
+        }
+    }
+
+    /// <summary>
+    /// Garantit la présence des 3 comptes administratifs de test : Admin, Gestionnaire, Modérateur
+    /// </summary>
+    public static void AssurerUtilisateurs(AppDbContext context)
+    {
+        var passwordHasher = new PasswordHasher<Utilisateur>();
+        var comptes = new (string Identifiant, string Role)[]
+        {
+            ("admin@v3r.net", "Admin"),
+            ("gestionnaire@v3r.net", "Gestionnaire"),
+            ("moderateur@v3r.net", "Moderateur")
+        };
+
+        bool modifie = false;
+        foreach (var (identifiant, role) in comptes)
+        {
+            var existant = context.Utilisateurs.FirstOrDefault(u => u.Identifiant == identifiant);
+            if (existant == null)
+            {
+                var user = new Utilisateur
+                {
+                    Identifiant = identifiant,
+                    Role = role
+                };
+                user.MotDePasseHash = passwordHasher.HashPassword(user, "Admin123!");
+                context.Utilisateurs.Add(user);
+                modifie = true;
+            }
+            else if (existant.Role != role)
+            {
+                existant.Role = role;
+                modifie = true;
+            }
+        }
+
+        if (modifie)
+        {
             context.SaveChanges();
         }
     }

@@ -16,6 +16,26 @@ public class ConsoleEmailService : IEmailService
         _logger = logger;
     }
 
+    public Task EnvoyerValidationCourrielAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string lienValidation,
+        int minutesExpiration = 20)
+    {
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("✉️ [VÉRIFICATION COURRIEL - VILLE DE TROIS-RIVIÈRES]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("Réservation  : Place réservée temporairement pendant {Minutes} minutes.", minutesExpiration);
+        _logger.LogInformation("Lien validation : {LienValidation}", lienValidation);
+        _logger.LogInformation("Message      : Veuillez cliquer sur le lien ci-dessus dans les {Minutes} minutes pour confirmer votre inscription.", minutesExpiration);
+        _logger.LogInformation("=================================================");
+
+        return Task.CompletedTask;
+    }
+
     public Task EnvoyerConfirmationInscriptionAsync(
         string courriel,
         string prenom,
@@ -24,13 +44,13 @@ public class ConsoleEmailService : IEmailService
         string? lienAnnulation = null)
     {
         _logger.LogInformation("=================================================");
-        _logger.LogInformation("📧 [SIMULATION COURRIEL VILLE DE TROIS-RIVIÈRES]");
+        _logger.LogInformation("📧 [CONFIRMATION INSCRIPTION VILLE DE TROIS-RIVIÈRES]");
         _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
         _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
-        _logger.LogInformation("Message      : Bonjour {Prenom} {Nom}, votre inscription à l'activité '{NomActivite}' est bien confirmée.", prenom, nom, nomActivite);
+        _logger.LogInformation("Message      : Bonjour {Prenom} {Nom}, votre inscription à l'activité '{NomActivite}' est bien CONFIRMÉE !", prenom, nom, nomActivite);
         if (!string.IsNullOrWhiteSpace(lienAnnulation))
         {
-            _logger.LogInformation("Annulation   : En cas d'empêchement, vous pouvez libérer votre place via : {LienAnnulation}", lienAnnulation);
+            _logger.LogInformation("Désinscription: En cas d'empêchement, vous pouvez vous désinscrire et libérer votre place via : {LienAnnulation}", lienAnnulation);
         }
         _logger.LogInformation("=================================================");
 
@@ -51,7 +71,7 @@ public class ConsoleEmailService : IEmailService
         _logger.LogInformation("Message      : Bonne nouvelle {Prenom} {Nom} ! Une place s'est libérée et votre inscription à '{NomActivite}' est maintenant CONFIRMÉE !", prenom, nom, nomActivite);
         if (!string.IsNullOrWhiteSpace(lienAnnulation))
         {
-            _logger.LogInformation("Annulation   : En cas d'empêchement, vous pouvez libérer votre place via : {LienAnnulation}", lienAnnulation);
+            _logger.LogInformation("Désinscription: En cas d'empêchement, vous pouvez vous désinscrire et libérer votre place via : {LienAnnulation}", lienAnnulation);
         }
         _logger.LogInformation("=================================================");
 

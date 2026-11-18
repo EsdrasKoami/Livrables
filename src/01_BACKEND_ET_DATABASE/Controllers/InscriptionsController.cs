@@ -5,7 +5,6 @@ using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.DTOs;
 using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
-
 using Microsoft.Extensions.Logging;
 using EngagementCitoyen.Backend.Services;
 
@@ -31,7 +30,7 @@ public class InscriptionsController : ControllerBase
     }
 
     // POST: api/inscriptions/activites/5/reserver (ou api/registrations/activities/5/hold)
-    // Étape 1 du gel de place : réserve temporairement une place pendant 10 minutes
+    // Étape 1 du gel de place : réserve temporairement une place pendant 20 minutes
     [HttpPost("activites/{id:int}/reserver")]
     [HttpPost("activities/{id:int}/hold")]
     [ProducesResponseType(typeof(ReservationTemporaireDto), StatusCodes.Status201Created)]
@@ -68,8 +67,8 @@ public class InscriptionsController : ControllerBase
             return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
         }
 
-        // Création du gel temporaire de 10 minutes
-        var expiration = maintenant.AddMinutes(10);
+        // Création du gel temporaire de 20 minutes
+        var expiration = maintenant.AddMinutes(20);
         var hold = new Inscription
         {
             ActiviteId = id,
@@ -89,8 +88,8 @@ public class InscriptionsController : ControllerBase
             ActiviteId = activite.Id,
             ActiviteTitre = activite.Titre,
             DateExpiration = expiration,
-            MinutesRestantes = 10,
-            Message = "Place réservée temporairement pour 10 minutes. Veuillez compléter le formulaire."
+            MinutesRestantes = 20,
+            Message = "Place réservée temporairement pour 20 minutes. Veuillez compléter le formulaire et valider votre courriel."
         };
 
         return CreatedAtAction(nameof(ObtenirParId), new { id = hold.Id }, response);
@@ -127,12 +126,12 @@ public class InscriptionsController : ControllerBase
             return Conflict(new { message = "Cette réservation a déjà été confirmée." });
         }
 
-        // Vérification du délai de 10 minutes
+        // Vérification du délai de 20 minutes
         if (inscription.DateExpiration <= DateTime.UtcNow)
         {
             inscription.Statut = StatutInscription.Expiree;
             await _context.SaveChangesAsync();
-            return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 10 minutes est écoulé. La place a été libérée." });
+            return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 20 minutes est écoulé. La place a été libérée." });
         }
 
         // Fermeture automatique 24h avant le début de l'activité
@@ -193,14 +192,14 @@ public class InscriptionsController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        // Envoi asynchrone et résilient du courriel de confirmation (Écueil 8.2)
+        // Envoi asynchrone et résilient du courriel de confirmation avec lien de désinscription
         if (_emailService != null)
         {
             try
             {
                 var scheme = Request?.Scheme ?? "http";
                 var host = Request?.Host.Value ?? "localhost:5229";
-                var lienAnnulation = $"{scheme}://{host}/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+                var lienAnnulation = $"{scheme}://{host}/desinscription/{inscription.JetonAnnulation}";
 
                 await _emailService.EnvoyerConfirmationInscriptionAsync(
                     citoyen.Courriel,
@@ -232,6 +231,102 @@ public class InscriptionsController : ControllerBase
         };
 
         return Ok(response);
+    }
+
+    // GET / POST: api/inscriptions/valider/{token} : Validation du courriel pour finaliser la réservation
+    [HttpGet("valider/{token}")]
+    [HttpPost("valider/{token}")]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status408RequestTimeout)]
+    public async Task<IActionResult> ValiderCourriel(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return BadRequest(new { message = "Le jeton de validation est requis." });
+        }
+
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.ReservationToken == token.Trim());
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = "Jeton de validation introuvable ou invalide." });
+        }
+
+        if (inscription.Statut == StatutInscription.Confirmee)
+        {
+            return Ok(new ReponseInscriptionDto
+            {
+                InscriptionId = inscription.Id,
+                ActiviteId = inscription.ActiviteId,
+                ActiviteTitre = inscription.Activite.Titre,
+                CitoyenId = inscription.CitoyenId,
+                CitoyenNom = inscription.Citoyen?.NomComplet ?? string.Empty,
+                CitoyenCourriel = inscription.Citoyen?.Courriel ?? string.Empty,
+                ReservationToken = inscription.ReservationToken,
+                JetonAnnulation = inscription.JetonAnnulation,
+                DateInscription = inscription.DateInscription,
+                Statut = inscription.Statut.ToString(),
+                Message = "Cette inscription a déjà été validée et confirmée."
+            });
+        }
+
+        if (inscription.DateExpiration <= DateTime.UtcNow)
+        {
+            inscription.Statut = StatutInscription.Expiree;
+            await _context.SaveChangesAsync();
+
+            // Promotion de la file d'attente
+            var scheme = Request?.Scheme ?? "http";
+            var host = Request?.Host.Value ?? "localhost:5229";
+            await ServiceListeAttente.PromouvoirProchainEnAttenteAsync(_context, inscription.ActiviteId, _emailService, _logger, scheme, host);
+
+            return StatusCode(StatusCodes.Status408RequestTimeout, new { message = "Votre délai de réservation de 20 minutes est écoulé. La place a été libérée." });
+        }
+
+        // Confirmation de l'inscription
+        inscription.Statut = StatutInscription.Confirmee;
+        inscription.DateInscription = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        if (_emailService != null && inscription.Citoyen != null)
+        {
+            try
+            {
+                var scheme = Request?.Scheme ?? "http";
+                var host = Request?.Host.Value ?? "localhost:5229";
+                var lienAnnulation = $"{scheme}://{host}/desinscription/{inscription.JetonAnnulation}";
+
+                await _emailService.EnvoyerConfirmationInscriptionAsync(
+                    inscription.Citoyen.Courriel,
+                    inscription.Citoyen.Prenom,
+                    inscription.Citoyen.Nom,
+                    inscription.Activite.Titre,
+                    lienAnnulation);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogWarning(ex, "Échec non bloquant du courriel pour #{InscriptionId}.", inscription.Id);
+            }
+        }
+
+        return Ok(new ReponseInscriptionDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = inscription.ActiviteId,
+            ActiviteTitre = inscription.Activite.Titre,
+            CitoyenId = inscription.CitoyenId,
+            CitoyenNom = inscription.Citoyen?.NomComplet ?? string.Empty,
+            CitoyenCourriel = inscription.Citoyen?.Courriel ?? string.Empty,
+            ReservationToken = inscription.ReservationToken,
+            JetonAnnulation = inscription.JetonAnnulation,
+            DateInscription = inscription.DateInscription,
+            Statut = inscription.Statut.ToString(),
+            Message = "Courriel validé avec succès ! Votre inscription est confirmée."
+        });
     }
 
     // POST: api/inscriptions (ou api/registrations) : Inscription directe
@@ -319,6 +414,7 @@ public class InscriptionsController : ControllerBase
             CitoyenId = citoyen.Id,
             Statut = StatutInscription.Confirmee,
             ReservationToken = Guid.NewGuid().ToString("N"),
+            JetonAnnulation = Guid.NewGuid().ToString("N"),
             DateInscription = maintenant,
             DateExpiration = maintenant
         };
@@ -326,14 +422,14 @@ public class InscriptionsController : ControllerBase
         _context.Inscriptions.Add(inscription);
         await _context.SaveChangesAsync();
 
-        // Envoi asynchrone et résilient du courriel de confirmation (Écueil 8.2)
+        // Envoi asynchrone et résilient du courriel de confirmation avec lien de désinscription
         if (_emailService != null)
         {
             try
             {
                 var scheme = Request?.Scheme ?? "http";
                 var host = Request?.Host.Value ?? "localhost:5229";
-                var lienAnnulation = $"{scheme}://{host}/api/inscriptions/annuler/{inscription.JetonAnnulation}";
+                var lienAnnulation = $"{scheme}://{host}/desinscription/{inscription.JetonAnnulation}";
 
                 await _emailService.EnvoyerConfirmationInscriptionAsync(
                     citoyen.Courriel,
@@ -403,7 +499,7 @@ public class InscriptionsController : ControllerBase
         return Ok(response);
     }
 
-    // GET: api/inscriptions/activite/5 (ou api/registrations/ActiviteAffichage/5)
+    // GET: api/inscriptions/activite/5
     [HttpGet("activite/{activiteId:int}")]
     [ProducesResponseType(typeof(List<ReponseInscriptionDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenirParActivite(int activiteId)
@@ -431,6 +527,13 @@ public class InscriptionsController : ControllerBase
             .ToListAsync();
 
         return Ok(inscriptions);
+    }
+
+    // GET: api/inscriptions/annuler/{jetonAnnulation} : Redirection vers l'interface de désinscription conviviale
+    [HttpGet("annuler/{jetonAnnulation}")]
+    public IActionResult RedirigerAnnulation(string jetonAnnulation)
+    {
+        return Redirect($"/desinscription/{jetonAnnulation}");
     }
 
     // POST: api/inscriptions/annuler/{jetonAnnulation} (ou api/registrations/cancel/{cancellationCode})

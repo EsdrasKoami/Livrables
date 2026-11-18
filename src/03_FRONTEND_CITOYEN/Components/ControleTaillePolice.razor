@@ -1,0 +1,82 @@
+@inject EngagementCitoyen.Web.Services.SessionStateService SessionState
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+<div class="text-size-container @(EstMobile ? "text-size-container-mobile" : "")">
+    <button type="button" 
+            class="@(EstMobile ? "text-size-btn-mobile" : "text-size-btn") @(SessionState.TaillePolice != "normal" ? "active-size" : "")" 
+            @onclick="ToggleMenu" 
+            title="Taille du texte" 
+            aria-label="Ajuster la taille du texte"
+            aria-expanded="@_menuOuvert">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+            <line x1="9" y1="20" x2="15" y2="20"></line>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+        </svg>
+    </button>
+
+    @if (_menuOuvert)
+    {
+        <div class="popover-backdrop" @onclick="FermerMenu"></div>
+        <div class="text-size-mini-popup" role="dialog" aria-label="Ajuster la taille">
+            <button type="button" 
+                    class="mini-step-btn minus" 
+                    @onclick="DiminuerAsync" 
+                    disabled="@SessionState.EstTailleMinimale" 
+                    title="Diminuer la taille (-)"
+                    aria-label="Diminuer la taille (-)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </button>
+            <button type="button" 
+                    class="mini-step-btn plus" 
+                    @onclick="AugmenterAsync" 
+                    disabled="@SessionState.EstTailleMaximale" 
+                    title="Agrandir la taille (+)"
+                    aria-label="Agrandir la taille (+)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public bool EstMobile { get; set; } = false;
+
+    private bool _menuOuvert = false;
+
+    protected override void OnInitialized()
+    {
+        SessionState.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= StateHasChanged;
+    }
+
+    private void ToggleMenu()
+    {
+        _menuOuvert = !_menuOuvert;
+    }
+
+    private void FermerMenu()
+    {
+        _menuOuvert = false;
+    }
+
+    private async Task AugmenterAsync()
+    {
+        await SessionState.AugmenterTaillePoliceAsync(JSRuntime);
+    }
+
+    private async Task DiminuerAsync()
+    {
+        await SessionState.DiminuerTaillePoliceAsync(JSRuntime);
+    }
+}

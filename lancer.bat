@@ -56,9 +56,9 @@ echo [2/3] Verification et compilation du projet...
 dotnet build "%PROJET_WEB%" --configuration Debug -v q --nologo
 if %ERRORLEVEL% neq 0 (
     echo.
-    echo [ATTENTION] La premiere compilation a echoue. Nettoyage des caches (bin/obj) et re-tentative...
+    echo [ATTENTION] La premiere compilation a echoue. Nettoyage des caches bin et obj et re-tentative...
     
-    :: Nettoyage automatique des caches obsolètes d'autres architectures (ARM64 vs x64)
+    rem Nettoyage automatique des caches obsoletes d'autres architectures
     if exist "src\03_FRONTEND_CITOYEN\bin" rd /s /q "src\03_FRONTEND_CITOYEN\bin"
     if exist "src\03_FRONTEND_CITOYEN\obj" rd /s /q "src\03_FRONTEND_CITOYEN\obj"
     

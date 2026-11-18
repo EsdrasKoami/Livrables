@@ -110,35 +110,7 @@
 
 
 
-                <button type="button" 
-
-                        class="text-size-btn" 
-
-                        @onclick="CyclerTaillePolice" 
-
-                        title="@(SessionState.EstAnglais ? $"Text size: {SessionState.TaillePolice}. Click to change" : $"Taille du texte : {SessionState.TaillePolice}. Cliquer pour agrandir")" 
-
-                        aria-label="@(SessionState.EstAnglais ? "Adjust text size" : "Ajuster la taille du texte pour personnes malvoyantes")">
-
-                    <span aria-hidden="true" style="display: inline-flex; align-items: center; gap: 4px;">
-
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-
-                            <polyline points="4 7 4 4 20 4 20 7"></polyline>
-
-                            <line x1="9" y1="20" x2="15" y2="20"></line>
-
-                            <line x1="12" y1="4" x2="12" y2="20"></line>
-
-                        </svg>
-
-                        <span>@(SessionState.TaillePolice == "extra-grand" ? "A+++" : (SessionState.TaillePolice == "tres-grand" ? "A++" : (SessionState.TaillePolice == "grand" ? "A+" : "A")))</span>
-
-                    </span>
-
-                    <span class="sr-only">@(SessionState.EstAnglais ? $"Current text size {SessionState.TaillePolice}" : $"Taille du texte actuelle : {SessionState.TaillePolice}")</span>
-
-                </button>
+                <ControleTaillePolice />
 
 
 
@@ -218,27 +190,7 @@
 
                 </button>
 
-                <button type="button" 
-
-                        class="text-size-btn-mobile" 
-
-                        @onclick="CyclerTaillePolice" 
-
-                        title="Taille de texte" 
-
-                        aria-label="Ajuster la taille de texte">
-
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                        <polyline points="4 7 4 4 20 4 20 7"></polyline>
-
-                        <line x1="9" y1="20" x2="15" y2="20"></line>
-
-                        <line x1="12" y1="4" x2="12" y2="20"></line>
-
-                    </svg>
-
-                </button>
+                <ControleTaillePolice EstMobile="true" />
 
                 <button type="button" class="theme-toggle-btn-mobile" @onclick="BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
 
@@ -376,21 +328,24 @@
 
                 </button>
 
-                <button type="button" class="drawer-btn" @onclick="CyclerTaillePolice" style="display: flex; align-items: center; gap: 8px;">
-
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                        <polyline points="4 7 4 4 20 4 20 7"></polyline>
-
-                        <line x1="9" y1="20" x2="15" y2="20"></line>
-
-                        <line x1="12" y1="4" x2="12" y2="20"></line>
-
-                    </svg>
-
-                    <span>@(SessionState.EstAnglais ? $"Text size: {SessionState.TaillePolice.ToUpper()}" : $"Taille police : {SessionState.TaillePolice.ToUpper()}")</span>
-
-                </button>
+                <div class="drawer-text-size-control">
+                    <div class="drawer-text-size-label">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                            <line x1="9" y1="20" x2="15" y2="20"></line>
+                            <line x1="12" y1="4" x2="12" y2="20"></line>
+                        </svg>
+                        <span>@(SessionState.EstAnglais ? $"Text: {SessionState.ObtenirNomTaille(true)} ({SessionState.ObtenirPourcentageTaille()})" : $"Texte : {SessionState.ObtenirNomTaille(false)} ({SessionState.ObtenirPourcentageTaille()})")</span>
+                    </div>
+                    <div class="drawer-text-size-actions">
+                        <button type="button" class="drawer-step-btn" @onclick="DiminuerTaillePolice" disabled="@SessionState.EstTailleMinimale" title="A-">A−</button>
+                        <button type="button" class="drawer-step-btn" @onclick="AugmenterTaillePolice" disabled="@SessionState.EstTailleMaximale" title="A+">A+</button>
+                        @if (!SessionState.EstTailleMinimale)
+                        {
+                            <button type="button" class="drawer-step-btn drawer-step-reset" @onclick="ReinitialiserTaillePolice" title="100%">↺ 100%</button>
+                        }
+                    </div>
+                </div>
 
             </nav>
 
@@ -726,7 +681,7 @@
 
                     {
 
-                        <p><strong>@(SessionState.EstAnglais ? "Available spots:" : "Places disponibles :")</strong> @_activiteDetail.PlacesRestantes / @_activiteDetail.CapaciteMax</p>
+                        <p><strong>@(SessionState.EstAnglais ? "Inscriptions:" : "Inscriptions :")</strong> @_activiteDetail.InscriptionsCount / @_activiteDetail.CapaciteMax</p>
 
                     }
 
@@ -833,14 +788,6 @@
                                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
 
                                     Outlook
-
-                                </a>
-
-                                <a href="@CalendrierHelper.GenererUrlIcs(_activiteDetail.Id)" download="activite-@(_activiteDetail.Id).ics" class="btn-agenda-item btn-agenda-apple" title="@(SessionState.EstAnglais ? "Apple Calendar / Universal .ics" : "Apple Calendrier / Fichier universel .ics")">
-
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-
-                                    Apple / .ICS
 
                                 </a>
 
@@ -994,7 +941,7 @@
                                                     <line x1="3" y1="10" x2="21" y2="10"></line>
                                                 </svg>@sim.ObtenirPlageHoraire(SessionState.EstAnglais)
                                             </small>
-                                            <span class="similaire-places">@(SessionState.EstAnglais ? $"{sim.PlacesRestantes} spot(s) left" : $"{sim.PlacesRestantes} place(s) dispo.")</span>
+                                            <span class="similaire-places">@(SessionState.EstAnglais ? $"{sim.InscriptionsCount}/{sim.CapaciteMax} registered" : $"{sim.InscriptionsCount}/{sim.CapaciteMax} inscrit(s)")</span>
                                         </div>
                                     </div>
                                 }
@@ -2621,6 +2568,21 @@
     private async Task CyclerTaillePolice()
     {
         await SessionState.CyclerTaillePoliceAsync(JSRuntime);
+    }
+
+    private async Task DiminuerTaillePolice()
+    {
+        await SessionState.DiminuerTaillePoliceAsync(JSRuntime);
+    }
+
+    private async Task AugmenterTaillePolice()
+    {
+        await SessionState.AugmenterTaillePoliceAsync(JSRuntime);
+    }
+
+    private async Task ReinitialiserTaillePolice()
+    {
+        await SessionState.ReinitialiserTaillePoliceAsync(JSRuntime);
     }
 
 

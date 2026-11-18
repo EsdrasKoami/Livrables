@@ -182,6 +182,82 @@ public static class TraductionActiviteHelper
         }
     };
 
+    private static readonly Dictionary<string, string> TitresCourtsFr = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Consultation Citoyenne : Le Cœur Urbain de Demain", "Consultation Citoyenne" },
+        { "Fête des lumières et concert au Sanctuaire", "Fête des lumières au Sanctuaire" },
+        { "Safari photo et observation de la faune boréale", "Safari photo faune boréale" },
+        { "Randonnée historique et contes au Moulin Seigneurial", "Randonnée au Moulin Seigneurial" },
+        { "Circuit d'escalade et découverte à la Cité de l'Énergie", "Escalade à la Cité de l'Énergie" },
+        { "Grand Prix de Trois-Rivières (GP3R) - Bénévolat & Accès citoyen", "Grand Prix de Trois-Rivières" },
+        { "FestiVoix de Trois-Rivières (Événement annuel majeur)", "FestiVoix de Trois-Rivières" },
+        { "Festival International de la Poésie (FIPTR - Événement annuel)", "Festival de la Poésie" },
+        { "Fête du patrimoine et découverte historique (Activité passée)", "Fête du patrimoine" },
+        { "Soirée estivale en musique au bord du fleuve", "Soirée estivale au fleuve" },
+        { "Grande corvée citoyenne au Parc Laviolette", "Grande corvée au Parc" },
+        { "Atelier d'initiation à la poterie et céramique", "Atelier poterie et céramique" },
+        { "Club de lecture et heure du conte pour familles", "Club de lecture pour familles" },
+        { "Midi-conférence Innovation et Gens d'affaires", "Midi-conférence Innovation" },
+        { "Initiation au Kayak et Planche à Pagaie", "Kayak et Planche à Pagaie" },
+        { "Atelier Poterie et Céramique Mauricienne", "Atelier Poterie Mauricienne" },
+        { "Défilé de Noël et Féerie hivernale", "Défilé de Noël et Féerie" }
+    };
+
+    private static readonly Dictionary<string, string> TitresCourtsEn = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Citizen Consultation: Tomorrow's Urban Heart", "Citizen Consultation" },
+        { "Festival of Lights and Concert at the Shrine", "Festival of Lights at Shrine" },
+        { "Photo Safari and Boreal Wildlife Watching", "Boreal Photo Safari" },
+        { "Historical Hike and Tales at the Seigneurial Mill", "Hike at Seigneurial Mill" },
+        { "Climbing Circuit and Discovery at Cité de l'Énergie", "Climbing at Cité de l'Énergie" },
+        { "Grand Prix de Trois-Rivières (GP3R) - Volunteering & Citizen Access", "Grand Prix de Trois-Rivières" },
+        { "FestiVoix de Trois-Rivières (Major Annual Event)", "FestiVoix de Trois-Rivières" },
+        { "International Poetry Festival (FIPTR - Annual Event)", "International Poetry Festival" },
+        { "Heritage Celebration and Historical Discovery (Past Activity)", "Heritage Celebration" },
+        { "Summer Music Night by the River", "Summer Music Night" },
+        { "Great Community Cleanup at Laviolette Park", "Cleanup at Laviolette Park" },
+        { "Introduction to Pottery and Ceramics Workshop", "Pottery & Ceramics Workshop" },
+        { "Book Club and Family Storytime", "Family Book Club" },
+        { "Innovation and Business Lunch Conference", "Innovation Lunch Conference" },
+        { "Introduction to Kayaking and Paddleboarding", "Kayaking & Paddleboarding" },
+        { "Mauricie Pottery and Ceramic Workshop", "Mauricie Pottery Workshop" },
+        { "Christmas Parade and Winter Wonderland (Annual Event)", "Christmas Parade & Wonderland" }
+    };
+
+    public static string TraduireTitreCourt(string titreFr, bool estAnglais)
+    {
+        if (string.IsNullOrWhiteSpace(titreFr)) return string.Empty;
+
+        var titreTraduit = TraduireTitre(titreFr, estAnglais);
+
+        var dict = estAnglais ? TitresCourtsEn : TitresCourtsFr;
+        if (dict.TryGetValue(titreTraduit.Trim(), out var court))
+            return court;
+
+        foreach (var kvp in dict)
+        {
+            if (titreTraduit.Contains(kvp.Key, StringComparison.OrdinalIgnoreCase))
+                return kvp.Value;
+        }
+
+        // Règle générique : simplifier si contient ":" ou " - " ou parenthèses
+        if (titreTraduit.Contains(" : "))
+        {
+            return titreTraduit.Split(" : ")[0].Trim();
+        }
+        if (titreTraduit.Contains(" - "))
+        {
+            return titreTraduit.Split(" - ")[0].Trim();
+        }
+        if (titreTraduit.Contains('('))
+        {
+            var sansParen = System.Text.RegularExpressions.Regex.Replace(titreTraduit, @"\s*\([^)]*\)", "").Trim();
+            if (!string.IsNullOrWhiteSpace(sansParen)) return sansParen;
+        }
+
+        return titreTraduit;
+    }
+
     public static string TraduireTitre(string titreFr, bool estAnglais)
     {
         if (!estAnglais || string.IsNullOrWhiteSpace(titreFr)) return titreFr;

@@ -89,11 +89,13 @@ public class SessionStateService
                 ContrasteEleve = savedContrast.ToLowerInvariant() == "true";
             }
 
-            var savedSize = await js.InvokeAsync<string?>("sessionStateStorage.get", "v3r_taille_police");
-            if (!string.IsNullOrEmpty(savedSize))
+            // Démarrage systématique en taille normale par défaut
+            TaillePolice = "normal";
+            try
             {
-                TaillePolice = savedSize;
+                await js.InvokeVoidAsync("sessionStateStorage.set", "v3r_taille_police", "normal");
             }
+            catch { }
 
             var savedCookies = await js.InvokeAsync<string?>("sessionStateStorage.get", "v3r_cookies_consent");
             if (!string.IsNullOrEmpty(savedCookies))
@@ -170,6 +172,76 @@ public class SessionStateService
     {
         ContrasteEleve = !ContrasteEleve;
         OnChange?.Invoke();
+    }
+
+    public bool EstTailleMinimale => TaillePolice == "normal";
+    public bool EstTailleMaximale => TaillePolice == "extra-grand";
+
+    public string ObtenirPourcentageTaille() => TaillePolice switch
+    {
+        "grand" => "130%",
+        "tres-grand" => "160%",
+        "extra-grand" => "195%",
+        _ => "100%"
+    };
+
+    public string ObtenirNomTaille(bool estAnglais = false) => (TaillePolice, estAnglais) switch
+    {
+        ("grand", true) => "Large",
+        ("grand", false) => "Grand",
+        ("tres-grand", true) => "Very Large",
+        ("tres-grand", false) => "Très grand",
+        ("extra-grand", true) => "Maximum",
+        ("extra-grand", false) => "Maximum",
+        (_, true) => "Normal",
+        (_, false) => "Normal"
+    };
+
+    public string ObtenirIndicateurTaille() => TaillePolice switch
+    {
+        "grand" => "A+",
+        "tres-grand" => "A++",
+        "extra-grand" => "A+++",
+        _ => "A"
+    };
+
+    public string ObtenirIndicateurTailleCourt() => TaillePolice switch
+    {
+        "grand" => "+",
+        "tres-grand" => "++",
+        "extra-grand" => "+++",
+        _ => ""
+    };
+
+    public async Task AugmenterTaillePoliceAsync(IJSRuntime? js = null)
+    {
+        var nouvelle = TaillePolice switch
+        {
+            "normal" => "grand",
+            "grand" => "tres-grand",
+            "tres-grand" => "extra-grand",
+            "extra-grand" => "extra-grand",
+            _ => "grand"
+        };
+        await ChangerTaillePoliceAsync(nouvelle, js);
+    }
+
+    public async Task DiminuerTaillePoliceAsync(IJSRuntime? js = null)
+    {
+        var nouvelle = TaillePolice switch
+        {
+            "extra-grand" => "tres-grand",
+            "tres-grand" => "grand",
+            "grand" => "normal",
+            "normal" => "normal",
+            _ => "normal"
+        };
+        await ChangerTaillePoliceAsync(nouvelle, js);
+    }
+
+    public async Task ReinitialiserTaillePoliceAsync(IJSRuntime? js = null)
+    {
+        await ChangerTaillePoliceAsync("normal", js);
     }
 
     public async Task CyclerTaillePoliceAsync(IJSRuntime? js = null)

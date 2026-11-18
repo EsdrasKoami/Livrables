@@ -1,7 +1,7 @@
 namespace EngagementCitoyen.Backend.DTOs;
 
 /// <summary>
-/// Réponse du gel temporaire de place (10 minutes)
+/// Réponse du gel temporaire de place (20 minutes) pour validation courriel
 /// </summary>
 public class ReservationTemporaireDto
 {
@@ -15,7 +15,7 @@ public class ReservationTemporaireDto
     public int ActiviteId { get; set; }
     public string ActiviteTitre { get; set; } = string.Empty;
     public DateTime DateExpiration { get; set; }
-    public int MinutesRestantes { get; set; } = 10;
+    public int MinutesRestantes { get; set; } = 20;
     public string Message { get; set; } = string.Empty;
 }
 

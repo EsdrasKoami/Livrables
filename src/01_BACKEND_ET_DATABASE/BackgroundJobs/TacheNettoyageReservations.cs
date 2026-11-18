@@ -8,7 +8,7 @@ using EngagementCitoyen.Backend.Enums;
 namespace EngagementCitoyen.Backend.BackgroundJobs;
 
 /// <summary>
-/// Tâche d'arrière-plan de libération des réservations temporaires (10 minutes)
+/// Tâche d'arrière-plan de libération des réservations temporaires (20 minutes)
 /// </summary>
 public class TacheNettoyageReservations : BackgroundService
 {

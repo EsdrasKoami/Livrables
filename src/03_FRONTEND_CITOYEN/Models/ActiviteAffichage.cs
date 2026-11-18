@@ -22,6 +22,7 @@ public class ActiviteAffichage
     public bool EstAnnulee { get; set; }
 
     public string ObtenirTitre(bool estAnglais) => TraductionActiviteHelper.TraduireTitre(Titre, estAnglais);
+    public string ObtenirTitreCourt(bool estAnglais) => TraductionActiviteHelper.TraduireTitreCourt(Titre, estAnglais);
     public string ObtenirDescription(bool estAnglais) => TraductionActiviteHelper.TraduireDescription(Description, estAnglais);
     public List<string> ObtenirTags(bool estAnglais) => TraductionActiviteHelper.TraduireTags(Tags, estAnglais);
     public string? ObtenirMaterielRequis(bool estAnglais) => TraductionActiviteHelper.TraduireMateriel(MaterielRequis, estAnglais);

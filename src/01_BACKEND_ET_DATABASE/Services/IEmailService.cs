@@ -21,4 +21,9 @@ public interface IEmailService
     /// Envoie une notification lorsqu'un citoyen est promu de la liste d'attente à une inscription confirmée.
     /// </summary>
     Task EnvoyerNotificationPromotionListeAttenteAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
+
+    /// <summary>
+    /// Envoie un courriel de validation pour confirmer l'adresse courriel et finaliser la réservation temporaire de 20 minutes.
+    /// </summary>
+    Task EnvoyerValidationCourrielAsync(string courriel, string prenom, string nom, string nomActivite, string lienValidation, int minutesExpiration = 20) => Task.CompletedTask;
 }

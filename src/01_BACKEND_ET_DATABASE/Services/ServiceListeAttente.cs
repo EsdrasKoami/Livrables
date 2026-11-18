@@ -77,7 +77,7 @@ public static class ServiceListeAttente
         {
             try
             {
-                var lienAnnulation = $"{scheme}://{host}/api/inscriptions/annuler/{candidat.JetonAnnulation}";
+                var lienAnnulation = $"{scheme}://{host}/desinscription/{candidat.JetonAnnulation}";
                 await emailService.EnvoyerNotificationPromotionListeAttenteAsync(
                     candidat.Citoyen.Courriel,
                     candidat.Citoyen.Prenom,
