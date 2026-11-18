@@ -432,3 +432,8 @@ FodyWeavers.xsd
 *.db-shm
 *.db-wal
 
+# Courriels temporaires
+courriels_sortants/
+**/courriels_sortants/**
+
+

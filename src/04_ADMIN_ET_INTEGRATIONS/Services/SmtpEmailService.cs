@@ -211,21 +211,6 @@ public class SmtpEmailService : IEmailService
             var senderPassword = _config["Smtp:SenderPassword"]?.Replace(" ", "").Trim();
             var senderName = _config["Smtp:SenderName"] ?? "Ville de Trois-Rivières";
 
-            // 1. Sauvegarde locale systématique (traçabilité et secours si le réseau coupe)
-            try
-            {
-                var dossierSortants = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "courriels_sortants");
-                Directory.CreateDirectory(dossierSortants);
-                var nomFichier = $"{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.html";
-                var cheminComplet = Path.Combine(dossierSortants, nomFichier);
-                await File.WriteAllTextAsync(cheminComplet, contenuHtml);
-                _logger.LogInformation("📁 [COURRIEL ARCHIVÉ] Copie HTML sauvegardée dans /courriels_sortants/{NomFichier}", nomFichier);
-            }
-            catch (Exception exFichier)
-            {
-                _logger.LogDebug("Impossible de créer l'archive locale : {Message}", exFichier.Message);
-            }
-
             // Si aucune adresse ou mot de passe SMTP n'est configuré, on ne tente pas de connexion réseau
             if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(senderEmail) || string.IsNullOrWhiteSpace(senderPassword))
             {
