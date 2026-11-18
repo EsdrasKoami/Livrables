@@ -99,6 +99,33 @@
                                    @bind="rechercheTexte"
                                    @bind:event="oninput" />
                         </div>
+
+                        
+                        <select class="admin-search-input"
+                                aria-label="Filtrer par catégorie"
+                                @bind="filtreCategorie">
+
+                            <option value="">Toutes les catégories</option>
+
+                            @foreach (var categorie in CategoriesDisponibles)
+                            {
+                                <option value="@categorie">@categorie</option>
+                            }
+                        </select>
+
+                        <input type="date"s
+                               class="admin-search-input"
+                               aria-label="Filtrer par date"
+                               @bind="filtreDate"
+                               @bind:format="yyyy-MM-dd" />
+
+                        <button type="button"
+                                class="btn-secondaire"
+                                @onclick="ReinitialiserFiltres">
+                            Réinitialiser
+                        </button>
+
+
                         <button type="button" class="btn-creer-activite" @onclick="OuvrirCreationActivite">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -541,6 +568,16 @@ else
     private int idActiviteSelectionnee = 0;
     private string rechercheTexte = string.Empty;
 
+    private string filtreCategorie = string.Empty;
+    private DateTime? filtreDate;
+
+    private List<string> CategoriesDisponibles => activites
+        .SelectMany(a => a.Tags)
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(t => t)
+        .ToList();
+
     // Notifications et Toast
     private string? notificationMessage;
     private string notificationType = "toast-success";
@@ -608,10 +645,30 @@ else
         }
     }
 
+    
     private List<ActiviteAffichage> ActivitesFiltrees =>
-        string.IsNullOrWhiteSpace(rechercheTexte)
-            ? activites
-            : activites.Where(a => a.Titre.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase)).ToList();
+        activites
+            .Where(a =>
+                // Filtre par titre
+                (string.IsNullOrWhiteSpace(rechercheTexte) ||
+                 a.Titre.Contains(
+                     rechercheTexte,
+                     StringComparison.OrdinalIgnoreCase))
+
+                // Filtre par catégorie
+                && (string.IsNullOrWhiteSpace(filtreCategorie) ||
+                    a.Tags.Any(t =>
+                        t.Equals(
+                            filtreCategorie,
+                            StringComparison.OrdinalIgnoreCase)))
+
+                // Filtre par date
+                && (!filtreDate.HasValue ||
+                    a.Date.Date == filtreDate.Value.Date)
+            )
+            .OrderBy(a => a.Date)
+            .ToList();
+
 
     private bool chargementParticipants = false;
     private string? erreurParticipants;
@@ -996,6 +1053,15 @@ else
                 ActiviteAModifier.Value > 0;
         }
     }
+
+    
+    private void ReinitialiserFiltres()
+    {
+        rechercheTexte = string.Empty;
+        filtreCategorie = string.Empty;
+        filtreDate = null;
+    }
+
 
 
 }
