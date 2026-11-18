@@ -41,7 +41,7 @@ builder.Services.AddScoped<SessionStateService>();
 builder.Services.AddScoped<ServiceAuthentificationAdmin>();
 builder.Services.AddScoped<SessionAdminService>();
 builder.Services.AddScoped<ServiceAdminActivites>();
-builder.Services.AddScoped<IEmailService, ConsoleEmailService>();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<ICsvService, CsvService>();
 
 // Étape 3 & 4 : Enregistrement du Client API avec BaseAddress dynamique

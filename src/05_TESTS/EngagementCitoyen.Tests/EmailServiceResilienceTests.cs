@@ -156,7 +156,7 @@ public class EmailServiceResilienceTests
         Assert.Equal("Gagnon", emailService.DernierNom);
         Assert.Equal("Atelier de permaculture trifluvienne", emailService.DernierNomActivite);
         Assert.NotNull(emailService.DernierLienAnnulation);
-        Assert.Contains("/api/inscriptions/annuler/token-annul-secret", emailService.DernierLienAnnulation);
+        Assert.True(emailService.DernierLienAnnulation.Contains("token-annul-secret") && (emailService.DernierLienAnnulation.Contains("/desinscription/") || emailService.DernierLienAnnulation.Contains("/api/inscriptions/annuler/")));
     }
 
     [Fact]

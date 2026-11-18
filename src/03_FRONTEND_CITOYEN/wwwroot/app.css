@@ -7187,49 +7187,49 @@ li.activity-grid-item > article.carte {
 
 
 /* 2. Lignes d'informations avec icônes SVG stables */
-
 .info-ligne {
-
     display: flex !important;
-
     align-items: center !important;
-
     gap: 8px !important;
-
     font-size: 0.9rem !important;
-
     color: #475569 !important;
-
     margin: 5px 0 !important;
-
     line-height: 1.4 !important;
-
 }
-
-
 
 .info-icon {
-
     flex-shrink: 0 !important;
-
     color: var(--v3r-blue, #005596) !important;
-
 }
 
+.dark-theme .info-ligne,
+.dark-theme .info-ligne span,
+.dark-theme .info-date-col,
+.dark-theme .info-date-col span {
+    color: #f1f5f9 !important;
+}
 
+.dark-theme .info-ligne strong {
+    color: #ffffff !important;
+}
 
 .dark-theme .info-icon {
-
-    color: #60a5fa !important;
-
+    color: #38bdf8 !important;
 }
 
+.high-contrast-theme .info-ligne,
+.high-contrast-theme .info-ligne span,
+.high-contrast-theme .info-date-col,
+.high-contrast-theme .info-date-col span {
+    color: #ffffff !important;
+}
 
+.high-contrast-theme .info-ligne strong {
+    color: #ffcc00 !important;
+}
 
 .high-contrast-theme .info-icon {
-
     color: #ffcc00 !important;
-
 }
 
 
@@ -7877,29 +7877,26 @@ li.activity-grid-item > article.carte {
 
 
 .dark-theme .btn-primaire:disabled,
-
-.dark-theme .btn-disabled {
-
-    background-color: #475569 !important;
-
-    border-color: #475569 !important;
-
-    color: #94a3b8 !important;
-
+.dark-theme .btn-disabled,
+.dark-theme button:disabled {
+    background-color: #334155 !important;
+    border: 1.5px solid #64748b !important;
+    color: #f8fafc !important;
+    opacity: 0.92 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
 }
 
-
-
 .high-contrast-theme .btn-primaire:disabled,
-
-.high-contrast-theme .btn-disabled {
-
-    background-color: #333333 !important;
-
-    border: 2px solid #777777 !important;
-
-    color: #aaaaaa !important;
-
+.high-contrast-theme .btn-disabled,
+.high-contrast-theme button:disabled {
+    background-color: #121212 !important;
+    border: 2px dashed #ffffff !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    font-weight: 800 !important;
 }
 
 
@@ -10983,7 +10980,11 @@ body.high-contrast .btn-creer-activite:hover {
 }
 
 .dark-theme .info-date-col {
-    color: #94a3b8 !important;
+    color: #f1f5f9 !important;
+}
+
+.high-contrast-theme .info-date-col {
+    color: #ffffff !important;
 }
 
 .places-col-carte {
@@ -11034,7 +11035,7 @@ body.high-contrast .btn-creer-activite:hover {
 }
 
 .dark-theme .places-compteur .total {
-    color: #94a3b8 !important;
+    color: #cbd5e1 !important;
 }
 
 .high-contrast-theme .places-compteur .dispo {
@@ -11561,4 +11562,362 @@ html[data-text-size="extra-grand"],
 .high-contrast-theme .mini-step-btn:hover:not(:disabled) {
     background: #ffff00 !important;
     color: #000000 !important;
+}
+
+
+/* ==========================================================================
+   AMÉLIORATION DU CONTRASTE ET VISIBILITÉ (MODE SOMBRE & CONTRASTE ÉLEVÉ)
+   ========================================================================== */
+
+/* --- 1. Mode Contraste Élevé : Filtres, Boutons et Contrôles --- */
+.high-contrast-theme .cat-btn {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .cat-btn:hover,
+.high-contrast-theme .cat-btn:focus-visible {
+    background: #1e293b !important;
+    border-color: #ffcc00 !important;
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .cat-btn.active {
+    background: #ffcc00 !important;
+    border-color: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+}
+
+.high-contrast-theme .date-pill {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+}
+
+.high-contrast-theme .date-pill:hover,
+.high-contrast-theme .date-pill:focus-visible {
+    background: #1e293b !important;
+    border-color: #ffcc00 !important;
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .date-pill.active {
+    background: #ffcc00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
+    font-weight: 800 !important;
+}
+
+.high-contrast-theme .date-input-control {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+    color-scheme: dark !important;
+}
+
+.high-contrast-theme .filtre-date-section {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+.high-contrast-theme .filtre-date-titre {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .filtre-date-label {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .btn-proximite-cta {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .btn-proximite-cta.active {
+    background: #ffcc00 !important;
+    border-color: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+}
+
+.high-contrast-theme .vue-toggle-group {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+.high-contrast-theme .vue-toggle-btn {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.high-contrast-theme .vue-toggle-btn.active {
+    background: #ffcc00 !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+}
+
+.high-contrast-theme .category-select {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+/* --- 2. Boîtes d'avertissement et Cartes d'action en Mode Sombre --- */
+.dark-theme .card-waitlist-prompt {
+    background: #172554 !important;
+    border: 2px solid #38bdf8 !important;
+}
+
+.dark-theme .card-waitlist-prompt h4,
+.dark-theme .card-waitlist-prompt h3 {
+    color: #93c5fd !important;
+}
+
+.dark-theme .card-waitlist-prompt p {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .confirmation-card-waitlist {
+    background: #064e3b !important;
+    border: 2px solid #22c55e !important;
+}
+
+.dark-theme .confirmation-card-waitlist h3,
+.dark-theme .confirmation-card-waitlist h2 {
+    color: #4ade80 !important;
+}
+
+.dark-theme .confirmation-card-waitlist p {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .confirmation-card-success {
+    background: #0c4a6e !important;
+    border: 2px solid #0284c7 !important;
+}
+
+.dark-theme .confirmation-card-success h3,
+.dark-theme .confirmation-card-success h2 {
+    color: #38bdf8 !important;
+}
+
+.dark-theme .confirmation-card-success p {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .error-banner {
+    background: #450a0a !important;
+    border: 1.5px solid #ef4444 !important;
+    color: #fca5a5 !important;
+}
+
+.dark-theme .error-banner strong,
+.dark-theme .error-banner span {
+    color: #fca5a5 !important;
+}
+
+.dark-theme .alert-info-banner,
+.dark-theme .banner-bientot {
+    background: #1e3a8a !important;
+    border: 1px solid #3b82f6 !important;
+    color: #bfdbfe !important;
+}
+
+.dark-theme .alert-info-banner span,
+.dark-theme .banner-bientot strong,
+.dark-theme .banner-bientot p {
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .detail-form-card {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .detail-form-header h3,
+.dark-theme .detail-form-card h3 {
+    color: #f8fafc !important;
+}
+
+.dark-theme .detail-form-card p {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .form-group label {
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .checkbox-label span {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .agenda-box-title {
+    color: #f8fafc !important;
+}
+
+.dark-theme .materiel-requis-box {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+}
+
+.dark-theme .materiel-requis-titre strong {
+    color: #93c5fd !important;
+}
+
+.dark-theme .materiel-requis-texte {
+    color: #e2e8f0 !important;
+}
+
+/* --- 3. Boîtes d'avertissement et Cartes d'action en Mode Contraste Élevé --- */
+.high-contrast-theme .card-waitlist-prompt {
+    background: #000000 !important;
+    border: 2px solid #ffcc00 !important;
+}
+
+.high-contrast-theme .card-waitlist-prompt h4,
+.high-contrast-theme .card-waitlist-prompt h3 {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .card-waitlist-prompt p {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .confirmation-card-waitlist {
+    background: #000000 !important;
+    border: 2px solid #22c55e !important;
+}
+
+.high-contrast-theme .confirmation-card-waitlist h3,
+.high-contrast-theme .confirmation-card-waitlist h2 {
+    color: #22c55e !important;
+}
+
+.high-contrast-theme .confirmation-card-waitlist p {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .confirmation-card-success {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+.high-contrast-theme .confirmation-card-success h3,
+.high-contrast-theme .confirmation-card-success h2 {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .confirmation-card-success p {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .error-banner {
+    background: #000000 !important;
+    border: 2px solid #ff4d4d !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .error-banner strong,
+.high-contrast-theme .error-banner span {
+    color: #ff4d4d !important;
+}
+
+.high-contrast-theme .alert-info-banner,
+.high-contrast-theme .banner-bientot {
+    background: #000000 !important;
+    border: 2px solid #ffcc00 !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .alert-info-banner span,
+.high-contrast-theme .banner-bientot strong,
+.high-contrast-theme .banner-bientot p {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .detail-form-card {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .detail-form-header h3,
+.high-contrast-theme .detail-form-card h3 {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .detail-form-card p {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .form-group label {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .checkbox-label span {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .agenda-box-title {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .materiel-requis-box {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+}
+
+.high-contrast-theme .materiel-requis-titre strong {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .materiel-requis-texte {
+    color: #ffffff !important;
+}
+
+/* --- 4. Pages Standalone (Désinscription, Validation, Inscription) --- */
+.dark-theme .desinscription-card,
+.dark-theme .validation-card,
+.dark-theme .confirmation-card-wrap,
+.dark-theme .detail-box-recap {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .desinscription-card h1,
+.dark-theme .desinscription-card h2,
+.dark-theme .validation-card h1,
+.dark-theme .validation-card h2 {
+    color: #f8fafc !important;
+}
+
+.dark-theme .desinscription-card p,
+.dark-theme .validation-card p {
+    color: #cbd5e1 !important;
+}
+
+.high-contrast-theme .desinscription-card,
+.high-contrast-theme .validation-card,
+.high-contrast-theme .confirmation-card-wrap,
+.high-contrast-theme .detail-box-recap {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .desinscription-card h1,
+.high-contrast-theme .desinscription-card h2,
+.high-contrast-theme .validation-card h1,
+.high-contrast-theme .validation-card h2 {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .desinscription-card p,
+.high-contrast-theme .validation-card p {
+    color: #ffffff !important;
 }

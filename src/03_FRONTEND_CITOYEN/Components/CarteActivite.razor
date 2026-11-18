@@ -123,11 +123,11 @@
             else if (Activite.EstComplete)
             {
                 <button type="button"
-                        class="btn-primaire btn-waitlist"
-                        style="background: #0284c7; border-color: #0284c7; color: white;"
-                        aria-label="@(SessionState.EstAnglais ? $"Join waitlist for {Activite.ObtenirTitre(true)}" : $"Rejoindre la liste d'attente pour {Activite.ObtenirTitre(false)}")"
-                        @onclick="() => OnInscription.InvokeAsync(Activite)">
-                    @(SessionState.EstAnglais ? "Waitlist" : "Liste d'attente")
+                        class="btn-primaire btn-disabled"
+                        disabled
+                        aria-disabled="true"
+                        aria-label="@(SessionState.EstAnglais ? $"Registration closed (full) for {Activite.ObtenirTitre(true)}" : $"Activité complète pour {Activite.ObtenirTitre(false)}")">
+                    @(SessionState.EstAnglais ? "Register" : "S'inscrire")
                 </button>
             }
             else

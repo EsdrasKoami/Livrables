@@ -50,6 +50,7 @@ if not exist "%PROJET_WEB%" (
 :: 4. Libération des processus verrouillés (ex: instance précédente en arrière-plan)
 echo [1/3] Verification des processus existants...
 taskkill /F /IM EngagementCitoyen.Web.exe >nul 2>&1
+taskkill /F /IM cloudflared.exe >nul 2>&1
 
 :: 5. Compilation préalable robuste (Architecture universelle AnyCPU)
 echo [2/3] Verification et compilation du projet...
@@ -91,6 +92,12 @@ echo Appuyez sur [Ctrl+C] dans cette fenetre pour arreter le serveur.
 echo.
 
 start "" cmd /c "timeout /t 3 /nobreak > nul & start http://localhost:5229"
+
+:: Lancement automatique du tunnel sécurisé (permet l'accès depuis n'importe quel téléphone)
+if exist "cloudflared.exe" (
+    echo [INFO] Demarrage du tunnel securise pour mobile / acces externe...
+    start "" /B cloudflared.exe tunnel --url http://localhost:5229 --metrics 127.0.0.1:20241 >nul 2>&1
+)
 
 :: 7. Lancement du serveur Web ASP.NET Core sur le port 5229
 dotnet run --project "%PROJET_WEB%" --no-build --urls "http://localhost:5229"

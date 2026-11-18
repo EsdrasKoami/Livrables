@@ -284,38 +284,95 @@
                     }
                     else if (activite.InscriptionsFermees || activite.PlacesRestantes <= 0)
                     {
-                        <div class="error-banner" style="background: #fffbeb; border-color: #f59e0b; color: #b45309;">
+                        <div class="error-banner" style="background: #fffbeb; border-color: #f59e0b; color: #b45309; margin-bottom: 20px;">
                             <span style="display: flex; align-items: center; gap: 6px;">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                 </svg>
-                                <span>@(SessionState.EstAnglais ? "Registrations are closed (maximum capacity reached or deadline passed)." : "Les inscriptions sont fermées (capacité maximale atteinte ou délai dépassé).")</span>
+                                <span>@(SessionState.EstAnglais ? "This activity is full. Registrations are closed." : "Cette activité est complète. Toutes les places disponibles ont été réservées.")</span>
                             </span>
                         </div>
+                        <button type="button" class="btn-primaire btn-submit-mobile btn-disabled" disabled aria-disabled="true">
+                            @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                        </button>
                     }
                     else
                     {
                         <!-- FORMULAIRE D'INSCRIPTION SUR LA MÊME PAGE QUE LA DESCRIPTION -->
                         <div class="inline-inscription-wrapper" id="formulaire-inscription">
-                            @if (_inscriptionReussie)
+                            @if (_inscritSurListeAttente)
                             {
-                                <div class="confirmation-card-success" role="status" aria-live="polite" style="margin-top: 18px;">
-                                    <div class="confirmation-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
+                                <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin-top: 18px; border: 2px solid #22c55e; background: #f0fdf4; border-radius: 12px; padding: 24px; text-align: center;">
+                                    <div style="width: 60px; height: 60px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 2rem; font-weight: bold;">
+                                        ✓
                                     </div>
-                                    <h3 style="color: #065f46; margin: 0 0 8px 0; font-weight: 800;">@(SessionState.EstAnglais ? "Registration Confirmed!" : "Inscription confirmée !")</h3>
-                                    <p style="color: #047857; font-size: 1.05rem; margin-bottom: 6px;">
-                                        @(SessionState.EstAnglais ? "You are successfully registered for" : "Vous êtes bien inscrit à") <strong>@TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)</strong>.
+                                    <h3 style="color: #15803d; margin: 0 0 10px 0; font-weight: 800;">
+                                        @(SessionState.EstAnglais ? "You're on the waitlist!" : "Vous êtes sur la liste d'attente !")
+                                    </h3>
+                                    <p style="color: #166534; font-size: 1.05rem; margin-bottom: 8px;">
+                                        @(SessionState.EstAnglais 
+                                            ? $"You are in position #{_positionListeAttente} on the waitlist for '{TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)}'." 
+                                            : $"Vous êtes en position #{_positionListeAttente} sur la liste d'attente pour '{TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)}'.")
                                     </p>
-                                    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 12px;">
-                                        @(SessionState.EstAnglais ? "A confirmation email with the details was sent to" : "Un courriel de confirmation avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
+                                    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                                        @(SessionState.EstAnglais 
+                                            ? "If a spot becomes available (for example if a reservation is not validated within 20 minutes or someone cancels), you will automatically receive a confirmation email!" 
+                                            : "Dès qu'une place se libère (par exemple si une réservation n'est pas validée d'ici 20 minutes ou lors d'un désistement), vous recevrez automatiquement votre confirmation d'inscription !")
                                     </p>
-                                    <button type="button" class="btn-secondaire" @onclick="() => { _inscriptionReussie = false; _formModel = new(); }" style="font-weight: 700;">
-                                        @(SessionState.EstAnglais ? "Register another participant" : "Inscrire un autre participant")
+                                    <button type="button" class="btn-primaire" @onclick="RecommencerInscription" style="font-weight: 700; padding: 10px 32px; border-radius: 8px;">
+                                        OK
+                                    </button>
+                                </div>
+                            }
+                            else if (_proposerListeAttente)
+                            {
+                                <div class="card-waitlist-prompt" role="alert" style="margin-top: 18px; background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 22px;">
+                                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                                        <div style="font-size: 2rem; line-height: 1;">⚠️</div>
+                                        <div style="flex: 1;">
+                                            <h4 style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 1.2rem; font-weight: 800;">
+                                                @(SessionState.EstAnglais ? "Sorry, someone just took this last spot!" : "Désolé, quelqu'un vient de prendre cette dernière place !")
+                                            </h4>
+                                            <p style="margin: 0 0 14px 0; color: #1e40af; font-size: 1rem; line-height: 1.5;">
+                                                @(SessionState.EstAnglais 
+                                                    ? "Another citizen just reserved the last available spot. Would you like to be placed on the waitlist? If that person does not validate their email within 20 minutes or cancels, you will automatically receive the spot!" 
+                                                    : "Un autre citoyen vient tout juste de réserver cette dernière place disponible. Est-ce que vous voulez être sur la liste d'attente ? Si cette personne ne valide pas son courriel dans les 20 minutes ou annule, vous obtiendrez immédiatement sa place !")
+                                            </p>
+                                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                                <button type="button" class="btn-primaire" style="background: #2563eb; border-color: #2563eb; color: white; font-weight: 700; padding: 10px 24px; border-radius: 8px; cursor: pointer;" @onclick="AccepterListeAttente">
+                                                    @(SessionState.EstAnglais ? "Yes" : "Oui")
+                                                </button>
+                                                <button type="button" class="btn-secondaire" style="padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;" @onclick="RefuserListeAttente">
+                                                    @(SessionState.EstAnglais ? "No" : "Non")
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (_inscriptionReussie)
+                            {
+                                <div class="confirmation-card-success" role="status" aria-live="polite" style="margin-top: 18px; border: 2px solid #0284c7; background: #f0f9ff; border-radius: 12px; padding: 24px; text-align: center;">
+                                    <div class="confirmation-icon" aria-hidden="true" style="width: 60px; height: 60px; background: #e0f2fe; color: #0284c7; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.8rem;">
+                                        ⏱️
+                                    </div>
+                                    <h3 style="color: #0369a1; margin: 0 0 10px 0; font-weight: 800;">
+                                        @(SessionState.EstAnglais ? "Spot held for 20 minutes!" : "Place réservée pendant 20 minutes !")
+                                    </h3>
+                                    <p style="color: #0c4a6e; font-size: 1.05rem; margin-bottom: 8px;">
+                                        @(SessionState.EstAnglais 
+                                            ? $"Your spot for '{TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)}' is held for 20 minutes while you validate your email." 
+                                            : $"Votre place pour '{TraductionActiviteHelper.TraduireTitre(activite.Titre, SessionState.EstAnglais)}' a été gardée pendant 20 minutes le temps de valider votre courriel.")
+                                    </p>
+                                    <p style="color: #334155; font-size: 0.95rem; margin-bottom: 16px;">
+                                        @(SessionState.EstAnglais 
+                                            ? $"A confirmation email with your validation link has been sent to {_formModel.Courriel}. Please click on it within 20 minutes to confirm your registration." 
+                                            : $"Un courriel de confirmation avec votre lien de validation a été envoyé à {_formModel.Courriel}. Veuillez cliquer sur ce lien d'ici 20 minutes pour confirmer définitivement votre place. Passé ce délai, elle sera automatiquement libérée.")
+                                    </p>
+                                    <button type="button" class="btn-primaire" @onclick="RecommencerInscription" style="font-weight: 700; padding: 10px 32px; border-radius: 8px;">
+                                        OK
                                     </button>
                                 </div>
                             }
@@ -329,9 +386,11 @@
                                             <line x1="20" y1="8" x2="20" y2="14"></line>
                                             <line x1="23" y1="11" x2="17" y2="11"></line>
                                         </svg>
-                                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #003366;">@(SessionState.EstAnglais ? "Registration Form" : "Formulaire d'inscription")</h3>
+                                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #003366;">
+                                            @(SessionState.EstAnglais ? "Registration Form" : "Formulaire d'inscription")
+                                        </h3>
                                     </div>
-                                    <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 16px 0;">@(SessionState.EstAnglais ? "Reserve your spot in one click. Required fields are marked with *" : "Inscrivez-vous directement ci-dessous. Les champs avec un astérisque (*) sont obligatoires.")</p>
+                                    <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 16px 0;">@(SessionState.EstAnglais ? "Reserve your spot. A 20-minute reservation will be held while you confirm your email. Required fields are marked with *" : "Réservez votre place. Elle sera gardée pendant 20 minutes le temps de valider votre courriel. Les champs avec un astérisque (*) sont obligatoires.")</p>
 
                                     @if (!string.IsNullOrEmpty(_erreurInscription))
                                     {
@@ -377,25 +436,10 @@
 
                                         <div class="form-actions-stack">
                                             <button type="submit" class="btn-primaire btn-submit-mobile">
-                                                @(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")
+                                                @(SessionState.EstAnglais ? "Confirm My Registration" : "Confirmer mon inscription")
                                             </button>
                                         </div>
                                     </EditForm>
-
-                                    <div class="loi25-notice" role="note" style="margin-top: 16px;">
-                                        <div class="loi25-header">
-                                            <svg class="loi25-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                            </svg>
-                                            <strong class="loi25-title">@(SessionState.EstAnglais ? "Protection of Personal Information (Law 25)" : "Protection des renseignements personnels (Loi 25)")</strong>
-                                        </div>
-                                        <p class="loi25-desc" style="font-size: 0.82rem; margin: 4px 0 0 0;">
-                                            @(SessionState.EstAnglais 
-                                                ? "Information collected is strictly used for activity organization and will be automatically anonymized 30 days after the event." 
-                                                : "Les données recueillies sont utilisées exclusivement pour l'organisation de l'activité municipale et seront anonymisées 30 jours après sa tenue.")
-                                        </p>
-                                    </div>
                                 </div>
                             }
                         </div>
@@ -450,6 +494,10 @@
     private Inscription _formModel = new();
     private string _erreurInscription = string.Empty;
     private bool _inscriptionReussie = false;
+    private bool _proposerListeAttente = false;
+    private bool _inscritSurListeAttente = false;
+    private int _positionListeAttente = 0;
+    private string _dernierTokenHold = string.Empty;
     private List<ActiviteAffichage> _activitesSimilaires = new();
 
     protected override async Task OnInitializedAsync()
@@ -500,6 +548,7 @@
         try
         {
             _erreurInscription = string.Empty;
+            _proposerListeAttente = false;
             if (activite == null) return;
 
             if (!string.IsNullOrEmpty(_formModel.CodePostalRobot))
@@ -518,14 +567,60 @@
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
 
-            ServiceActivite.Inscrire(activite.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            var baseUrl = Navigation.BaseUri.TrimEnd('/');
+            var hold = ServiceActivite.ReserverPlaceAvecVerificationCourriel(activite.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty, baseUrl);
+            _dernierTokenHold = hold.ReservationToken;
             activite.PlacesRestantes = Math.Max(0, activite.PlacesRestantes - 1);
             _inscriptionReussie = true;
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("complet", StringComparison.OrdinalIgnoreCase))
+        {
+            _proposerListeAttente = true;
+            _erreurInscription = string.Empty;
         }
         catch (Exception ex)
         {
             _erreurInscription = ex.Message;
         }
+    }
+
+    private void AccepterListeAttente()
+    {
+        try
+        {
+            if (activite == null) return;
+
+            var prenomPropre = _formModel.Prenom.Trim();
+            var nomPropre = _formModel.Nom.Trim();
+            var courrielPropre = _formModel.Courriel.Trim();
+
+            var (position, _) = ServiceActivite.RejoindreListeAttente(activite.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            _positionListeAttente = position;
+            _proposerListeAttente = false;
+            _inscritSurListeAttente = true;
+        }
+        catch (Exception ex)
+        {
+            _erreurInscription = ex.Message;
+            _proposerListeAttente = false;
+        }
+    }
+
+    private void RefuserListeAttente()
+    {
+        _proposerListeAttente = false;
+        _erreurInscription = string.Empty;
+    }
+
+    private void RecommencerInscription()
+    {
+        _formModel = new Inscription();
+        _inscriptionReussie = false;
+        _proposerListeAttente = false;
+        _inscritSurListeAttente = false;
+        _positionListeAttente = 0;
+        _dernierTokenHold = string.Empty;
+        _erreurInscription = string.Empty;
     }
 
     private void OnSessionStateChanged()

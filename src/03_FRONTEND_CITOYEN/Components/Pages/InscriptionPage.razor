@@ -614,6 +614,56 @@
 
 
 
+        else if (_inscritSurListeAttente)
+        {
+            <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin: 20px 0; border: 2px solid #22c55e; background: #f0fdf4; border-radius: 12px; padding: 24px; text-align: center;">
+                <div style="width: 60px; height: 60px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 2rem; font-weight: bold;">
+                    ✓
+                </div>
+                <h2 style="color: #15803d; margin: 0 0 10px 0; font-weight: 800;">
+                    @(SessionState.EstAnglais ? "You're on the waitlist!" : "Vous êtes sur la liste d'attente !")
+                </h2>
+                <p style="color: #166534; font-size: 1.05rem; margin-bottom: 8px;">
+                    @(SessionState.EstAnglais 
+                        ? $"You are in position #{_positionListeAttente} on the waitlist for '{_activite.ObtenirTitre(true)}'." 
+                        : $"Vous êtes en position #{_positionListeAttente} sur la liste d'attente pour '{_activite.ObtenirTitre(false)}'.")
+                </p>
+                <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                    @(SessionState.EstAnglais 
+                        ? "If a spot becomes available (for example if a reservation is not validated within 20 minutes or someone cancels), you will automatically receive a confirmation email!" 
+                        : "Dès qu'une place se libère (par exemple si une réservation n'est pas validée d'ici 20 minutes ou lors d'un désistement), vous recevrez automatiquement votre confirmation d'inscription !")
+                </p>
+                <button type="button" class="btn-primaire" @onclick='() => Navigation.NavigateTo("/")' style="font-weight: 700; padding: 10px 32px; border-radius: 8px;">
+                    OK
+                </button>
+            </div>
+        }
+        else if (_proposerListeAttente)
+        {
+            <div class="card-waitlist-prompt" role="alert" style="margin: 20px 0; background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 22px;">
+                <div style="display: flex; align-items: flex-start; gap: 14px;">
+                    <div style="font-size: 2rem; line-height: 1;">⚠️</div>
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 1.2rem; font-weight: 800;">
+                            @(SessionState.EstAnglais ? "Sorry, someone just took this last spot!" : "Désolé, quelqu'un vient de prendre cette dernière place !")
+                        </h3>
+                        <p style="margin: 0 0 14px 0; color: #1e40af; font-size: 1rem; line-height: 1.5;">
+                            @(SessionState.EstAnglais 
+                                ? "Another citizen just reserved the last available spot. Would you like to be placed on the waitlist? If that person does not validate their email within 20 minutes or cancels, you will automatically receive the spot!" 
+                                : "Un autre citoyen vient tout juste de réserver cette dernière place disponible. Est-ce que vous voulez être sur la liste d'attente ? Si cette personne ne valide pas son courriel dans les 20 minutes ou annule, vous obtiendrez immédiatement sa place !")
+                        </p>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" class="btn-primaire" style="background: #2563eb; border-color: #2563eb; color: white; font-weight: 700; padding: 10px 24px; border-radius: 8px; cursor: pointer;" @onclick="AccepterListeAttente">
+                                @(SessionState.EstAnglais ? "Yes" : "Oui")
+                            </button>
+                            <button type="button" class="btn-secondaire" style="padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;" @onclick="RefuserListeAttente">
+                                @(SessionState.EstAnglais ? "No" : "Non")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
         else if (_inscriptionReussie)
 
 
@@ -638,30 +688,18 @@
 
 
 
-                <h2 id="confirmation-titre" style="color: #065f46; margin: 0 0 10px 0;">@(SessionState.EstAnglais ? "Registration Confirmed!" : "Inscription confirmée !")</h2>
+                <h2 id="confirmation-titre" style="color: #0369a1; margin: 0 0 10px 0;">@(SessionState.EstAnglais ? "Spot held for 20 minutes!" : "Place réservée pendant 20 minutes !")</h2>
 
 
 
-                <p style="color: #047857; font-size: 1.05rem;">
-
-
-
-                    @(SessionState.EstAnglais ? "You are registered for" : "Vous êtes bien inscrit à") <strong>@_activite.ObtenirTitre(SessionState.EstAnglais)</strong>.
-
-
-
+                <p style="color: #0c4a6e; font-size: 1.05rem;">
+                    @(SessionState.EstAnglais ? $"Your spot for '{_activite.ObtenirTitre(true)}' is held for 20 minutes while you validate your email." : $"Votre place pour '{_activite.ObtenirTitre(false)}' a été gardée pendant 20 minutes le temps de valider votre courriel.")
                 </p>
 
 
 
-                <p style="color: #475569;">
-
-
-
-                    @(SessionState.EstAnglais ? "A confirmation email was sent to" : "Un courriel récapitulatif avec vos détails a été envoyé à") <strong>@_formModel.Courriel</strong>.
-
-
-
+                <p style="color: #334155;">
+                    @(SessionState.EstAnglais ? $"A confirmation email with your validation link has been sent to {_formModel.Courriel}. Please click on it within 20 minutes to confirm your registration." : $"Un courriel de confirmation avec votre lien de validation a été envoyé à {_formModel.Courriel}. Veuillez cliquer sur ce lien d'ici 20 minutes pour confirmer définitivement votre place. Passé ce délai, elle sera automatiquement libérée.")
                 </p>
 
 
@@ -1160,37 +1198,7 @@
 
 
 
-                <!-- Mention légale de protection des renseignements personnels (Loi 25) -->
-
-
-
-                <div class="loi25-notice" role="note">
-
-                    <div class="loi25-header">
-
-                        <svg class="loi25-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-
-                        </svg>
-
-                        <strong class="loi25-title">@(SessionState.EstAnglais ? "Protection of Personal Information (Law 25)" : "Protection des renseignements personnels (Loi 25)")</strong>
-
-                    </div>
-
-                    <p class="loi25-desc">
-
-                        @(SessionState.EstAnglais 
-
-                            ? "Information collected is strictly used for activity organization and will be automatically anonymized 30 days after the event." 
-
-                            : "Les données recueillies sont utilisées exclusivement pour l'organisation de l'activité municipale. Conformément à la politique de la Ville de Trois-Rivières, elles sont automatiquement anonymisées 30 jours après la tenue de l'événement.")
-
-                    </p>
-
-                </div>
+                <!-- Fin du formulaire -->
 
 
 
@@ -1239,6 +1247,10 @@
 
 
     private bool _inscriptionReussie = false;
+    private bool _proposerListeAttente = false;
+    private bool _inscritSurListeAttente = false;
+    private int _positionListeAttente = 0;
+    private string _dernierTokenHold = string.Empty;
 
 
 
@@ -1508,31 +1520,47 @@
 
 
 
-            ServiceActivite.Inscrire(ActiviteId, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
-
-
-
+            var baseUrl = Navigation.BaseUri.TrimEnd('/');
+            var hold = ServiceActivite.ReserverPlaceAvecVerificationCourriel(ActiviteId, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty, baseUrl);
+            _dernierTokenHold = hold.ReservationToken;
             _inscriptionReussie = true;
-
-
-
         }
-
-
-
-        catch (Exception ex)
-
-
-
+        catch (InvalidOperationException ex) when (ex.Message.Contains("complet", StringComparison.OrdinalIgnoreCase))
         {
-
-
-
-            _erreur = ex.Message;
-
-
-
+            _proposerListeAttente = true;
+            _erreur = string.Empty;
         }
+        catch (Exception ex)
+        {
+            _erreur = ex.Message;
+        }
+    }
+
+    private void AccepterListeAttente()
+    {
+        try
+        {
+            if (_activite == null) return;
+            var prenomPropre = _formModel.Prenom.Trim();
+            var nomPropre = _formModel.Nom.Trim();
+            var courrielPropre = _formModel.Courriel.Trim();
+
+            var (position, _) = ServiceActivite.RejoindreListeAttente(ActiviteId, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            _positionListeAttente = position;
+            _proposerListeAttente = false;
+            _inscritSurListeAttente = true;
+        }
+        catch (Exception ex)
+        {
+            _erreur = ex.Message;
+            _proposerListeAttente = false;
+        }
+    }
+
+    private void RefuserListeAttente()
+    {
+        _proposerListeAttente = false;
+        _erreur = string.Empty;
 
 
 

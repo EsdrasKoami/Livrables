@@ -1,0 +1,291 @@
+using System.Net;
+using System.Net.Mail;
+using EngagementCitoyen.Backend.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace EngagementCitoyen.Admin.Services;
+
+/// <summary>
+/// Service d'envoi de courriels réel via SMTP (ex: Gmail, SendGrid, Brevo)
+/// avec repli transparent sur la console si non configuré ou hors-ligne.
+/// </summary>
+public class SmtpEmailService : IEmailService
+{
+    private readonly IConfiguration _config;
+    private readonly ILogger<SmtpEmailService> _logger;
+
+    public SmtpEmailService(IConfiguration config, ILogger<SmtpEmailService> logger)
+    {
+        _config = config;
+        _logger = logger;
+    }
+
+    public async Task EnvoyerValidationCourrielAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string lienValidation,
+        int minutesExpiration = 20)
+    {
+        // 1. Toujours afficher dans la console pour le suivi et les tests
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("✉️ [VÉRIFICATION COURRIEL - VILLE DE TROIS-RIVIÈRES]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("Réservation  : Place réservée temporairement pendant {Minutes} minutes.", minutesExpiration);
+        _logger.LogInformation("Lien validation : {LienValidation}", lienValidation);
+        _logger.LogInformation("=================================================");
+
+        // 2. Envoi réel si SMTP est configuré
+        var lienFinal = ObtenirUrlPubliqueOuLocale(lienValidation);
+
+        var sujet = $"[Action requise] Confirmez votre place pour '{nomActivite}' - Ville de Trois-Rivières";
+        var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }}
+        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }}
+        .header {{ background-color: #005596; color: #ffffff; padding: 24px; text-align: center; }}
+        .header h1 {{ margin: 0; font-size: 20px; }}
+        .content {{ padding: 28px; line-height: 1.6; font-size: 15px; }}
+        .alert-box {{ background-color: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px 18px; border-radius: 6px; margin: 20px 0; }}
+        .btn {{ display: inline-block; background-color: #005596; color: #ffffff !important; text-decoration: none; font-weight: bold; padding: 14px 28px; border-radius: 8px; margin: 20px 0; font-size: 16px; text-align: center; }}
+        .footer {{ background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }}
+    </style>
+</head>
+<body>
+    <div class='card'>
+        <div class='header'>
+            <h1>Ville de Trois-Rivières</h1>
+            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Plateforme d'Engagement Citoyen</p>
+        </div>
+        <div class='content'>
+            <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
+            <p>Nous avons bien reçu votre demande d'inscription à l'activité municipale :</p>
+            <p style='font-size: 17px; font-weight: bold; color: #005596;'>📍 {nomActivite}</p>
+            
+            <div class='alert-box'>
+                ⏱️ <strong>Votre place est temporairement gardée pendant {minutesExpiration} minutes.</strong><br>
+                Pour confirmer définitivement votre réservation, veuillez valider votre adresse courriel en cliquant sur le bouton ci-dessous :
+            </div>
+
+            <div style='text-align: center; margin: 28px 0;'>
+                <a href='{lienFinal}' class='btn'>Confirmer mon inscription</a>
+            </div>
+
+            <p style='font-size: 13px; color: #dc2626; margin-top: 18px;'><em>Passé le délai de {minutesExpiration} minutes, la réservation temporaire expirera automatiquement et la place sera remise à la disposition des autres citoyens.</em></p>
+        </div>
+        <div class='footer'>
+            Ville de Trois-Rivières &bull; Direction des loisirs et de la culture &bull; Loi 25 conforme
+        </div>
+    </div>
+</body>
+</html>";
+
+        await EnvoyerParSmtpAsync(courriel, sujet, html);
+    }
+
+    public async Task EnvoyerConfirmationInscriptionAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string? lienAnnulation = null)
+    {
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("📧 [CONFIRMATION INSCRIPTION VILLE DE TROIS-RIVIÈRES]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("=================================================");
+
+        var lienAnnulFinal = string.IsNullOrWhiteSpace(lienAnnulation) ? null : ObtenirUrlPubliqueOuLocale(lienAnnulation);
+        var sujet = $"Confirmation de votre inscription - '{nomActivite}'";
+        var sectionAnnulation = string.IsNullOrWhiteSpace(lienAnnulFinal)
+            ? ""
+            : $@"
+            <div style='margin-top: 24px; padding: 16px; background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;'>
+                <p style='margin: 0 0 8px 0; font-weight: bold; color: #92400e;'>Un empêchement ?</p>
+                <p style='margin: 0 0 12px 0; font-size: 13px; color: #78350f;'>Si vous ne pouvez plus participer, merci de libérer votre place pour permettre à un autre citoyen d'en profiter :</p>
+                <a href='{lienAnnulFinal}' style='color: #dc2626; font-weight: bold; text-decoration: underline;'>Annuler mon inscription</a>
+            </div>";
+
+        var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }}
+        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; }}
+        .header {{ background-color: #059669; color: #ffffff; padding: 24px; text-align: center; }}
+        .content {{ padding: 28px; line-height: 1.6; font-size: 15px; }}
+        .footer {{ background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }}
+    </style>
+</head>
+<body>
+    <div class='card'>
+        <div class='header'>
+            <h1 style='margin: 0; font-size: 20px;'>Ville de Trois-Rivières</h1>
+            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Inscription Confirmée 🎉</p>
+        </div>
+        <div class='content'>
+            <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
+            <p>Félicitations ! Votre inscription pour l'activité suivante est officiellement <strong>confirmée</strong> :</p>
+            <p style='font-size: 18px; font-weight: bold; color: #005596;'>📍 {nomActivite}</p>
+            
+            <p>Nous nous réjouissons de vous y accueillir. Pensez à apporter tout matériel nécessaire mentionné sur la fiche descriptive.</p>
+
+            {sectionAnnulation}
+        </div>
+        <div class='footer'>
+            Ville de Trois-Rivières &bull; Service aux citoyens
+        </div>
+    </div>
+</body>
+</html>";
+
+        await EnvoyerParSmtpAsync(courriel, sujet, html);
+    }
+
+    public async Task EnvoyerNotificationPromotionListeAttenteAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string? lienAnnulation = null)
+    {
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("🎉 [PROMOTION DEPUIS LA LISTE D'ATTENTE - V3R]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("=================================================");
+
+        var sujet = $"Une place s'est libérée ! Inscription confirmée - '{nomActivite}'";
+        var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }}
+        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; }}
+        .header {{ background-color: #0284c7; color: #ffffff; padding: 24px; text-align: center; }}
+        .content {{ padding: 28px; line-height: 1.6; font-size: 15px; }}
+        .footer {{ background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }}
+    </style>
+</head>
+<body>
+    <div class='card'>
+        <div class='header'>
+            <h1 style='margin: 0; font-size: 20px;'>Ville de Trois-Rivières</h1>
+            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Liste d'attente : Place attribuée !</p>
+        </div>
+        <div class='content'>
+            <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
+            <p>Bonne nouvelle ! Une place s'est libérée pour l'activité :</p>
+            <p style='font-size: 18px; font-weight: bold; color: #0284c7;'>📍 {nomActivite}</p>
+            <p>Étant le prochain sur la liste d'attente, votre inscription a été automatiquement confirmée.</p>
+        </div>
+        <div class='footer'>
+            Ville de Trois-Rivières &bull; Service aux citoyens
+        </div>
+    </div>
+</body>
+</html>";
+
+        await EnvoyerParSmtpAsync(courriel, sujet, html);
+    }
+
+    private async Task EnvoyerParSmtpAsync(string destinataire, string sujet, string contenuHtml)
+    {
+        try
+        {
+            var host = _config["Smtp:Host"];
+            var portStr = _config["Smtp:Port"];
+            var senderEmail = _config["Smtp:SenderEmail"]?.Trim();
+            var senderPassword = _config["Smtp:SenderPassword"]?.Replace(" ", "").Trim();
+            var senderName = _config["Smtp:SenderName"] ?? "Ville de Trois-Rivières";
+
+            // 1. Sauvegarde locale systématique (traçabilité et secours si le réseau coupe)
+            try
+            {
+                var dossierSortants = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "courriels_sortants");
+                Directory.CreateDirectory(dossierSortants);
+                var nomFichier = $"{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.html";
+                var cheminComplet = Path.Combine(dossierSortants, nomFichier);
+                await File.WriteAllTextAsync(cheminComplet, contenuHtml);
+                _logger.LogInformation("📁 [COURRIEL ARCHIVÉ] Copie HTML sauvegardée dans /courriels_sortants/{NomFichier}", nomFichier);
+            }
+            catch (Exception exFichier)
+            {
+                _logger.LogDebug("Impossible de créer l'archive locale : {Message}", exFichier.Message);
+            }
+
+            // Si aucune adresse ou mot de passe SMTP n'est configuré, on ne tente pas de connexion réseau
+            if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(senderEmail) || string.IsNullOrWhiteSpace(senderPassword))
+            {
+                _logger.LogInformation("ℹ️ [SMTP NON CONFIGURÉ] Les identifiants SMTP ne sont pas renseignés dans appsettings.json. Courriel simulé en console.");
+                return;
+            }
+
+            int port = int.TryParse(portStr, out var p) ? p : 587;
+            bool enableSsl = bool.TryParse(_config["Smtp:EnableSsl"], out var ssl) ? ssl : true;
+
+            using var message = new MailMessage
+            {
+                From = new MailAddress(senderEmail, senderName),
+                Subject = sujet,
+                Body = contenuHtml,
+                IsBodyHtml = true
+            };
+            message.To.Add(new MailAddress(destinataire));
+
+            using var client = new SmtpClient(host, port)
+            {
+                UseDefaultCredentials = false,
+                Credentials = new NetworkCredential(senderEmail, senderPassword),
+                EnableSsl = enableSsl,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                Timeout = 10000 // 10 secondes max
+            };
+
+            await client.SendMailAsync(message);
+            _logger.LogInformation("✅ [SMTP RÉUSSI] Vrai courriel envoyé avec succès à {Destinataire} via {Host}:{Port}", destinataire, host, port);
+        }
+        catch (Exception ex)
+        {
+            // Règle de résilience : une panne SMTP ne doit jamais faire planter l'application
+            _logger.LogWarning("⚠️ [SMTP ERREUR] Échec de l'envoi du courriel réel à {Destinataire} : {Message}", destinataire, ex.Message);
+        }
+    }
+
+    private static string ObtenirUrlPubliqueOuLocale(string urlOriginale)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(500) };
+            var json = http.GetStringAsync("http://127.0.0.1:20241/quicktunnel").GetAwaiter().GetResult();
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("hostname", out var prop))
+            {
+                var hostname = prop.GetString();
+                if (!string.IsNullOrWhiteSpace(hostname))
+                {
+                    return urlOriginale
+                        .Replace("http://localhost:5229", $"https://{hostname}")
+                        .Replace("http://0.0.0.0:5229", $"https://{hostname}")
+                        .Replace("http://127.0.0.1:5229", $"https://{hostname}");
+                }
+            }
+        }
+        catch { }
+
+        return urlOriginale;
+    }
+}
+
