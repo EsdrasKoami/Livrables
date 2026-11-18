@@ -60,6 +60,30 @@ builder.Services.AddHostedService<TacheRetentionLoi25>();
 
 var app = builder.Build();
 
+// Démarrage automatique transparent du tunnel sécurisé pour mobile (si présent)
+try
+{
+    var cfPath = Path.Combine(Directory.GetCurrentDirectory(), "cloudflared.exe");
+    if (!File.Exists(cfPath))
+    {
+        var pPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "cloudflared.exe");
+        if (File.Exists(pPath)) cfPath = Path.GetFullPath(pPath);
+    }
+
+    if (File.Exists(cfPath) && System.Diagnostics.Process.GetProcessesByName("cloudflared").Length == 0)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = cfPath,
+            Arguments = "tunnel --url http://localhost:5229 --metrics 127.0.0.1:20241",
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        System.Diagnostics.Process.Start(psi);
+    }
+}
+catch { }
+
 // Initialisation de la base de données et des données de seed
 using (var scope = app.Services.CreateScope())
 {

@@ -264,26 +264,47 @@ public class SmtpEmailService : IEmailService
         }
     }
 
+    private static string? _cachedPublicHostname;
+    private static DateTime _lastHostnameCheck = DateTime.MinValue;
+
     private static string ObtenirUrlPubliqueOuLocale(string urlOriginale)
     {
-        try
+        // 1. Réutilisation du cache si valide (< 60 minutes)
+        if (!string.IsNullOrWhiteSpace(_cachedPublicHostname) && (DateTime.UtcNow - _lastHostnameCheck).TotalMinutes < 60)
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMilliseconds(500) };
-            var json = http.GetStringAsync("http://127.0.0.1:20241/quicktunnel").GetAwaiter().GetResult();
-            using var doc = System.Text.Json.JsonDocument.Parse(json);
-            if (doc.RootElement.TryGetProperty("hostname", out var prop))
+            return urlOriginale
+                .Replace("http://localhost:5229", $"https://{_cachedPublicHostname}")
+                .Replace("http://0.0.0.0:5229", $"https://{_cachedPublicHostname}")
+                .Replace("http://127.0.0.1:5229", $"https://{_cachedPublicHostname}");
+        }
+
+        // 2. Interrogation de l'endpoint Cloudflare Quicktunnel avec réessai
+        for (int tentative = 0; tentative < 2; tentative++)
+        {
+            try
             {
-                var hostname = prop.GetString();
-                if (!string.IsNullOrWhiteSpace(hostname))
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+                var json = http.GetStringAsync("http://127.0.0.1:20241/quicktunnel").GetAwaiter().GetResult();
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                if (doc.RootElement.TryGetProperty("hostname", out var prop))
                 {
-                    return urlOriginale
-                        .Replace("http://localhost:5229", $"https://{hostname}")
-                        .Replace("http://0.0.0.0:5229", $"https://{hostname}")
-                        .Replace("http://127.0.0.1:5229", $"https://{hostname}");
+                    var hostname = prop.GetString();
+                    if (!string.IsNullOrWhiteSpace(hostname))
+                    {
+                        _cachedPublicHostname = hostname;
+                        _lastHostnameCheck = DateTime.UtcNow;
+                        return urlOriginale
+                            .Replace("http://localhost:5229", $"https://{hostname}")
+                            .Replace("http://0.0.0.0:5229", $"https://{hostname}")
+                            .Replace("http://127.0.0.1:5229", $"https://{hostname}");
+                    }
                 }
             }
+            catch
+            {
+                if (tentative == 0) Thread.Sleep(300);
+            }
         }
-        catch { }
 
         return urlOriginale;
     }
