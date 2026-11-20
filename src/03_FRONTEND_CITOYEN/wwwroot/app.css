@@ -35,19 +35,28 @@
 
 
 html, body {
-
     margin: 0;
-
     padding: 0;
-
     font-family: var(--font-body);
-
     background-color: #f1f5f9;
-
     color: #0f172a;
-
     line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
 
+/* Harmonisation des marges extérieures en mode sombre et contraste élevé plein écran */
+html.dark-theme,
+html.dark-theme body,
+body.dark-theme {
+    background-color: #0b0f19 !important;
+    color: #f8fafc !important;
+}
+
+html.high-contrast-theme,
+html.high-contrast-theme body,
+body.high-contrast-theme {
+    background-color: #000000 !important;
+    color: #ffffff !important;
 }
 
 
@@ -127,119 +136,68 @@ h1, h2, h3, h4, h5, h6,
 
 
 .header-inner {
-
     display: flex;
-
-    justify-content: flex-end;
-
+    justify-content: space-between;
     align-items: center;
-
     padding: 10px 24px;
-
     position: relative;
-
     min-height: 68px;
-
     height: 68px;
-
+    width: 100%;
+    gap: 16px;
 }
 
-
-
-/* Badge officiel du logo : parfaitement intégré et centré dans la barre de navigation */
-
+/* Badge officiel du logo : intégré naturellement dans le flux flexbox */
 .logo-badge-container {
-
-    position: absolute;
-
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    left: 20px;
-
+    position: static;
+    transform: none;
     background: transparent;
-
     padding: 0;
-
     box-shadow: none;
-
     border: none;
-
     border-radius: 0;
-
-    z-index: 1210;
-
+    z-index: 10;
     cursor: pointer;
-
     display: flex;
-
     align-items: center;
-
-    justify-content: center;
-
+    justify-content: flex-start;
+    flex-shrink: 0;
 }
-
-
 
 .logo-badge-img {
-
-    width: 60px;
-
+    width: 58px;
     height: auto;
-
-    max-height: 52px;
-
+    max-height: 50px;
     object-fit: contain;
-
     display: block;
-
 }
-
-
 
 /* Ombre au défilement (sans changer la hauteur du header pour éviter toute vibration) */
-
 .site-header.scrolled {
-
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-
 }
-
-
 
 /* NAVIGATION */
-
 .desktop-nav {
-
     display: none;
-
     align-items: center;
-
-    gap: 32px;
-
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
-
-
 .nav-btn {
-
     background: none;
-
     border: none;
-
     cursor: pointer;
-
-    font-size: 1.1rem;
-
-    font-weight: 800;
-
+    font-size: 0.95rem;
+    font-weight: 700;
     color: #1e3a8a;
-
-    padding: 12px 0;
-
+    padding: 8px 10px;
     position: relative;
-
+    white-space: nowrap;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 
@@ -316,130 +274,69 @@ h1, h2, h3, h4, h5, h6,
 
 
 
-@media (min-width: 900px) {
-
+@media (min-width: 980px) {
     .header-right-mobile {
-
         display: none;
-
     }
-
 }
-
-
 
 .mobile-drawer {
-
     display: flex;
-
     flex-direction: column;
-
     background: #ffffff;
-
     border-top: 1px solid #e2e8f0;
-
     position: relative;
-
     z-index: 1205;
-
 }
-
-
 
 .drawer-btn {
-
     background: none;
-
     border: none;
-
     text-align: left;
-
     padding: 16px 24px;
-
     font-size: 1.05rem;
-
     font-weight: 800;
-
     color: #1f2937;
-
     border-bottom: 1px solid #f1f5f9;
-
     cursor: pointer;
-
 }
 
-
-
-@media (min-width: 860px) {
-
+@media (min-width: 980px) {
     .btn-burger {
-
         display: none;
-
     }
-
-
 
     .mobile-drawer {
-
         display: none !important;
-
     }
-
-
 
     .desktop-nav {
-
         display: flex;
-
     }
-
 }
-
-
 
 /* BANNIÈRE HERO AVEC IMAGE SOMBRE */
-
 .hero-banner {
-
     background: linear-gradient(rgba(10, 40, 20, 0.72), rgba(10, 40, 20, 0.80)), url('https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
-
     color: #ffffff;
-
-    padding: 45px 24px 36px 115px;
-
+    padding: 38px 28px 30px 28px;
 }
 
-
-
 @media (max-width: 768px) {
-
     .logo-badge-container {
-
-        left: 16px;
-
+        position: static;
+        transform: none;
         padding: 0;
-
     }
-
-
 
     .logo-badge-img {
-
-        width: 56px;
-
-        max-height: 52px;
-
+        width: 48px;
+        max-height: 44px;
     }
-
-
 
     .hero-banner {
-
-        padding: 30px 20px 24px 20px;
-
+        padding: 24px 16px 20px 16px;
     }
-
 }
 
 
@@ -2113,19 +2010,11 @@ h1, h2, h3, h4, h5, h6,
 
 
     .logo-badge-container {
-
-        left: 14px;
-
-        top: 50%;
-
-        transform: translateY(-50%);
-
+        position: static;
+        transform: none;
         padding: 0;
-
         box-shadow: none;
-
         border: none;
-
     }
 
 
@@ -4337,11 +4226,11 @@ h1, h2, h3, h4, h5, h6,
    ========================================================================== */
 
 .app-shell.dark-theme {
-
     background: #0f172a;
-
     color: #f8fafc;
-
+    border-left: 1px solid #1e293b;
+    border-right: 1px solid #1e293b;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
 }
 
 
@@ -11254,6 +11143,199 @@ body.high-contrast .btn-creer-activite:hover {
     color: #93c5fd;
 }
 
+/* Panneau de période personnalisée (Style Google Mail / Calendar) */
+.filtre-periode-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1.5px dashed #93c5fd;
+    border-radius: 12px;
+    animation: fadeInPeriode 0.2s ease-in-out;
+}
+
+@keyframes fadeInPeriode {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dark-theme .filtre-periode-box {
+    background: #0f172a;
+    border-color: #3b82f6;
+}
+
+.high-contrast-theme .filtre-periode-box {
+    background: #000000;
+    border: 2px solid #ffffff;
+}
+
+.filtre-periode-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filtre-periode-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filtre-periode-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    white-space: nowrap;
+}
+
+.dark-theme .filtre-periode-label {
+    color: #93c5fd;
+}
+
+.high-contrast-theme .filtre-periode-label {
+    color: #ffffff;
+}
+
+.filtre-periode-separator {
+    color: #64748b;
+    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.dark-theme .filtre-periode-separator {
+    color: #94a3b8;
+}
+
+.filtre-periode-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.btn-appliquer-periode {
+    background: #0076D5;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.btn-appliquer-periode:hover {
+    background: #005fad;
+    transform: translateY(-1px);
+}
+
+.dark-theme .btn-appliquer-periode {
+    background: #2563eb;
+}
+
+.dark-theme .btn-appliquer-periode:hover {
+    background: #1d4ed8;
+}
+
+.btn-clear-periode {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+
+.btn-clear-periode:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.dark-theme .btn-clear-periode {
+    background: #1e293b;
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+.dark-theme .btn-clear-periode:hover {
+    background: rgba(185, 28, 28, 0.3);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+.filtre-periode-quick-presets {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.dark-theme .filtre-periode-quick-presets {
+    border-top-color: #334155;
+}
+
+.preset-label {
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dark-theme .preset-label {
+    color: #94a3b8;
+}
+
+.btn-preset-chip {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-preset-chip:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+.dark-theme .btn-preset-chip {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+.dark-theme .btn-preset-chip:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+
 /* RESPONSIVE SMARTPHONE POUR LE FILTRE PAR DATE ET LES CARTES (Ecran < 768px) */
 @media (max-width: 768px) {
     .filtre-date-section {
@@ -11330,6 +11412,36 @@ body.high-contrast .btn-creer-activite:hover {
         align-items: flex-start;
         gap: 6px;
         padding: 8px 10px;
+    }
+
+    .filtre-periode-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .filtre-periode-group {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .filtre-periode-separator {
+        display: none;
+    }
+
+    .filtre-periode-actions {
+        margin-left: 0;
+        width: 100%;
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-appliquer-periode,
+    .btn-clear-periode {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 12px;
     }
 
     .carte-titre-plein,

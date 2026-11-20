@@ -31,15 +31,12 @@
             try {
 
                 if (localStorage.getItem('v3r_mode_sombre') === 'true') {
-
                     document.documentElement.classList.add('dark-theme');
-
+                    if (document.body) { document.body.classList.add('dark-theme'); }
                 }
-
                 if (localStorage.getItem('v3r_contraste_eleve') === 'true') {
-
                     document.documentElement.classList.add('high-contrast-theme');
-
+                    if (document.body) { document.body.classList.add('high-contrast-theme'); }
                 }
 
                 localStorage.removeItem('v3r_taille_police');
