@@ -14,9 +14,10 @@ public static class InitialiseurDb
         {
             context.Database.EnsureCreated();
             // Teste la présence réelle de toutes les colonnes en base
-            _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef, a.MaterielRequis }).FirstOrDefault();
+            _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef, a.MaterielRequis, a.OrganisationId }).FirstOrDefault();
             _ = context.Inscriptions.Select(i => new { i.JetonAnnulation }).FirstOrDefault();
             _ = context.SuggestionsCitoyennes.Select(s => new { s.Id, s.NombreVotes }).FirstOrDefault();
+            _ = context.Organisations.Select(o => new { o.Id, o.CodeSlug }).FirstOrDefault();
         }
         catch
         {
@@ -30,7 +31,8 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
-        // Toujours garantir que les 3 comptes de test (Admin, Gestionnaire, Modérateur) existent
+        // Toujours garantir que les organisations SaaS et les 3 comptes de test existent
+        AssurerOrganisations(context);
         AssurerUtilisateurs(context);
 
         // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée), on ne réinsère pas
@@ -220,6 +222,7 @@ public static class InitialiseurDb
                 Tags = "Sciences,Plein air,Astronomie",
                 Latitude = 46.3580,
                 Longitude = -72.5760,
+                OrganisationId = 2, // Cégep de Trois-Rivières
                 MaterielRequis = "Vêtements chauds en couches (soirée fraîche), lampe de poche avec filtre rouge si possible."
             },
             new Activite
@@ -234,6 +237,7 @@ public static class InitialiseurDb
                 Tags = "Sports et loisirs,Plein air,Nautique",
                 Latitude = 46.3540,
                 Longitude = -72.5200,
+                OrganisationId = 4, // Club Plein Air Mauricie
                 MaterielRequis = "Maillot de bain ou vêtements synthétiques légers à séchage rapide, serviette et cordon pour lunettes."
             },
             new Activite
@@ -276,6 +280,7 @@ public static class InitialiseurDb
                 Tags = "Festivals et événements,Musique,Culture",
                 Latitude = 46.3422,
                 Longitude = -72.5375,
+                OrganisationId = 3, // FestiVoix de Trois-Rivières
                 MaterielRequis = null
             },
             new Activite
@@ -293,6 +298,14 @@ public static class InitialiseurDb
                 MaterielRequis = null
             }
         };
+
+        foreach (var a in activites)
+        {
+            if (!a.OrganisationId.HasValue)
+            {
+                a.OrganisationId = 1;
+            }
+        }
 
         context.Activites.AddRange(activites);
         context.SaveChanges();
@@ -425,7 +438,82 @@ public static class InitialiseurDb
 
         if (inclureComptesAdmin)
         {
+            AssurerOrganisations(context);
             AssurerUtilisateurs(context);
+        }
+    }
+
+    /// <summary>
+    /// Garantit la présence des organisations SaaS multi-locataires (V3R, Cégep, FestiVoix, Plein Air)
+    /// </summary>
+    public static void AssurerOrganisations(AppDbContext context)
+    {
+        var orgs = new List<Organisation>
+        {
+            new Organisation
+            {
+                Id = 1,
+                Nom = "Ville de Trois-Rivières",
+                CodeSlug = "v3r",
+                Description = "Portail municipal officiel des loisirs et événements de la Ville de Trois-Rivières.",
+                LogoUrl = "images/logo-v3r.png",
+                CouleurPrimaire = "#1A365D",
+                PlanAbonnement = "MunicipalitePro",
+                CourrielContact = "engagement@v3r.net",
+                EstActif = true
+            },
+            new Organisation
+            {
+                Id = 2,
+                Nom = "Cégep de Trois-Rivières",
+                CodeSlug = "cegep-tr",
+                Description = "Activités de la vie étudiante, conférences, sports collégiaux et ateliers du Cégep.",
+                LogoUrl = "images/logo-cegep.png",
+                CouleurPrimaire = "#005A9C",
+                PlanAbonnement = "EducationPro",
+                CourrielContact = "activites@cegeptr.qc.ca",
+                EstActif = true
+            },
+            new Organisation
+            {
+                Id = 3,
+                Nom = "FestiVoix de Trois-Rivières",
+                CodeSlug = "festivoix",
+                Description = "Majeur festival de musique et culture au cœur du quartier historique de Trois-Rivières.",
+                LogoUrl = "images/logo-festivoix.png",
+                CouleurPrimaire = "#E53E3E",
+                PlanAbonnement = "FestivalPro",
+                CourrielContact = "benevolat@festivoix.com",
+                EstActif = true
+            },
+            new Organisation
+            {
+                Id = 4,
+                Nom = "Club Plein Air Mauricie",
+                CodeSlug = "plein-air",
+                Description = "Sorties récréatives, kayak, randonnées pédestres et vélo en Mauricie.",
+                LogoUrl = "images/logo-pleinair.png",
+                CouleurPrimaire = "#2F855A",
+                PlanAbonnement = "Association",
+                CourrielContact = "contact@pleinairmauricie.org",
+                EstActif = true
+            }
+        };
+
+        bool modifie = false;
+        foreach (var org in orgs)
+        {
+            var existante = context.Organisations.FirstOrDefault(o => o.Id == org.Id || o.CodeSlug == org.CodeSlug);
+            if (existante == null)
+            {
+                context.Organisations.Add(org);
+                modifie = true;
+            }
+        }
+
+        if (modifie)
+        {
+            context.SaveChanges();
         }
     }
 

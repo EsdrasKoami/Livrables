@@ -19,6 +19,10 @@ public class ActiviteAffichage
     public double Longitude { get; set; } = -72.5429;
     public double DistanceKm { get; set; }
 
+    // Attributs SaaS Multi-tenant
+    public int? OrganisationId { get; set; }
+    public string OrganisationNom { get; set; } = "Ville de Trois-Rivières";
+
     public bool EstAnnulee { get; set; }
 
     public string ObtenirTitre(bool estAnglais) => TraductionActiviteHelper.TraduireTitre(Titre, estAnglais);

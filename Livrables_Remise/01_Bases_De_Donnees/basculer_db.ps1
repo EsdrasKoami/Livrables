@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Permet de basculer instantanément entre la base de données vide et la base réaliste.
 #>

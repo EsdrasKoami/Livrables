@@ -27,6 +27,9 @@ public class AppDbContext : DbContext
     public DbSet<SuggestionCitoyenne> SuggestionsCitoyennes => Set<SuggestionCitoyenne>();
     public DbSet<SuggestionCitoyenne> Suggestions => SuggestionsCitoyennes;
 
+    // 7. SaaS Multi-organisations / Multi-tenant
+    public DbSet<Organisation> Organisations => Set<Organisation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -38,6 +41,20 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Utilisateur>().ToTable("Utilisateurs");
         modelBuilder.Entity<LogAudit>().ToTable("LogsAudit");
         modelBuilder.Entity<SuggestionCitoyenne>().ToTable("SuggestionsCitoyennes");
+        modelBuilder.Entity<Organisation>().ToTable("Organisations");
+
+        // SaaS : Index unique sur le slug d'organisation
+        modelBuilder.Entity<Organisation>()
+            .HasIndex(o => o.CodeSlug)
+            .IsUnique();
+
+        // Relation Activite -> Organisation (SaaS)
+        modelBuilder.Entity<Activite>()
+            .HasOne(a => a.Organisation)
+            .WithMany(o => o.Activites)
+            .HasForeignKey(a => a.OrganisationId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // 2. Citoyen : Index unique sur le courriel
         modelBuilder.Entity<Citoyen>()

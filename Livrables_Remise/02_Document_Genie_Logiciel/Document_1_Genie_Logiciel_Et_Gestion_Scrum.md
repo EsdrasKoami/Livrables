@@ -107,8 +107,10 @@ Les Stories sont évaluées selon la séquence de Fibonacci (1, 2, 3, 5, 8, 13) 
 | **US-16** | Citoyen | Télécharger un fichier iCalendar (`.ics`) en un clic | Ajouter l'activité dans Google Calendar, Outlook ou Apple Calendar | **Could** | 3 | **Terminé** |
 | **US-17** | Citoyen | Proposer des idées d'ateliers et voter pour les meilleures suggestions | Participer activement à la vie démocratique municipale | **Could** | 8 | **Terminé** |
 | **US-18** | Administrateur | Visualiser des graphiques synthétiques de fréquentation | Analyser la popularité des quartiers et des catégories d'activités | **Could** | 5 | **Terminé** |
+| **US-19** | Multi-clients | Isoler les activités et marques par organisation SaaS (V3R, Cégep, FestiVoix, Plein Air) | Déployer la plateforme en mode multi-locataire (Multi-tenant) | **Must** | 8 | **Terminé** |
+| **US-20** | Citoyen | Accéder à mon espace personnel "Mes Inscriptions" par courriel | Consulter mes billets, mes rangs en file d'attente et annuler facilement | **Must** | 8 | **Terminé** |
 
-* **Total Backlog :** 18 User Stories — **102 Points de Story** réalisés avec succès.
+* **Total Backlog :** 20 User Stories — **118 Points de Story** réalisés avec succès (142 tests automatisés au vert).
 
 ---
 
@@ -312,12 +314,25 @@ Le suivi opérationnel de l'équipe a été réalisé au moyen de **GitHub Proje
 
 ```mermaid
 erDiagram
+    ORGANISATION ||--o{ ACTIVITE : "héberge"
     ACTIVITE ||--o{ INSCRIPTION : "reçoit"
     CITOYEN ||--o{ INSCRIPTION : "effectue"
     UTILISATEUR ||--o{ LOGAUDIT : "génère"
 
+    ORGANISATION {
+        int Id PK
+        string Nom
+        string CodeSlug UK
+        string Description
+        string LogoUrl
+        string CouleurPrimaire
+        string PlanAbonnement "Gratuit, Pro, Enterprise"
+        bool EstActif
+    }
+
     ACTIVITE {
         int Id PK
+        int OrganisationId FK
         string Titre
         string Description
         string Lieu
@@ -411,6 +426,10 @@ erDiagram
 6. **Table `SuggestionsCitoyennes` :**
    * Clé primaire : `Id`.
    * Champs de vote : `NombreVotes`, `EstApprouvee`.
+7. **Table `Organisations` (SaaS Multi-locataires) :**
+   * Clé primaire : `Id`.
+   * Index unique : `CodeSlug` (`UNIQUE INDEX IX_Organisations_CodeSlug`) permettant l'isolation par sous-domaine ou identifiant court (ex: `v3r`, `cegep-tr`, `festivoix`, `plein-air`).
+   * Attributs de marque : `Nom`, `CouleurPrimaire`, `LogoUrl`, `PlanAbonnement` ("Gratuit", "MunicipalitePro", "Enterprise").
 
 ---
 *Fin du Document 1 — Génie Logiciel & Gestion de Projet Scrum.*

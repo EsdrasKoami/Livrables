@@ -30,6 +30,10 @@ public class ActiviteDto
     public string? MaterielRequis { get; set; }
     public string PlageHoraireTexte => $"{DateDebut:dddd d MMMM yyyy 'de' HH'h'mm} à {DateFin:HH'h'mm}";
 
+    // Attributs SaaS Multi-tenant
+    public int? OrganisationId { get; set; }
+    public string OrganisationNom { get; set; } = "Ville de Trois-Rivières";
+
     public bool InscriptionsOuvertes => DateDebut > DateTime.UtcNow.AddHours(24) && !EstComplete && Statut != "Annulee" && Statut != "Passee";
 }
 

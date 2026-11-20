@@ -21,6 +21,10 @@ namespace EngagementCitoyen.Backend.DTOs
 
         public string? MaterielRequis { get; set; }
 
+        // Attributs SaaS Multi-tenant
+        public int? OrganisationId { get; set; }
+        public string OrganisationNom { get; set; } = "Ville de Trois-Rivières";
+
         // Fermeture automatique 24 heures avant le début
         public bool InscriptionsFermees { get; set; }
 

@@ -1,0 +1,321 @@
+@page "/mes-inscriptions"
+@page "/mon-espace"
+
+@using EngagementCitoyen.Backend.Data
+@using EngagementCitoyen.Backend.DTOs
+@using EngagementCitoyen.Backend.Entities
+@using EngagementCitoyen.Backend.Enums
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext DbContext
+@inject NavigationManager Navigation
+
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>Mon Espace Citoyen — Mes Inscriptions & Billets</PageTitle>
+
+<div class="container py-4" style="max-width: 900px;">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 text-primary">
+                <i class="bi bi-person-circle me-2"></i>Mon Espace Citoyen
+            </h1>
+            <p class="text-muted small mb-0">Consultez vos inscriptions, votre rang en file d'attente et téléchargez vos billets.</p>
+        </div>
+        <a href="/" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Retour aux activités
+        </a>
+    </div>
+
+    <!-- Formulaire de recherche par courriel -->
+    <div class="card shadow-sm mb-4 border-0" style="background: #f8fafc;">
+        <div class="card-body p-4">
+            <h5 class="card-title h6 mb-3">Accéder à mes inscriptions</h5>
+            <div class="row g-2 align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                        <input type="email" class="form-control" placeholder="Entrez votre adresse courriel (ex: citoyen@exemple.qc.ca)" 
+                               @bind="_courrielSaisi" @bind:event="oninput" @onkeydown="HandleKeyDown" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" @onclick="ChargerInscriptions" disabled="@_estEnChargement">
+                        @if (_estEnChargement)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                            <span>Recherche...</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-search me-1"></i>
+                            <span>Afficher mes billets</span>
+                        }
+                    </button>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(_messageErreur))
+            {
+                <div class="alert alert-warning mt-3 mb-0 py-2 small" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1"></i>@_messageErreur
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (_donnees != null)
+    {
+        <!-- Profil trouvé -->
+        <div class="alert alert-success d-flex align-items-center justify-content-between mb-4 py-2">
+            <div>
+                <strong>@_donnees.NomComplet</strong> 
+                <span class="text-muted ms-2">(@_donnees.CourrielCitoyen)</span>
+            </div>
+            <span class="badge bg-success">Profil vérifié</span>
+        </div>
+
+        <!-- 1. Activités Confirmées (À venir) -->
+        <div class="mb-5">
+            <h2 class="h5 mb-3 text-dark d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>Inscriptions confirmées (@_donnees.InscriptionsActives.Count)
+            </h2>
+
+            @if (!_donnees.InscriptionsActives.Any())
+            {
+                <div class="card border-0 bg-light p-3 text-center text-muted">
+                    <p class="mb-0">Vous n'avez aucune inscription active pour le moment.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var item in _donnees.InscriptionsActives)
+                    {
+                        <div class="col-md-6">
+                            <div class="card h-100 shadow-sm border-start border-success border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-primary text-white" style="font-size: 0.75rem;">
+                                            @item.OrganisationNom
+                                        </span>
+                                        <span class="badge bg-success">Confirmée</span>
+                                    </div>
+                                    <h5 class="card-title h6 mb-2">@item.TitreActivite</h5>
+                                    <p class="card-text small text-muted mb-2">
+                                        <i class="bi bi-calendar-event me-1"></i>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")<br />
+                                        <i class="bi bi-geo-alt me-1"></i>@item.Lieu
+                                    </p>
+                                    <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                                        <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn btn-sm btn-outline-primary flex-grow-1" download>
+                                            <i class="bi bi-calendar-plus me-1"></i>Agenda (.ics)
+                                        </a>
+                                        <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-danger" title="Annuler ma place">
+                                            <i class="bi bi-x-circle me-1"></i>Annuler
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- 2. Files d'attente (Waitlist) -->
+        <div class="mb-5">
+            <h2 class="h5 mb-3 text-dark d-flex align-items-center">
+                <i class="bi bi-hourglass-split text-warning me-2"></i>En file d'attente (@_donnees.InscriptionsEnAttente.Count)
+            </h2>
+
+            @if (!_donnees.InscriptionsEnAttente.Any())
+            {
+                <div class="card border-0 bg-light p-3 text-center text-muted">
+                    <p class="mb-0">Vous n'êtes actuellement sur aucune file d'attente.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var item in _donnees.InscriptionsEnAttente)
+                    {
+                        <div class="col-md-6">
+                            <div class="card h-100 shadow-sm border-start border-warning border-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-primary text-white" style="font-size: 0.75rem;">
+                                            @item.OrganisationNom
+                                        </span>
+                                        <span class="badge bg-warning text-dark">File d'attente</span>
+                                    </div>
+                                    <h5 class="card-title h6 mb-2">@item.TitreActivite</h5>
+                                    <p class="card-text small text-muted mb-2">
+                                        <i class="bi bi-calendar-event me-1"></i>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")<br />
+                                        <i class="bi bi-geo-alt me-1"></i>@item.Lieu
+                                    </p>
+                                    <div class="alert alert-info py-2 px-3 small mb-2">
+                                        <strong>Position #@item.PositionFileAttente</strong> sur la liste d'attente.
+                                    </div>
+                                    <div class="d-flex gap-2 mt-2">
+                                        <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-secondary w-100">
+                                            Se retirer de la liste d'attente
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- 3. Historique & Activités Passées -->
+        @if (_donnees.InscriptionsPassees.Any())
+        {
+            <div class="mb-4">
+                <h2 class="h5 mb-3 text-muted d-flex align-items-center">
+                    <i class="bi bi-clock-history me-2"></i>Historique des activités (@_donnees.InscriptionsPassees.Count)
+                </h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Activité</th>
+                                <th>Organisation</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in _donnees.InscriptionsPassees)
+                            {
+                                <tr>
+                                    <td>@item.TitreActivite</td>
+                                    <td><span class="badge bg-light text-dark">@item.OrganisationNom</span></td>
+                                    <td>@item.DateHeure.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @if (item.Statut == "Annulee")
+                                        {
+                                            <span class="badge bg-secondary">Annulée</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark">Complétée</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private string _courrielSaisi = "";
+    private bool _estEnChargement = false;
+    private string? _messageErreur;
+    private MesInscriptionsDto? _donnees;
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ChargerInscriptions();
+        }
+    }
+
+    private async Task ChargerInscriptions()
+    {
+        _messageErreur = null;
+
+        if (string.IsNullOrWhiteSpace(_courrielSaisi) || !_courrielSaisi.Contains('@'))
+        {
+            _messageErreur = "Veuillez saisir une adresse courriel valide.";
+            return;
+        }
+
+        _estEnChargement = true;
+
+        try
+        {
+            var courriel = _courrielSaisi.Trim().ToLowerInvariant();
+
+            var citoyen = await DbContext.Citoyens
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Courriel.ToLower() == courriel);
+
+            if (citoyen == null)
+            {
+                _donnees = null;
+                _messageErreur = "Aucune inscription n'a été trouvée pour cette adresse courriel.";
+                return;
+            }
+
+            var maintenant = DateTime.UtcNow;
+
+            var inscriptions = await DbContext.Inscriptions
+                .AsNoTracking()
+                .Include(i => i.Activite)
+                    .ThenInclude(a => a.Organisation)
+                .Where(i => i.CitoyenId == citoyen.Id)
+                .OrderByDescending(i => i.DateInscription)
+                .ToListAsync();
+
+            var dto = new MesInscriptionsDto
+            {
+                CourrielCitoyen = citoyen.Courriel,
+                NomComplet = citoyen.NomComplet
+            };
+
+            foreach (var ins in inscriptions)
+            {
+                var act = ins.Activite;
+                var orgNom = act?.Organisation?.Nom ?? "Ville de Trois-Rivières";
+
+                var item = new InscriptionItemDto
+                {
+                    InscriptionId = ins.Id,
+                    ActiviteId = ins.ActiviteId,
+                    TitreActivite = act?.Titre ?? "Activité",
+                    OrganisationNom = orgNom,
+                    Lieu = act?.Lieu ?? "",
+                    DateHeure = act?.DateHeure ?? DateTime.MinValue,
+                    Statut = ins.Statut.ToString(),
+                    JetonAnnulation = ins.JetonAnnulation ?? "",
+                    CalendrierIcsUrl = $"/api/activites/{ins.ActiviteId}/calendrier.ics"
+                };
+
+                if (ins.Statut == StatutInscription.Confirmee && act != null && act.DateFin >= maintenant)
+                {
+                    dto.InscriptionsActives.Add(item);
+                }
+                else if (ins.Statut == StatutInscription.ListeAttente && act != null && act.DateFin >= maintenant)
+                {
+                    var pos = await DbContext.Inscriptions.CountAsync(x =>
+                        x.ActiviteId == ins.ActiviteId &&
+                        x.Statut == StatutInscription.ListeAttente &&
+                        x.DateInscription <= ins.DateInscription);
+
+                    item.PositionFileAttente = pos;
+                    dto.InscriptionsEnAttente.Add(item);
+                }
+                else
+                {
+                    dto.InscriptionsPassees.Add(item);
+                }
+            }
+
+            _donnees = dto;
+        }
+        catch (Exception ex)
+        {
+            _messageErreur = $"Erreur lors de la récupération : {ex.Message}";
+        }
+        finally
+        {
+            _estEnChargement = false;
+        }
+    }
+}

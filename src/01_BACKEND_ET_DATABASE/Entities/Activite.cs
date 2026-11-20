@@ -72,5 +72,12 @@ public class Activite
     // Matériel ou éléments requis pour participer (ex: pelle, bottes, etc.)
     public string? MaterielRequis { get; set; }
 
+    /// <summary>
+    /// Identifiant de l'organisation / locataire SaaS (par défaut 1 = Ville de Trois-Rivières).
+    /// Nullable pour garantir la tolérance aux contextes de test isolés.
+    /// </summary>
+    public int? OrganisationId { get; set; }
+    public Organisation? Organisation { get; set; }
+
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();
 }

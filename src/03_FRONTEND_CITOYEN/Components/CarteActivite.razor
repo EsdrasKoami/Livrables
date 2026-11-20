@@ -18,6 +18,12 @@
     <div class="carte-corps">
         <div class="tags-distance-ligne">
             <div class="tags" role="list" aria-label="@(SessionState.EstAnglais ? "Categories" : "Thématiques de l'activité")">
+                @if (!string.IsNullOrEmpty(Activite.OrganisationNom) && Activite.OrganisationNom != "Ville de Trois-Rivières")
+                {
+                    <span class="tag" style="background: #1A365D; color: #fff; font-weight: 600;" role="listitem">
+                        @Activite.OrganisationNom
+                    </span>
+                }
                 @foreach (var t in Activite.ObtenirTags(SessionState.EstAnglais))
                 {
                     <span class="tag" role="listitem">@t</span>

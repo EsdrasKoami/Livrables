@@ -33,6 +33,7 @@ public class ActiviteService
         var entites = _context.Activites
             .AsNoTracking()
             .Include(a => a.Inscriptions)
+            .Include(a => a.Organisation)
             .Where(a => (a.DateFin != default ? a.DateFin : a.DateHeure) >= maintenant)
             .ToList();
 
@@ -61,7 +62,9 @@ public class ActiviteService
                 Latitude = a.Latitude,
                 Longitude = a.Longitude,
                 DistanceKm = dist,
-                MaterielRequis = a.MaterielRequis
+                MaterielRequis = a.MaterielRequis,
+                OrganisationId = a.OrganisationId,
+                OrganisationNom = a.Organisation?.Nom ?? "Ville de Trois-Rivières"
             };
         })
         .OrderBy(a => a.Date)

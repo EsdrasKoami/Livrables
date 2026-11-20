@@ -78,6 +78,14 @@
 
                 </button>
 
+                <a href="/mes-inscriptions" class="nav-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+
+                    <i class="bi bi-person-circle"></i>
+
+                    @(SessionState.EstAnglais ? "My Registrations" : "Mon Espace")
+
+                </a>
+
                 <!-- Contrôles d'accessibilité pour personnes malvoyantes (WCAG AAA) -->
 
                 <button type="button" 

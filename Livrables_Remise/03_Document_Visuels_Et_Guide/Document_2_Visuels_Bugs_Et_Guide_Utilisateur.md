@@ -41,6 +41,7 @@
    * *Visuel 10 : Tableau de Bord Administratif & Statistiques de Fréquentation (`AdminDashboard.razor`)*
    * *Visuel 11 : Console de Gestion des Activités (Création & Édition) (`AdminActivites.razor`)*
    * *Visuel 12 : Feuille d'Émargement des Participants et Export CSV Excel (`ParticipantTable.razor`)*
+   * *Visuel 13 : Portail Personnel du Participant — Mon Espace Citoyen (`MesInscriptionsPage.razor`)*
 3. **Guide Utilisateur Complet (Aide en Mode Texte)**
    * 3.1. Guide du Citoyen Trifluvien
    * 3.2. Guide de l'Administrateur et Gestionnaire Municipal
@@ -219,6 +220,19 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
   Bouchard,Marie,2026-11-13 09:10,Confirmee
   Gagnon,Luc,2026-11-14 11:45,Confirmee
   ```
+
+---
+
+### VISUEL 13 : PORTAIL PERSONNEL DU PARTICIPANT (`MesInscriptionsPage.razor`)
+
+* **Ordre de Démonstration :** Écran #13 — Espace citoyen unifié & multi-locataires
+* **Rôle de l'interface :** Espace personnel permettant à n'importe quel résident de saisir son adresse courriel pour accéder en un coup d'œil à l'ensemble de ses billets, de ses réservations actives, de son rang en file d'attente (FIFO) et de son historique multi-locataires (Ville de Trois-Rivières, FestiVoix, Cégep, Club Plein Air).
+* **Données représentatives affichées :**
+  - Profil citoyen : "Jean Tremblay (jean.tremblay@v3r.net)"
+  - Inscription active : "Soirée estivale en musique au bord du fleuve" — Ville de Trois-Rivières (Boutons : "📅 Agenda (.ics)", "❌ Annuler")
+  - Inscription en attente : "FestiVoix — Bénévolat culturel 2026" — Position #1 sur la liste d'attente
+  - Historique : "Fête du patrimoine trifluvien" — Complétée
+  - Actions immédiates : Téléchargement iCalendar ou annulation de réservation sans mot de passe complexe.
 
 ---
 

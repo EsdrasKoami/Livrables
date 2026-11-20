@@ -720,4 +720,101 @@ public class InscriptionsController : ControllerBase
 
         return CreatedAtAction(nameof(ObtenirParId), new { id = inscription.Id }, response);
     }
+
+    /// <summary>
+    /// Portail personnel du participant (Ajout fonctionnel No 28 - Priorité Critique).
+    /// Permet à un citoyen de consulter l'ensemble de ses inscriptions actives,
+    /// ses positions en liste d'attente et son historique simplement en renseignant son courriel.
+    /// </summary>
+    [HttpGet("mes-inscriptions")]
+    [HttpGet("my-registrations")]
+    [ProducesResponseType(typeof(MesInscriptionsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenirMesInscriptions([FromQuery] string courriel)
+    {
+        if (string.IsNullOrWhiteSpace(courriel) || !courriel.Contains('@'))
+        {
+            return BadRequest(new { message = "Une adresse courriel valide est requise." });
+        }
+
+        var courrielNettoye = courriel.Trim().ToLowerInvariant();
+
+        var citoyen = await _context.Citoyens
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Courriel.ToLower() == courrielNettoye);
+
+        if (citoyen == null)
+        {
+            return NotFound(new { message = $"Aucun profil citoyen n'est associé à l'adresse courriel '{courriel}'." });
+        }
+
+        var maintenant = DateTime.UtcNow;
+
+        var inscriptions = await _context.Inscriptions
+            .AsNoTracking()
+            .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
+            .Where(i => i.CitoyenId == citoyen.Id)
+            .OrderByDescending(i => i.DateInscription)
+            .ToListAsync();
+
+        var resultat = new MesInscriptionsDto
+        {
+            CourrielCitoyen = citoyen.Courriel,
+            NomComplet = citoyen.NomComplet
+        };
+
+        foreach (var ins in inscriptions)
+        {
+            var act = ins.Activite;
+            var orgNom = act?.Organisation?.Nom ?? "Ville de Trois-Rivières";
+
+            var item = new InscriptionItemDto
+            {
+                InscriptionId = ins.Id,
+                ActiviteId = ins.ActiviteId,
+                TitreActivite = act?.Titre ?? "Activité inconnue",
+                OrganisationNom = orgNom,
+                Lieu = act?.Lieu ?? string.Empty,
+                DateHeure = act?.DateHeure ?? DateTime.MinValue,
+                Statut = ins.Statut.ToString(),
+                JetonAnnulation = ins.JetonAnnulation ?? string.Empty,
+                CalendrierIcsUrl = $"/api/activites/{ins.ActiviteId}/calendrier.ics"
+            };
+
+            if (ins.Statut == StatutInscription.Confirmee && act != null && act.DateFin >= maintenant)
+            {
+                resultat.InscriptionsActives.Add(item);
+            }
+            else if (ins.Statut == StatutInscription.ListeAttente && act != null && act.DateFin >= maintenant)
+            {
+                var pos = await _context.Inscriptions.CountAsync(x =>
+                    x.ActiviteId == ins.ActiviteId &&
+                    x.Statut == StatutInscription.ListeAttente &&
+                    x.DateInscription <= ins.DateInscription);
+
+                item.PositionFileAttente = pos;
+                resultat.InscriptionsEnAttente.Add(item);
+            }
+            else
+            {
+                resultat.InscriptionsPassees.Add(item);
+            }
+        }
+
+        // Journalisation de consultation conforme Loi 25
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Consultation Espace Personnel Citoyen",
+            EntiteConcernee = "Citoyen",
+            EntiteId = citoyen.Id,
+            Details = $"Accès aux inscriptions pour le profil pseudonymisé ID #{citoyen.Id}",
+            DateAction = DateTime.UtcNow,
+            Auteur = "Citoyen"
+        });
+        await _context.SaveChangesAsync();
+
+        return Ok(resultat);
+    }
 }
