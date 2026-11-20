@@ -16,6 +16,7 @@ public static class InitialiseurDb
             // Teste la présence réelle de toutes les colonnes en base
             _ = context.Activites.Select(a => new { a.DateHeure, a.Latitude, a.Longitude, a.Lieu, a.ImageRef, a.MaterielRequis }).FirstOrDefault();
             _ = context.Inscriptions.Select(i => new { i.JetonAnnulation }).FirstOrDefault();
+            _ = context.SuggestionsCitoyennes.Select(s => new { s.Id, s.NombreVotes }).FirstOrDefault();
         }
         catch
         {
@@ -361,6 +362,70 @@ public static class InitialiseurDb
                 Auteur = "Système"
             });
             context.SaveChanges();
+        }
+
+        // 6. Suggestions Citoyennes réalistes (Démocratie Participative)
+        if (!context.SuggestionsCitoyennes.Any())
+        {
+            context.SuggestionsCitoyennes.AddRange(new List<SuggestionCitoyenne>
+            {
+                new SuggestionCitoyenne
+                {
+                    Titre = "Atelier communautaire de réparation de vélos",
+                    Description = "Mise en place d'un atelier participatif avec outils partagés pour apprendre à réparer son vélo avant la saison estivale.",
+                    Categorie = "Environnement",
+                    Quartier = "Centre-Ville",
+                    NombreVotes = 34,
+                    DateCreation = DateTime.UtcNow.AddDays(-12),
+                    EstApprouvee = true
+                },
+                new SuggestionCitoyenne
+                {
+                    Titre = "Grand nettoyage citoyen des berges du Saint-Maurice",
+                    Description = "Mobilisation des familles et bénévoles pour ramasser les déchets le long de la promenade fluviale de l'Île Saint-Quentin.",
+                    Categorie = "Environnement",
+                    Quartier = "Bas-du-Cap",
+                    NombreVotes = 52,
+                    DateCreation = DateTime.UtcNow.AddDays(-8),
+                    EstApprouvee = true
+                },
+                new SuggestionCitoyenne
+                {
+                    Titre = "Club de lecture et échange de livres sous les arbres",
+                    Description = "Rencontres bimensuelles au parc Pie-XII pour échanger des romans et partager des coups de cœur littéraires.",
+                    Categorie = "Culture",
+                    Quartier = "Trois-Rivières-Ouest",
+                    NombreVotes = 19,
+                    DateCreation = DateTime.UtcNow.AddDays(-5),
+                    EstApprouvee = true
+                },
+                new SuggestionCitoyenne
+                {
+                    Titre = "Initiation au compostage domestique et potagers urbains",
+                    Description = "Formation pratique avec démonstration de bacs de compostage et distribution de semences locales.",
+                    Categorie = "Développement durable",
+                    Quartier = "Sainte-Marthe-du-Cap",
+                    NombreVotes = 27,
+                    DateCreation = DateTime.UtcNow.AddDays(-3),
+                    EstApprouvee = true
+                }
+            });
+            context.SaveChanges();
+        }
+    }
+
+    /// <summary>
+    /// Initialise une base de données avec uniquement le schéma et les comptes administratifs essentiels
+    /// Conforme à la consigne de remise Léa (base de données vide).
+    /// </summary>
+    public static void InitialiserVide(AppDbContext context, bool inclureComptesAdmin = true)
+    {
+        context.Database.EnsureDeleted();
+        context.Database.EnsureCreated();
+
+        if (inclureComptesAdmin)
+        {
+            AssurerUtilisateurs(context);
         }
     }
 
