@@ -844,7 +844,7 @@
                             {
                                 <div class="card-waitlist-prompt" role="alert" style="margin-top: 18px; background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 22px;">
                                     <div style="display: flex; align-items: flex-start; gap: 14px;">
-                                        <div style="font-size: 2rem; line-height: 1;">⚠️</div>
+                                        <div style="font-size: 2rem; line-height: 1;"><i class="bi bi-exclamation-triangle"></i></div>
                                         <div style="flex: 1;">
                                             <h4 style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 1.2rem; font-weight: 800;">
                                                 @(SessionState.EstAnglais ? "Sorry, someone just took this last spot!" : "Désolé, quelqu'un vient de prendre cette dernière place !")
@@ -1205,7 +1205,7 @@
                 @if (_filtreDateExacte.HasValue || _filtreDateMode != "toutes")
                 {
                     <div class="filtre-date-bar-active">
-                        <span>📅 @ObtenirTexteFiltreDateActif()</span>
+                        <span><i class="bi bi-calendar-event"></i> @ObtenirTexteFiltreDateActif()</span>
                         <button type="button" class="btn-reset-date-link" @onclick="ReinitialiserFiltreDate">
                             @(SessionState.EstAnglais ? "Show all dates" : "Afficher toutes les dates")
                         </button>

@@ -1,4 +1,4 @@
-# 📘 RAPPORT DE GÉNIE LOGICIEL & GESTION DE PROJET SCRUM
+# RAPPORT DE GÉNIE LOGICIEL & GESTION DE PROJET SCRUM
 ## PORTAIL SAAS D'ENGAGEMENT CITOYEN — VILLE DE TROIS-RIVIÈRES
 
 ---
@@ -13,7 +13,7 @@
 * **Date de Remise :** Novembre 2026
 * **Version du Document :** 1.0 — Remise Finale
 
-#### 👥 Identification de l'Équipe de Réalisation
+#### Identification de l'Équipe de Réalisation
 
 | Nom et Prénom | Identifiant GitHub | Adresse Courriel Institutionnelle / Contact | Rôles Principaux |
 | :--- | :--- | :--- | :--- |
@@ -24,7 +24,7 @@
 
 ---
 
-## 📑 TABLE DES MATIÈRES
+##  TABLE DES MATIÈRES
 
 1. **Introduction et Vision du Produit**
 2. **Définition de Done (Fini-Fini)**
@@ -47,7 +47,7 @@
 
 ---
 
-## 1. 🎯 INTRODUCTION ET VISION DU PRODUIT
+## 1. INTRODUCTION ET VISION DU PRODUIT
 
 Le projet **Engagement Citoyen Trois-Rivières (V3R)** est une solution applicative et SaaS destinée à rapprocher l'administration municipale trifluvienne de ses résidents. Il permet :
 * Aux citoyens de consulter des activités culturelles, récréatives, sportives et communautaires classées par quartier et distance géodésique, de réserver leur place en temps réel sans friction et d'obtenir un billet électronique au format standardisé iCalendar (`.ics`).
@@ -56,7 +56,7 @@ Le projet **Engagement Citoyen Trois-Rivières (V3R)** est une solution applicat
 
 ---
 
-## 2. ✅ LA DÉFINITION DE DONE (FINI-FINI)
+## 2. LA DÉFINITION DE DONE (FINI-FINI)
 
 Pour garantir une rigueur logicielle constante et éviter toute "dette technique cachée", l'équipe a adopté une **Définition de Done (DoD)** rigoureuse et non négociable. Une User Story n'est déplacée dans la colonne **"Fini-Fini" (Done)** que lorsque **toutes** les conditions suivantes sont validées :
 
@@ -83,7 +83,7 @@ Pour garantir une rigueur logicielle constante et éviter toute "dette technique
 
 ---
 
-## 3. 📋 CATALOGUE DE PRODUIT (PRODUCT BACKLOG) CLASSÉ PAR PRIORITÉ
+## 3. CATALOGUE DE PRODUIT (PRODUCT BACKLOG) CLASSÉ PAR PRIORITÉ
 
 Les Stories sont évaluées selon la séquence de Fibonacci (1, 2, 3, 5, 8, 13) et ordonnées selon la méthode MoSCoW (**Must Have**, **Should Have**, **Could Have**).
 
@@ -114,7 +114,7 @@ Les Stories sont évaluées selon la séquence de Fibonacci (1, 2, 3, 5, 8, 13) 
 
 ---
 
-## 4. 🚀 PLANIFICATION ET RÉALISATION DES ITÉRATIONS (SPRINTS)
+## 4. PLANIFICATION ET RÉALISATION DES ITÉRATIONS (SPRINTS)
 
 ### 4.1. Sprint 0 (1er au 14 septembre 2026) : Socle Architectural & CI/CD
 * **Scrum Master :** Jérémy Beausoleil
@@ -171,7 +171,7 @@ Les Stories sont évaluées selon la séquence de Fibonacci (1, 2, 3, 5, 8, 13) 
 
 ---
 
-## 5. 📊 BURNDOWN CHART, MÉTRIQUES D'EFFORT ET VÉLOCITÉ
+## 5. BURNDOWN CHART, MÉTRIQUES D'EFFORT ET VÉLOCITÉ
 
 ### Tableau de Suivi de la Vélocité par Sprint
 
@@ -204,7 +204,7 @@ Story Points
 
 ---
 
-## 6. 👥 RÉPARTITION DES TÂCHES, BILAN DES HEURES ET RÔLES
+## 6. RÉPARTITION DES TÂCHES, BILAN DES HEURES ET RÔLES
 
 ### 6.1. Grille de Répartition des Tâches et Temps Consacré (Échantillon Représentatif)
 
@@ -275,7 +275,7 @@ Story Points
 
 ---
 
-## 7. 🛠️ OUTIL UTILISÉ POUR LA GESTION DES STORIES
+## 7. OUTIL UTILISÉ POUR LA GESTION DES STORIES
 
 Le suivi opérationnel de l'équipe a été réalisé au moyen de **GitHub Projects (Tableau Kanban Agile)** directement synchronisé avec le dépôt GitHub du projet.
 
@@ -288,7 +288,7 @@ Le suivi opérationnel de l'équipe a été réalisé au moyen de **GitHub Proje
 
 ---
 
-## 8. 💡 PROBLÈMES PRINCIPAUX RENCONTRÉS ET SOLUTIONS TECHNIQUES APPLIQUÉES
+## 8. PROBLÈMES PRINCIPAUX RENCONTRÉS ET SOLUTIONS TECHNIQUES APPLIQUÉES
 
 ### Problème 1 : Risque de Surréservation et Inscriptions Simultanées Concurrentes
 * **Contexte :** Si deux citoyens ouvrent simultanément la page d'une activité où il ne reste qu'une seule place disponible, les deux pouvaient valider le formulaire en même temps, entraînant un dépassement de la jauge autorisée par la Ville.
@@ -308,7 +308,7 @@ Le suivi opérationnel de l'équipe a été réalisé au moyen de **GitHub Proje
 
 ---
 
-## 9. 🗄️ SCHÉMA RELATIONNEL DÉTAILLÉ DE LA BASE DE DONNÉES (ERD)
+## 9. SCHÉMA RELATIONNEL DÉTAILLÉ DE LA BASE DE DONNÉES (ERD)
 
 ### Diagramme Entité-Relation (Mermaid)
 

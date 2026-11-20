@@ -56,7 +56,7 @@
                         @_message
                     </p>
                     <p style="font-size: 0.95rem; color: #059669; font-weight: 600; margin-top: 12px;">
-                        🌱 Votre place a été automatiquement libérée pour un autre citoyen de Trois-Rivières. Merci de votre civisme !
+                        <i class="bi bi-flower1"></i> Votre place a été automatiquement libérée pour un autre citoyen de Trois-Rivières. Merci de votre civisme !
                     </p>
                 </div>
 
@@ -134,13 +134,13 @@
                     </h2>
                     <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem; color: #334155;">
                         <div>
-                            <strong>📅 Date :</strong> @_inscription.Activite?.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))
+                            <strong><i class="bi bi-calendar-event"></i> Date :</strong> @_inscription.Activite?.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))
                         </div>
                         <div>
-                            <strong>📍 Lieu :</strong> @_inscription.Activite?.Lieu
+                            <strong><i class="bi bi-geo-alt"></i> Lieu :</strong> @_inscription.Activite?.Lieu
                         </div>
                         <div>
-                            <strong>👤 Participant :</strong> @(_inscription.Citoyen?.NomComplet)
+                            <strong><i class="bi bi-person"></i> Participant :</strong> @(_inscription.Citoyen?.NomComplet)
                         </div>
                     </div>
                 </div>

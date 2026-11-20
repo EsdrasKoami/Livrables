@@ -1,4 +1,4 @@
-# 📱 DOSSIER DES VISUELS, ÉTAT DES FONCTIONNALITÉS & GUIDE UTILISATEUR
+# DOSSIER DES VISUELS, ÉTAT DES FONCTIONNALITÉS & GUIDE UTILISATEUR
 ## PORTAIL SAAS D'ENGAGEMENT CITOYEN — VILLE DE TROIS-RIVIÈRES
 
 ---
@@ -12,7 +12,7 @@
 * **Date de Remise :** Novembre 2026
 * **Version du Document :** 1.0 — Remise Finale
 
-#### 👥 Identification de l'Équipe
+#### Identification de l'Équipe
 
 | Nom et Prénom | Identifiant GitHub | Adresse Courriel | Rôle |
 | :--- | :--- | :--- | :--- |
@@ -23,7 +23,7 @@
 
 ---
 
-## 📑 TABLE DES MATIÈRES
+##  TABLE DES MATIÈRES
 
 1. **Première Page Obligatoire : Bilan des Fonctions Incomplètes et Bugs Restants**
    * 1.1. Liste des éléments et traitements incomplets (Scope V2)
@@ -48,7 +48,7 @@
 
 ---
 
-## 1. ⚠️ PREMIÈRE PAGE OBLIGATOIRE : BILAN DES FONCTIONS INCOMPLÈTES ET BUGS RESTANTS
+## 1. PREMIÈRE PAGE OBLIGATOIRE : BILAN DES FONCTIONS INCOMPLÈTES ET BUGS RESTANTS
 
 Conformément aux exigences méthodologiques de génie logiciel et dans un souci de transparence technique professionnelle, voici l'état des lieux exact des fonctions non finalisées et des comportements limites identifiés à l'issue du Sprint 4.
 
@@ -81,7 +81,7 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 
 ---
 
-## 2. 🖼️ ORDRE DE DÉMONSTRATION ET CATALOGUE DES VISUELS
+## 2. ORDRE DE DÉMONSTRATION ET CATALOGUE DES VISUELS
 
 *(Note pour l'impression finale : Chaque visuel ci-dessous est mis en page selon la règle d'une seule interface par feuille, recto seulement).*
 
@@ -131,14 +131,14 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
   - Prénom : Jean
   - Courriel : `jean.tremblay@gmail.com`
   - Case à cocher obligatoire : "J'accepte que mes renseignements soient utilisés exclusivement pour la gestion de cette activité conformément à la Loi 25".
-  - Compteur visible : "⏱️ Votre place est réservée pendant 09:42".
+  - Compteur visible : "Votre place est réservée pendant 09:42".
 
 ---
 
 ### VISUEL 5 : CONFIRMATION D'INSCRIPTION & TÉLÉCHARGEMENT `.ICS`
 
 * **Ordre de Démonstration :** Écran #5 — Succès de la transaction
-* **Rôle de l'interface :** Reçu officiel d'inscription avec numéro de dossier, rappel des consignes sanitaires et bouton d'action "📅 Ajouter à mon calendrier (.ics)".
+* **Rôle de l'interface :** Reçu officiel d'inscription avec numéro de dossier, rappel des consignes sanitaires et bouton d'action "Ajouter à mon calendrier (.ics)".
 * **Données représentatives :**
   - Message : "Félicitations Jean ! Votre place est confirmée."
   - Numéro de confirmation : `TR-2026-8841`
@@ -174,7 +174,7 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 * **Données représentatives :**
   - Idée en tête : "Grand nettoyage citoyen des berges du Saint-Maurice" — 52 votes.
   - Idée #2 : "Atelier communautaire de réparation de vélos" — 34 votes.
-  - Bouton interactif : "👍 Voter pour cette idée (+1)".
+  - Bouton interactif : "Voter pour cette idée (+1)".
 
 ---
 
@@ -229,14 +229,14 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 * **Rôle de l'interface :** Espace personnel permettant à n'importe quel résident de saisir son adresse courriel pour accéder en un coup d'œil à l'ensemble de ses billets, de ses réservations actives, de son rang en file d'attente (FIFO) et de son historique multi-locataires (Ville de Trois-Rivières, FestiVoix, Cégep, Club Plein Air).
 * **Données représentatives affichées :**
   - Profil citoyen : "Jean Tremblay (jean.tremblay@v3r.net)"
-  - Inscription active : "Soirée estivale en musique au bord du fleuve" — Ville de Trois-Rivières (Boutons : "📅 Agenda (.ics)", "❌ Annuler")
+  - Inscription active : "Soirée estivale en musique au bord du fleuve" — Ville de Trois-Rivières (Boutons : "Agenda (.ics)", "Annuler")
   - Inscription en attente : "FestiVoix — Bénévolat culturel 2026" — Position #1 sur la liste d'attente
   - Historique : "Fête du patrimoine trifluvien" — Complétée
   - Actions immédiates : Téléchargement iCalendar ou annulation de réservation sans mot de passe complexe.
 
 ---
 
-## 3. 📖 GUIDE UTILISATEUR COMPLET (AIDE EN MODE TEXTE)
+## 3. GUIDE UTILISATEUR COMPLET (AIDE EN MODE TEXTE)
 
 ### 3.1. Guide du Citoyen Trifluvien
 
@@ -255,7 +255,7 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 
 #### Étape 3 : Conserver et utiliser votre billet
 1. La page de confirmation s'affiche avec votre numéro d'inscription.
-2. Cliquez sur le bouton **"📅 Ajouter à mon calendrier (.ics)"** pour enregistrer l'événement directement dans l'application calendrier de votre téléphone ou ordinateur.
+2. Cliquez sur le bouton **"Ajouter à mon calendrier (.ics)"** pour enregistrer l'événement directement dans l'application calendrier de votre téléphone ou ordinateur.
 3. Vous recevez simultanément un courriel récapitulatif contenant les coordonnées de l'activité ainsi que votre lien d'annulation personnalisé.
 
 #### Étape 4 : Annuler une inscription en cas d'imprévu
@@ -286,7 +286,7 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 #### Étape 3 : Exporter la liste des participants pour les animateurs
 1. Dans la liste des activités, cliquez sur l'icône **"Voir les participants"** de l'événement désiré.
 2. La liste complète des inscrits confirmés et des personnes en attente s'affiche.
-3. Cliquez sur le bouton **"📥 Exporter en CSV (Excel)"**.
+3. Cliquez sur le bouton **" Exporter en CSV (Excel)"**.
 4. Le fichier généré intègre le format standard UTF-8 BOM, s'ouvrant immédiatement et proprement dans Microsoft Excel avec toutes les colonnes d'émargement prêtes pour impression papier.
 
 ---

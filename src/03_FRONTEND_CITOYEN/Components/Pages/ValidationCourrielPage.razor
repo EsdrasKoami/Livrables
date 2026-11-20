@@ -63,16 +63,16 @@
                         </h2>
                         <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem; color: #334155;">
                             <div>
-                                <strong>📅 Date :</strong> @_inscription.Activite.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))
+                                <strong><i class="bi bi-calendar-event"></i> Date :</strong> @_inscription.Activite.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))
                             </div>
                             <div>
-                                <strong>📍 Lieu :</strong> @_inscription.Activite.Lieu
+                                <strong><i class="bi bi-geo-alt"></i> Lieu :</strong> @_inscription.Activite.Lieu
                             </div>
                             <div>
-                                <strong>👤 Participant :</strong> @(_inscription.Citoyen?.NomComplet) (@(_inscription.Citoyen?.Courriel))
+                                <strong><i class="bi bi-person"></i> Participant :</strong> @(_inscription.Citoyen?.NomComplet) (@(_inscription.Citoyen?.Courriel))
                             </div>
                             <div>
-                                <strong>🎫 Statut :</strong> <span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-weight: 600;">Confirmée</span>
+                                <strong><i class="bi bi-ticket-perforated"></i> Statut :</strong> <span style="background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-weight: 600;">Confirmée</span>
                             </div>
                         </div>
                     </div>
@@ -99,7 +99,7 @@
                                rel="noopener noreferrer"
                                class="btn-agenda btn-google"
                                style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: #1e293b; font-weight: 600;">
-                                📅 Google Agenda
+                                <i class="bi bi-calendar-event"></i> Google Agenda
                             </a>
 
                             <a href="@(CalendrierHelper.GenererUrlOutlook(
@@ -116,7 +116,7 @@
                                rel="noopener noreferrer"
                                class="btn-agenda btn-outlook"
                                style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: #1e293b; font-weight: 600;">
-                                📅 Outlook
+                                <i class="bi bi-calendar-event"></i> Outlook
                             </a>
 
                         </div>
