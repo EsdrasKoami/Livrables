@@ -429,11 +429,33 @@ FodyWeavers.xsd
 *.msp
 
 # SQLite temporary journal and lock files
+*.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
 
 # Courriels temporaires
 courriels_sortants/
 **/courriels_sortants/**
+
+# Archives et livrables de remise externe (Léa)
+*.zip
+*.rar
+*.7z
+Livrables_Remise/
+Livrables_Remise_Projet_V3R.zip
+
+# Documents et ressources d'évaluation / vérification
+Dossier_Verification/
+ressources/
+Documentation/*.xlsx
+
+# Outils temporaires et scripts scratch
+scratch/
+cloudflared.exe
+replace.ps1
+replace_tests.ps1
+
 
 

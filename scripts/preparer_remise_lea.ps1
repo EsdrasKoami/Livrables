@@ -1,4 +1,4 @@
-﻿# Script de préparation de l'archive de remise Léa
+# Script de préparation de l'archive de remise Léa
 # Conforme aux directives du professeur (Projet d'Intégration I - A2026)
 
 param(
