@@ -124,12 +124,14 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 
 ### VISUEL 4 : FORMULAIRE D'INSCRIPTION AVEC "HOLD" DE 10 MINUTES (`InscriptionPage.razor`)
 
-* **Ordre de Démonstration :** Écran #4 — Processus d'inscription sécurisé
-* **Rôle de l'interface :** Saisie des coordonnées du citoyen avec réservation exclusive temporaire. Le badge clignotant affiche un compte à rebours de 10 minutes garantissant que la place ne peut pas être réservée par quelqu'un d'autre pendant la saisie.
+* **Ordre de Démonstration :** Écran #4 — Processus d'inscription sécurisé, familial et adapté
+* **Rôle de l'interface :** Saisie des coordonnées du citoyen avec réservation exclusive temporaire. Le badge clignotant affiche un compte à rebours garantissant que la place ne peut pas être réservée par quelqu'un d'autre pendant la saisie. Intègre également la sélection du nombre de places (1 à 4 billets pour inscription familiale ou de groupe) et un champ pour signaler d'éventuels besoins particuliers ou contraintes d'accessibilité (PMR, allergies).
 * **Données représentatives :**
   - Nom : Tremblay
   - Prénom : Jean
   - Courriel : `jean.tremblay@gmail.com`
+  - Nombre de places : 2 places (duo)
+  - Besoins particuliers / accessibilité : "Accès fauteuil roulant (PMR)"
   - Case à cocher obligatoire : "J'accepte que mes renseignements soient utilisés exclusivement pour la gestion de cette activité conformément à la Loi 25".
   - Compteur visible : "Votre place est réservée pendant 09:42".
 
@@ -209,16 +211,21 @@ Conformément aux exigences méthodologiques de génie logiciel et dans un souci
 
 ---
 
-### VISUEL 12 : FEUILLE D'ÉMARGEMENT ET EXPORT CSV EXCEL (`ParticipantTable.razor`)
+### VISUEL 12 : ÉMARGEMENT TERRAIN EN TEMPS RÉEL ET EXPORT CSV EXCEL (`ParticipantTable.razor`)
 
-* **Ordre de Démonstration :** Écran #12 — Rapport imprimable sur le terrain
-* **Rôle de l'interface :** Liste nominale des participants pour les animateurs sur le terrain avec statut de confirmation et bouton d'export direct.
-* **Rapport imprimé généré :** Fichier `participants-activite-1.csv` ouvert dans Microsoft Excel :
+* **Ordre de Démonstration :** Écran #12 — Pointage sur le terrain et rapport d'émargement
+* **Rôle de l'interface :** Console d'émargement interactive et feuille de présence officielle. Permet aux animateurs municipaux et coordonnateurs de pointer en temps réel chaque participant en un seul clic (`Présent`, `Absent`, `Retard`), de visualiser le nombre de billets réservés par groupe/famille (1 à 4 places), de consulter les besoins particuliers signalés (PMR, allergies) et d'exporter la liste conforme Loi 25 en format CSV pour Excel.
+* **Données représentatives affichées :**
+  - Compteurs en temps réel : "3 Inscription(s) | 2 Présents | 1 Retard"
+  - Ligne 1 : Jean Tremblay | `jean.tremblay@gmail.com` | Badge "2 places" | "Fauteuil roulant (PMR)" | Bouton actif vert : **Présent**
+  - Ligne 2 : Sophie Roy | `sophie.roy@v3r.ca` | Badge "1 place" | "Aucun" | Bouton actif vert : **Présent**
+  - Ligne 3 : Marc Gagnon | `marc.gagnon@v3r.ca` | Badge "3 places" | "2 enfants en bas âge" | Bouton actif ambre : **Retard**
+* **Rapport exporté conforme Loi 25 :** Fichier `participants_soiree_musique.csv` ouvert dans Microsoft Excel :
   ```csv
-  Nom,Prenom,DateInscription,Statut
-  Tremblay,Jean,2026-11-12 14:22,Confirmee
-  Bouchard,Marie,2026-11-13 09:10,Confirmee
-  Gagnon,Luc,2026-11-14 11:45,Confirmee
+  Prénom,Nom
+  Jean,Tremblay
+  Sophie,Roy
+  Marc,Gagnon
   ```
 
 ---

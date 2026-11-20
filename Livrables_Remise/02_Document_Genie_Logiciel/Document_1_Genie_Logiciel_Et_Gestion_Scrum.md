@@ -109,8 +109,11 @@ Les Stories sont évaluées selon la séquence de Fibonacci (1, 2, 3, 5, 8, 13) 
 | **US-18** | Administrateur | Visualiser des graphiques synthétiques de fréquentation | Analyser la popularité des quartiers et des catégories d'activités | **Could** | 5 | **Terminé** |
 | **US-19** | Multi-clients | Isoler les activités et marques par organisation SaaS (V3R, Cégep, FestiVoix, Plein Air) | Déployer la plateforme en mode multi-locataire (Multi-tenant) | **Must** | 8 | **Terminé** |
 | **US-20** | Citoyen | Accéder à mon espace personnel "Mes Inscriptions" par courriel | Consulter mes billets, mes rangs en file d'attente et annuler facilement | **Must** | 8 | **Terminé** |
+| **US-21** | Organisateur | Pointer la présence des participants en direct sur le terrain (Présent, Absent, Retard) | Remplacer la feuille papier par un émargement numérique instantané | **Should** | 5 | **Terminé** |
+| **US-22** | Famille / Groupe | Réserver entre 1 et 4 places en une seule démarche | Permettre aux parents ou amis de s'inscrire ensemble | **Should** | 5 | **Terminé** |
+| **US-23** | Citoyen | Spécifier mes besoins particuliers ou contraintes d'accessibilité (PMR, allergies) | Informer les coordonnateurs à l'avance pour un accueil adapté | **Should** | 3 | **Terminé** |
 
-* **Total Backlog :** 20 User Stories — **118 Points de Story** réalisés avec succès (142 tests automatisés au vert).
+* **Total Backlog :** 23 User Stories — **131 Points de Story** réalisés avec succès (146 tests automatisés au vert).
 
 ---
 
@@ -369,6 +372,9 @@ erDiagram
         datetime DateExpiration
         int Statut "0=EnAttente, 1=Confirmee, 2=Annulee, 3=ListeAttente"
         int PositionFileAttente
+        int NombrePlaces "1 à 4 places"
+        string BesoinsParticuliers "PMR, allergies"
+        string StatutPresence "Inscrit, Présent, Absent, Retard"
     }
 
     UTILISATEUR {
@@ -416,6 +422,7 @@ erDiagram
    * Index composite : `(ActiviteId, CitoyenId)`.
    * Index unique : `ReservationToken` (sécurité du Hold 10 min).
    * Index unique : `JetonAnnulation` (sécurité de l'annulation autonome).
+   * Attributs avancés : `NombrePlaces` (réservation familiale 1 à 4 billets), `BesoinsParticuliers` (consignes accessibilité/allergies), `StatutPresence` (pointage en direct sur le terrain : Inscrit, Présent, Absent, Retard).
 4. **Table `Utilisateurs` :**
    * Clé primaire : `Id`.
    * Index unique : `Identifiant`.

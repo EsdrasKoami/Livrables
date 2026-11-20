@@ -1,4 +1,4 @@
-﻿@page "/admin/activites"
+@page "/admin/activites"
 @rendermode InteractiveServer
 
 @using EngagementCitoyen.Web.Admin.Services
@@ -274,9 +274,32 @@
                 else
                 {
                     <div class="modal-participants-action-bar">
-                        <span class="inscriptions-compte-badge">
-                            <strong>@participants.Count</strong> inscription(s) confirmée(s)
-                        </span>
+                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <span class="inscriptions-compte-badge">
+                                <strong>@participants.Count</strong> inscription(s)
+                            </span>
+                            @if (participants.Count > 0)
+                            {
+                                int nbPresents = participants.Count(p => p.StatutPresence == "Présent");
+                                int nbAbsents = participants.Count(p => p.StatutPresence == "Absent");
+                                int nbRetards = participants.Count(p => p.StatutPresence == "Retard");
+                                <span class="badge bg-success" style="font-size: 0.82rem; padding: 5px 8px; border-radius: 6px;">
+                                    @nbPresents Présent@(nbPresents > 1 ? "s" : "")
+                                </span>
+                                @if (nbAbsents > 0)
+                                {
+                                    <span class="badge bg-danger" style="font-size: 0.82rem; padding: 5px 8px; border-radius: 6px;">
+                                        @nbAbsents Absent@(nbAbsents > 1 ? "s" : "")
+                                    </span>
+                                }
+                                @if (nbRetards > 0)
+                                {
+                                    <span class="badge bg-warning text-dark" style="font-size: 0.82rem; padding: 5px 8px; border-radius: 6px;">
+                                        @nbRetards Retard@(nbRetards > 1 ? "s" : "")
+                                    </span>
+                                }
+                            }
+                        </div>
                         @if (participants.Count > 0)
                         {
                             <button type="button" class="btn-export-csv" @onclick="ExporterCsvParticipants" title="Télécharger la feuille de présence (Prénom, Nom conforme Loi 25)">
@@ -291,7 +314,7 @@
                     </div>
 
                     <div class="table-responsive">
-                        <ParticipantTable Participants="@participants" />
+                        <ParticipantTable Participants="@participants" OnChangerPresence="TraiterChangementPresence" />
                     </div>
                 }
             </div>
@@ -914,6 +937,34 @@ else
         if (moduleModal is not null)
         {
             await moduleModal.InvokeVoidAsync("fermerModal", modalParticipants);
+        }
+    }
+
+    private async Task TraiterChangementPresence((int InscriptionId, string NouveauStatut) args)
+    {
+        try
+        {
+            var res = await ServiceAdminActivites.MettreAJourPresenceAsync(args.InscriptionId, args.NouveauStatut, SessionAdminService.Courriel ?? "Gestionnaire");
+            if (res.Succes)
+            {
+                var p = participants.FirstOrDefault(x => x.InscriptionId == args.InscriptionId);
+                if (p != null)
+                {
+                    p.StatutPresence = args.NouveauStatut;
+                }
+                notificationMessage = $"Pointage terrain enregistré : {args.NouveauStatut}";
+                notificationType = "succes";
+            }
+            else
+            {
+                notificationMessage = res.Message;
+                notificationType = "erreur";
+            }
+        }
+        catch (Exception ex)
+        {
+            notificationMessage = $"Erreur lors de la mise à jour du pointage : {ex.Message}";
+            notificationType = "erreur";
         }
     }
 

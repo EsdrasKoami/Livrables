@@ -26,6 +26,9 @@ public class ReponseInscriptionDto
     public DateTime DateInscription { get; set; }
     public DateTime DateExpiration { get; set; }
     public string Statut { get; set; } = string.Empty;
+    public int NombrePlaces { get; set; } = 1;
+    public string? BesoinsParticuliers { get; set; }
+    public string StatutPresence { get; set; } = "Inscrit";
     public string Message { get; set; } = string.Empty;
 }
 

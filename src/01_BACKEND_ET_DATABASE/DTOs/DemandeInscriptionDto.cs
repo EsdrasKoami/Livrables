@@ -40,6 +40,18 @@ public class DemandeInscriptionDto
     [RegularExpression(TelephoneRegexPattern, ErrorMessage = "Le format du numéro de téléphone est invalide.")]
     public string? Telephone { get; set; }
 
+    /// <summary>
+    /// Nombre de places demandées pour une inscription familiale ou de groupe (1 à 4).
+    /// </summary>
+    [Range(1, 4, ErrorMessage = "Le nombre de places doit être compris entre 1 et 4.")]
+    public int NombrePlaces { get; set; } = 1;
+
+    /// <summary>
+    /// Besoins particuliers, allergies ou consignes d'accessibilité (PMR).
+    /// </summary>
+    [MaxLength(500, ErrorMessage = "Les besoins particuliers ne doivent pas dépasser 500 caractères.")]
+    public string? BesoinsParticuliers { get; set; }
+
     public (string Nom, string Prenom) ObtenirIdentite()
     {
         if (!string.IsNullOrWhiteSpace(Nom) && !string.IsNullOrWhiteSpace(Prenom))

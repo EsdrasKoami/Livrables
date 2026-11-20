@@ -56,10 +56,11 @@ public class InscriptionsController : ControllerBase
         }
 
         // Règle des places réelles bloquées (Confirmées + Gelées actives)
-        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
-            i.ActiviteId == id &&
-            (i.Statut == StatutInscription.Confirmee ||
-             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+        int placesOccupees = await _context.Inscriptions
+            .Where(i => i.ActiviteId == id &&
+                (i.Statut == StatutInscription.Confirmee ||
+                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)))
+            .SumAsync(i => i.NombrePlaces > 0 ? i.NombrePlaces : 1);
 
         // Vérification de la disponibilité des places
         if (placesOccupees >= activite.CapaciteMax)
@@ -189,6 +190,14 @@ public class InscriptionsController : ControllerBase
         inscription.Citoyen = citoyen;
         inscription.Statut = StatutInscription.Confirmee;
         inscription.DateInscription = DateTime.UtcNow;
+        if (request.NombrePlaces > 0)
+        {
+            inscription.NombrePlaces = request.NombrePlaces;
+        }
+        if (!string.IsNullOrWhiteSpace(request.BesoinsParticuliers))
+        {
+            inscription.BesoinsParticuliers = request.BesoinsParticuliers.Trim();
+        }
 
         await _context.SaveChangesAsync();
 
@@ -227,6 +236,9 @@ public class InscriptionsController : ControllerBase
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
+            NombrePlaces = inscription.NombrePlaces,
+            BesoinsParticuliers = inscription.BesoinsParticuliers,
+            StatutPresence = inscription.StatutPresence,
             Message = "Inscription confirmée avec succès."
         };
 
@@ -358,16 +370,19 @@ public class InscriptionsController : ControllerBase
             return BadRequest(new { message = "Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité." });
         }
 
-        // Contrôle des places réellement bloquées
-        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
-            i.ActiviteId == request.ActiviteId &&
-            (i.Statut == StatutInscription.Confirmee ||
-             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+        // Contrôle des places réellement bloquées (tenant compte des inscriptions familiales et de groupe)
+        int placesOccupees = await _context.Inscriptions
+            .Where(i => i.ActiviteId == request.ActiviteId &&
+                (i.Statut == StatutInscription.Confirmee ||
+                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)))
+            .SumAsync(i => i.NombrePlaces > 0 ? i.NombrePlaces : 1);
+
+        int placesDemandees = request.NombrePlaces > 0 ? request.NombrePlaces : 1;
 
         // Vérification de la disponibilité des places
-        if (placesOccupees >= activite.CapaciteMax)
+        if (placesOccupees + placesDemandees > activite.CapaciteMax)
         {
-            return Conflict(new { message = "Désolé, l'activité vient d'afficher complet." });
+            return Conflict(new { message = "Désolé, l'activité ne dispose pas de suffisamment de places pour répondre à votre demande." });
         }
 
         // Flux Citoyen
@@ -416,7 +431,10 @@ public class InscriptionsController : ControllerBase
             ReservationToken = Guid.NewGuid().ToString("N"),
             JetonAnnulation = Guid.NewGuid().ToString("N"),
             DateInscription = maintenant,
-            DateExpiration = maintenant
+            DateExpiration = maintenant,
+            NombrePlaces = placesDemandees,
+            BesoinsParticuliers = request.BesoinsParticuliers?.Trim(),
+            StatutPresence = "Inscrit"
         };
 
         _context.Inscriptions.Add(inscription);
@@ -457,6 +475,9 @@ public class InscriptionsController : ControllerBase
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
+            NombrePlaces = inscription.NombrePlaces,
+            BesoinsParticuliers = inscription.BesoinsParticuliers,
+            StatutPresence = inscription.StatutPresence,
             Message = "Inscription confirmée avec succès."
         };
 
@@ -493,6 +514,9 @@ public class InscriptionsController : ControllerBase
             DateInscription = inscription.DateInscription,
             DateExpiration = inscription.DateExpiration,
             Statut = inscription.Statut.ToString(),
+            NombrePlaces = inscription.NombrePlaces,
+            BesoinsParticuliers = inscription.BesoinsParticuliers,
+            StatutPresence = inscription.StatutPresence,
             Message = "Détails de l'inscription."
         };
 
@@ -522,6 +546,9 @@ public class InscriptionsController : ControllerBase
                 DateInscription = i.DateInscription,
                 DateExpiration = i.DateExpiration,
                 Statut = i.Statut.ToString(),
+                NombrePlaces = i.NombrePlaces,
+                BesoinsParticuliers = i.BesoinsParticuliers,
+                StatutPresence = i.StatutPresence,
                 Message = "Inscription"
             })
             .ToListAsync();
@@ -599,10 +626,11 @@ public class InscriptionsController : ControllerBase
         await ServiceListeAttente.PromouvoirProchainEnAttenteAsync(_context, inscription.ActiviteId, _emailService, _logger, scheme, host);
 
         // Calcul des places restantes mises à jour
-        int placesOccupees = await _context.Inscriptions.CountAsync(i =>
-            i.ActiviteId == inscription.ActiviteId &&
-            (i.Statut == StatutInscription.Confirmee ||
-             (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+        int placesOccupees = await _context.Inscriptions
+            .Where(i => i.ActiviteId == inscription.ActiviteId &&
+                (i.Statut == StatutInscription.Confirmee ||
+                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)))
+            .SumAsync(i => i.NombrePlaces > 0 ? i.NombrePlaces : 1);
 
         int placesRestantes = Math.Max(0, inscription.Activite.CapaciteMax - placesOccupees);
 
@@ -816,5 +844,73 @@ public class InscriptionsController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok(resultat);
+    }
+
+    /// <summary>
+    /// Pointage en temps réel des présences par les organisateurs sur le terrain (Ajout No 30 - Priorité Moyenne).
+    /// Permet de marquer un citoyen comme Présent, Absent, Retard ou Inscrit.
+    /// </summary>
+    [HttpPatch("{id:int}/presence")]
+    [HttpPost("{id:int}/presence")]
+    [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MettreAJourPresence(int id, [FromBody] MiseAJourPresenceDto request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.StatutPresence))
+        {
+            return BadRequest(new { message = "Le statut de présence est obligatoire." });
+        }
+
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = $"Inscription #{id} introuvable." });
+        }
+
+        var statutNormalise = request.StatutPresence.Trim() switch
+        {
+            "Present" or "Présent" => "Présent",
+            "Absent" => "Absent",
+            "Retard" => "Retard",
+            _ => "Inscrit"
+        };
+
+        inscription.StatutPresence = statutNormalise;
+
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Pointage Présence",
+            EntiteConcernee = "Inscription",
+            EntiteId = id,
+            Details = $"Pointage terrain de l'inscription #{id} ({inscription.Citoyen?.NomComplet ?? "Citoyen"}) : statut '{statutNormalise}'",
+            DateAction = DateTime.UtcNow,
+            Auteur = "Organisateur"
+        });
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new ReponseInscriptionDto
+        {
+            InscriptionId = inscription.Id,
+            ActiviteId = inscription.ActiviteId,
+            ActiviteTitre = inscription.Activite.Titre,
+            CitoyenId = inscription.CitoyenId,
+            CitoyenNom = inscription.Citoyen?.NomComplet ?? string.Empty,
+            CitoyenCourriel = inscription.Citoyen?.Courriel ?? string.Empty,
+            ReservationToken = inscription.ReservationToken,
+            JetonAnnulation = inscription.JetonAnnulation,
+            DateInscription = inscription.DateInscription,
+            DateExpiration = inscription.DateExpiration,
+            Statut = inscription.Statut.ToString(),
+            NombrePlaces = inscription.NombrePlaces,
+            BesoinsParticuliers = inscription.BesoinsParticuliers,
+            StatutPresence = inscription.StatutPresence,
+            Message = $"Statut de présence mis à jour avec succès : {statutNormalise}."
+        });
     }
 }

@@ -34,7 +34,7 @@ Livrables_Remise/
 | **Base de données vide** | `01_Bases_De_Donnees/EngagementCitoyen_vide.db` | Prêt |
 | **Base de données avec données réalistes** | `01_Bases_De_Donnees/EngagementCitoyen_donnees_realistes.db` | Prêt |
 | **Définition de Done (Fini-Fini)** | Document 1, Section 2 | Prêt |
-| **Product Backlog classé par priorité** | Document 1, Section 3 (18 User Stories, MoSCoW) | Prêt |
+| **Product Backlog classé par priorité** | Document 1, Section 3 (23 User Stories, MoSCoW) | Prêt |
 | **Sprints planifiés et réalisés (S0 à S4)** | Document 1, Section 4 | Prêt |
 | **Burndown chart et vélocité** | Document 1, Section 5 | Prêt |
 | **Répartition des tâches, heures et cumul** | Document 1, Section 6.1 et 6.2 (Total 351 h) | Prêt |
@@ -44,11 +44,11 @@ Livrables_Remise/
 | **Problèmes rencontrés et solutions** | Document 1, Section 8 (Hold 10 min, Loi 25, SMTP) | Prêt |
 | **Schéma de la base de données** | Document 1, Section 9 (Diagramme ERD + Dictionnaire) | Prêt |
 | **Page 1 : Incomplets et Bugs restants** | Document 2, Section 1 | Prêt |
-| **Visuels des interfaces ordonnés pour démo** | Document 2, Section 2 (12 Visuels majeurs) | Prêt |
+| **Visuels des interfaces ordonnés pour démo** | Document 2, Section 2 (13 Visuels majeurs ordonnés) | Prêt |
 | **Guide utilisateur (Aide en mode texte)** | Document 2, Section 3 (Citoyen & Administrateur) | Prêt |
 | **Page de présentation officielle & Coéquipiers** | En première page des Documents 1 et 2 | Prêt |
 | **Qualité du français (10%)** | Rédaction soignée, zéro faute, niveau professionnel | Prêt |
-| **138 Tests automatisés au vert** | Suite xUnit (`dotnet test`) | Prêt |
+| **146 Tests automatisés au vert** | Suite xUnit (`dotnet test`) | Prêt |
 
 ---
 

@@ -245,11 +245,53 @@ public class ServiceAdminActivites
             .OrderBy(i => i.DateInscription)
             .Select(i => new ParticipantAdmin
             {
+                InscriptionId = i.Id,
                 Prenom = i.Citoyen!.Prenom,
                 Nom = i.Citoyen!.Nom,
                 Courriel = i.Citoyen!.Courriel,
-                DateInscription = i.DateInscription
+                DateInscription = i.DateInscription,
+                NombrePlaces = i.NombrePlaces > 0 ? i.NombrePlaces : 1,
+                BesoinsParticuliers = i.BesoinsParticuliers,
+                StatutPresence = string.IsNullOrWhiteSpace(i.StatutPresence) ? "Inscrit" : i.StatutPresence
             })
             .ToListAsync();
+    }
+
+    /// <summary>
+    /// Pointage de présence terrain en temps réel par les organisateurs (Ajout No 30).
+    /// </summary>
+    public async Task<(bool Succes, string Message)> MettreAJourPresenceAsync(int inscriptionId, string nouveauStatut, string auteur = "Gestionnaire")
+    {
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.Id == inscriptionId);
+
+        if (inscription == null)
+        {
+            return (false, $"Inscription #{inscriptionId} introuvable.");
+        }
+
+        var statutNormalise = nouveauStatut?.Trim() switch
+        {
+            "Present" or "Présent" => "Présent",
+            "Absent" => "Absent",
+            "Retard" => "Retard",
+            _ => "Inscrit"
+        };
+
+        inscription.StatutPresence = statutNormalise;
+
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Pointage Présence",
+            EntiteConcernee = "Inscription",
+            EntiteId = inscriptionId,
+            Details = $"Pointage terrain de {inscription.Citoyen?.NomComplet ?? "Citoyen"} : statut '{statutNormalise}'",
+            DateAction = DateTime.UtcNow,
+            Auteur = auteur
+        });
+
+        await _context.SaveChangesAsync();
+        return (true, $"Statut de présence mis à jour : {statutNormalise}.");
     }
 }

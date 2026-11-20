@@ -42,6 +42,18 @@ public class Inscription
     [RegularExpression(TelephoneRegexPattern, ErrorMessage = "Format de téléphone invalide (ex: 819-555-1234).")]
     public string? Telephone { get; set; }
 
+    /// <summary>
+    /// Nombre de places réservées (inscription familiale/groupe 1 à 4).
+    /// </summary>
+    [Range(1, 4, ErrorMessage = "Le nombre de places doit être compris entre 1 et 4.")]
+    public int NombrePlaces { get; set; } = 1;
+
+    /// <summary>
+    /// Besoins particuliers, allergies ou consignes d'accessibilité (PMR).
+    /// </summary>
+    [MaxLength(500, ErrorMessage = "La description des besoins ne doit pas dépasser 500 caractères.")]
+    public string? BesoinsParticuliers { get; set; }
+
     [Range(typeof(bool), "true", "true", ErrorMessage = "Vous devez accepter la politique de confidentialité (Loi 25) pour vous inscrire.")]
     public bool AcceptePolitique { get; set; }
 

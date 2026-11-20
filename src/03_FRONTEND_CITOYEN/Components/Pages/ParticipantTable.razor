@@ -18,13 +18,15 @@
 else
 {
     <table class="table-admin table-participants">
-        <caption class="sr-only">Liste des participants inscrits</caption>
+        <caption class="sr-only">Liste des participants inscrits et pointage des présences</caption>
         <thead>
             <tr>
-                <th scope="col">Prénom</th>
-                <th scope="col">Nom</th>
+                <th scope="col">Participant</th>
                 <th scope="col">Courriel</th>
-                <th scope="col">Date d'inscription (UTC)</th>
+                <th scope="col">Places</th>
+                <th scope="col">Besoins particuliers</th>
+                <th scope="col">Date d'inscription</th>
+                <th scope="col" style="min-width: 220px;">Pointage terrain (No 30)</th>
             </tr>
         </thead>
 
@@ -32,17 +34,73 @@ else
             @foreach (var participant in Participants)
             {
                 <tr>
-                    <td><strong>@participant.Prenom</strong></td>
-                    <td><strong>@participant.Nom</strong></td>
+                    <td><strong>@participant.Prenom @participant.Nom</strong></td>
                     <td>
                         <a href="mailto:@participant.Courriel" class="participant-email-link">
                             @participant.Courriel
                         </a>
                     </td>
                     <td>
+                        <span class="badge @(participant.NombrePlaces > 1 ? "bg-primary" : "bg-secondary")" style="font-size: 0.82rem; padding: 4px 8px; border-radius: 6px;">
+                            @participant.NombrePlaces place@(participant.NombrePlaces > 1 ? "s" : "")
+                        </span>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(participant.BesoinsParticuliers))
+                        {
+                            <span class="badge-besoin-particulier" title="@participant.BesoinsParticuliers" style="display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                                <span>@participant.BesoinsParticuliers</span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="color: #94a3b8; font-size: 0.85rem;">Aucun</span>
+                        }
+                    </td>
+                    <td>
                         <span class="date-inscription-badge">
                             @participant.DateInscription.ToString("yyyy-MM-dd HH:mm")
                         </span>
+                    </td>
+                    <td>
+                        <div class="btn-group-presence" style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+                            <button type="button" 
+                                    class="btn-pointage @(participant.StatutPresence == "Présent" ? "btn-pointage-active-present" : "btn-pointage-neutre")"
+                                    title="Marquer comme Présent"
+                                    @onclick='() => ChangerPresence(participant, "Présent")'>
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Présent</span>
+                            </button>
+
+                            <button type="button" 
+                                    class="btn-pointage @(participant.StatutPresence == "Absent" ? "btn-pointage-active-absent" : "btn-pointage-neutre")"
+                                    title="Marquer comme Absent"
+                                    @onclick='() => ChangerPresence(participant, "Absent")'>
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                <span>Absent</span>
+                            </button>
+
+                            <button type="button" 
+                                    class="btn-pointage @(participant.StatutPresence == "Retard" ? "btn-pointage-active-retard" : "btn-pointage-neutre")"
+                                    title="Marquer comme En Retard"
+                                    @onclick='() => ChangerPresence(participant, "Retard")'>
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <span>Retard</span>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             }
@@ -50,8 +108,58 @@ else
     </table>
 }
 
+<style>
+.btn-pointage {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+}
+.btn-pointage:hover {
+    background: #e2e8f0;
+}
+.btn-pointage-active-present {
+    background: #15803d !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+.btn-pointage-active-absent {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+.btn-pointage-active-retard {
+    background: #d97706 !important;
+    border-color: #d97706 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+</style>
+
 @code {
     [Parameter]
     public IReadOnlyList<ParticipantAdmin> Participants { get; set; }
         = Array.Empty<ParticipantAdmin>();
+
+    [Parameter]
+    public EventCallback<(int InscriptionId, string NouveauStatut)> OnChangerPresence { get; set; }
+
+    private async Task ChangerPresence(ParticipantAdmin participant, string nouveauStatut)
+    {
+        participant.StatutPresence = nouveauStatut;
+        if (OnChangerPresence.HasDelegate)
+        {
+            await OnChangerPresence.InvokeAsync((participant.InscriptionId, nouveauStatut));
+        }
+    }
 }

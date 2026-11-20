@@ -107,7 +107,7 @@ public class ActiviteService
     /// <summary>
     /// Enregistre une inscription citoyenne réelle directe dans la base de données
     /// </summary>
-    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null, bool autoriserIdempotence = false)
+    public void Inscrire(int activiteId, string? nomComplet = null, string? courriel = null, string? telephone = null, bool autoriserIdempotence = false, int nombrePlaces = 1, string? besoinsParticuliers = null)
     {
         var maintenant = DateTime.UtcNow;
         var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
@@ -129,14 +129,16 @@ public class ActiviteService
             if (activite.DateHeure <= maintenant.AddHours(24))
                 throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
 
-            // Vérification de la disponibilité en temps réel
-            int placesOccupees = _context.Inscriptions.Count(i =>
-                i.ActiviteId == activiteId &&
-                (i.Statut == StatutInscription.Confirmee ||
-                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+            // Vérification de la disponibilité en temps réel (tenant compte des groupes)
+            int placesOccupees = _context.Inscriptions
+                .Where(i => i.ActiviteId == activiteId &&
+                    (i.Statut == StatutInscription.Confirmee ||
+                     (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)))
+                .Sum(i => i.NombrePlaces > 0 ? i.NombrePlaces : 1);
 
-            if (placesOccupees >= activite.CapaciteMax)
-                throw new InvalidOperationException("Désolé, l'activité vient d'afficher complet.");
+            int demandees = nombrePlaces > 0 ? nombrePlaces : 1;
+            if (placesOccupees + demandees > activite.CapaciteMax)
+                throw new InvalidOperationException("Désolé, l'activité ne dispose pas de suffisamment de places disponibles pour cette demande.");
 
             // Assainissement et validation des entrées citoyen
             if (string.IsNullOrWhiteSpace(courriel) || !System.Text.RegularExpressions.Regex.IsMatch(courriel.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -186,7 +188,10 @@ public class ActiviteService
                 DateExpiration = maintenant,
                 Statut = StatutInscription.Confirmee,
                 ReservationToken = Guid.NewGuid().ToString("N"),
-                JetonAnnulation = Guid.NewGuid().ToString("N")
+                JetonAnnulation = Guid.NewGuid().ToString("N"),
+                NombrePlaces = demandees,
+                BesoinsParticuliers = besoinsParticuliers?.Trim(),
+                StatutPresence = "Inscrit"
             };
 
             _context.Inscriptions.Add(inscription);
@@ -230,7 +235,9 @@ public class ActiviteService
         string? nomComplet,
         string? courriel,
         string? telephone,
-        string baseUrl = "http://localhost:5229")
+        string baseUrl = "http://localhost:5229",
+        int nombrePlaces = 1,
+        string? besoinsParticuliers = null)
     {
         var maintenant = DateTime.UtcNow;
         var isInMemory = _context.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
@@ -251,13 +258,16 @@ public class ActiviteService
             if (activite.DateHeure <= maintenant.AddHours(24))
                 throw new InvalidOperationException("Les inscriptions sont fermées : elles se ferment automatiquement 24 heures avant le début de l'activité.");
 
-            int placesOccupees = _context.Inscriptions.Count(i =>
-                i.ActiviteId == activiteId &&
-                (i.Statut == StatutInscription.Confirmee ||
-                 (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)));
+            // Vérification de la disponibilité en temps réel (tenant compte des inscriptions de groupe)
+            int placesOccupees = _context.Inscriptions
+                .Where(i => i.ActiviteId == activiteId &&
+                    (i.Statut == StatutInscription.Confirmee ||
+                     (i.Statut == StatutInscription.EnAttente && i.DateExpiration > maintenant)))
+                .Sum(i => i.NombrePlaces > 0 ? i.NombrePlaces : 1);
 
-            if (placesOccupees >= activite.CapaciteMax)
-                throw new InvalidOperationException("Désolé, l'activité vient d'afficher complet.");
+            int demandees = nombrePlaces > 0 ? nombrePlaces : 1;
+            if (placesOccupees + demandees > activite.CapaciteMax)
+                throw new InvalidOperationException("Désolé, l'activité ne dispose pas d'assez de places disponibles pour votre demande.");
 
             if (string.IsNullOrWhiteSpace(courriel) || !System.Text.RegularExpressions.Regex.IsMatch(courriel.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
                 throw new ArgumentException("L'adresse courriel fournie est invalide.", nameof(courriel));
@@ -302,7 +312,10 @@ public class ActiviteService
                 DateExpiration = expiration,
                 Statut = StatutInscription.EnAttente,
                 ReservationToken = Guid.NewGuid().ToString("N"),
-                JetonAnnulation = Guid.NewGuid().ToString("N")
+                JetonAnnulation = Guid.NewGuid().ToString("N"),
+                NombrePlaces = demandees,
+                BesoinsParticuliers = besoinsParticuliers?.Trim(),
+                StatutPresence = "Inscrit"
             };
 
             _context.Inscriptions.Add(hold);

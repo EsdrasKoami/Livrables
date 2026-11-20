@@ -59,4 +59,19 @@ public class Inscription
         get => JetonAnnulation;
         set => JetonAnnulation = value;
     }
+
+    /// <summary>
+    /// Nombre de billets réservés lors d'une démarche familiale ou de groupe (Ajout fonctionnel No 17).
+    /// </summary>
+    public int NombrePlaces { get; set; } = 1;
+
+    /// <summary>
+    /// Besoins particuliers, allergies ou consignes d'accessibilité (Ajout fonctionnel No 10).
+    /// </summary>
+    public string? BesoinsParticuliers { get; set; }
+
+    /// <summary>
+    /// Statut d'émargement et pointage sur le terrain : Inscrit, Present, Absent, Retard (Ajout fonctionnel No 30).
+    /// </summary>
+    public string StatutPresence { get; set; } = "Inscrit";
 }
