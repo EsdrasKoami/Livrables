@@ -415,51 +415,22 @@ public class MoteurRechercheVectoriel
     /// </summary>
     public static (bool EstTemporel, DateTime? DateDebut, DateTime? DateFin, string? LibelleFr, string? LibelleEn) AnalyserTemporalite(string qNorm, DateTime now)
     {
-        // 1. Le mois prochain / Next month
-        if (qNorm.Contains("mois prochain") || qNorm.Contains("prochain mois") || qNorm.Contains("next month"))
-        {
-            var premierJourMoisProchain = new DateTime(now.Year, now.Month, 1).AddMonths(1);
-            var dernierJourMoisProchain = premierJourMoisProchain.AddMonths(1).AddDays(-1);
-            string nomMoisFr = premierJourMoisProchain.ToString("MMMM", new CultureInfo("fr-CA"));
-            string nomMoisEn = premierJourMoisProchain.ToString("MMMM", CultureInfo.InvariantCulture);
+        // 1. Expressions temporelles prioritaires (Semaine, Journée, Week-end, Mois)
 
-            return (true, premierJourMoisProchain, dernierJourMoisProchain, $"le mois prochain ({nomMoisFr})", $"next month ({nomMoisEn})");
+        // A. Aujourd'hui / Ce soir / Today
+        if (qNorm.Contains("aujourdhui") || qNorm.Contains("aujourd hui") || qNorm.Contains("ce soir") || qNorm.Contains("cet apres midi") || qNorm.Contains("today"))
+        {
+            return (true, now, now, "aujourd'hui", "today");
         }
 
-        // 2. Mois spécifiques nommés (ex: décembre, janvier, etc.)
-        var moisFr = new Dictionary<string, int>
+        // B. Demain / Tomorrow
+        if (qNorm.Contains("demain") || qNorm.Contains("tomorrow"))
         {
-            { "janvier", 1 }, { "fevrier", 2 }, { "mars", 3 }, { "avril", 4 },
-            { "mai", 5 }, { "juin", 6 }, { "juillet", 7 }, { "aout", 8 },
-            { "septembre", 9 }, { "octobre", 10 }, { "novembre", 11 }, { "decembre", 12 },
-            { "january", 1 }, { "february", 2 }, { "march", 3 }, { "april", 4 },
-            { "june", 6 }, { "july", 7 }, { "august", 8 },
-            { "september", 9 }, { "october", 10 }, { "november", 11 }, { "december", 12 }
-        };
-
-        foreach (var (nomMois, numMois) in moisFr)
-        {
-            if (qNorm.Contains(nomMois))
-            {
-                int anneeCible = (numMois < now.Month && now.Month >= 11) ? now.Year + 1 : now.Year;
-                var deb = new DateTime(anneeCible, numMois, 1);
-                var fin = deb.AddMonths(1).AddDays(-1);
-                string nomAfficheFr = deb.ToString("MMMM yyyy", new CultureInfo("fr-CA"));
-                string nomAfficheEn = deb.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
-
-                return (true, deb, fin, nomAfficheFr, nomAfficheEn);
-            }
+            var dem = now.AddDays(1);
+            return (true, dem, dem, "demain", "tomorrow");
         }
 
-        // 3. Ce mois-ci / This month
-        if (qNorm.Contains("ce mois") || qNorm.Contains("ce mois ci") || qNorm.Contains("durant le mois") || qNorm.Contains("this month"))
-        {
-            var finCeMois = new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month));
-            string nomMois = now.ToString("MMMM", new CultureInfo("fr-CA"));
-            return (true, now, finCeMois, $"ce mois-ci ({nomMois})", $"this month ({now:MMMM})");
-        }
-
-        // 4. Week-end prochain / Next weekend
+        // C. Week-end prochain / Next weekend
         if (qNorm.Contains("weekend prochain") || qNorm.Contains("week end prochain") || qNorm.Contains("prochain weekend") ||
             qNorm.Contains("prochain week end") || qNorm.Contains("fin de semaine prochaine") || qNorm.Contains("next weekend"))
         {
@@ -470,9 +441,9 @@ public class MoteurRechercheVectoriel
             return (true, deb, fin, "le week-end prochain", "next weekend");
         }
 
-        // 5. Ce week-end / This weekend
+        // D. Ce week-end / This weekend
         if (qNorm.Contains("weekend") || qNorm.Contains("week end") || qNorm.Contains("fin de semaine") ||
-            qNorm.Contains("samedi") || qNorm.Contains("dimanche") || qNorm.Contains("this weekend"))
+            qNorm.Contains("ce samedi") || qNorm.Contains("ce dimanche") || qNorm.Contains("samedi") || qNorm.Contains("dimanche") || qNorm.Contains("this weekend"))
         {
             DateTime deb;
             DateTime fin;
@@ -495,7 +466,7 @@ public class MoteurRechercheVectoriel
             return (true, deb, fin, "ce week-end", "this weekend");
         }
 
-        // 6. La semaine prochaine / Next week
+        // E. Semaine prochaine / Next week
         if (qNorm.Contains("semaine prochaine") || qNorm.Contains("prochaine semaine") || qNorm.Contains("next week"))
         {
             int deltaLundi = ((int)DayOfWeek.Monday - (int)now.DayOfWeek + 7) % 7;
@@ -505,23 +476,57 @@ public class MoteurRechercheVectoriel
             return (true, deb, fin, "la semaine prochaine", "next week");
         }
 
-        // 7. Cette semaine / This week
-        if (qNorm.Contains("cette semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours"))
+        // F. Cette semaine / This week (DOIT ÊTRE ANALYSÉ AVANT LES MOIS : "semaine" contient les lettres "m-a-i" !)
+        if (qNorm.Contains("cette semaine") || qNorm.Contains("de cette semaine") || qNorm.Contains("pour cette semaine") ||
+            qNorm.Contains("cette semaine ci") || qNorm == "semaine" || qNorm.Contains("durant la semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours"))
         {
             return (true, now, now.AddDays(7), "cette semaine", "this week");
         }
 
-        // 8. Aujourd'hui / Today
-        if (qNorm.Contains("aujourdhui") || qNorm.Contains("aujourd hui") || qNorm.Contains("ce soir") || qNorm.Contains("cet apres midi") || qNorm.Contains("today"))
+        // G. Le mois prochain / Next month
+        if (qNorm.Contains("mois prochain") || qNorm.Contains("prochain mois") || qNorm.Contains("next month"))
         {
-            return (true, now, now, "aujourd'hui", "today");
+            var premierJourMoisProchain = new DateTime(now.Year, now.Month, 1).AddMonths(1);
+            var dernierJourMoisProchain = premierJourMoisProchain.AddMonths(1).AddDays(-1);
+            string nomMoisFr = premierJourMoisProchain.ToString("MMMM", new CultureInfo("fr-CA"));
+            string nomMoisEn = premierJourMoisProchain.ToString("MMMM", CultureInfo.InvariantCulture);
+
+            return (true, premierJourMoisProchain, dernierJourMoisProchain, $"le mois prochain ({nomMoisFr})", $"next month ({nomMoisEn})");
         }
 
-        // 9. Demain / Tomorrow
-        if (qNorm.Contains("demain") || qNorm.Contains("tomorrow"))
+        // H. Ce mois-ci / This month
+        if (qNorm.Contains("ce mois") || qNorm.Contains("ce mois ci") || qNorm.Contains("durant le mois") || qNorm.Contains("this month"))
         {
-            var dem = now.AddDays(1);
-            return (true, dem, dem, "demain", "tomorrow");
+            var finCeMois = new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month));
+            string nomMois = now.ToString("MMMM", new CultureInfo("fr-CA"));
+            return (true, now, finCeMois, $"ce mois-ci ({nomMois})", $"this month ({now:MMMM})");
+        }
+
+        // 2. Mois spécifiques nommés (AVEC MOTS ENTIERS STRICTS - Jamais de sous-chaîne partielle !)
+        var motsTokens = new HashSet<string>(qNorm.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+
+        var moisFr = new Dictionary<string, int>
+        {
+            { "janvier", 1 }, { "fevrier", 2 }, { "mars", 3 }, { "avril", 4 },
+            { "mai", 5 }, { "juin", 6 }, { "juillet", 7 }, { "aout", 8 },
+            { "septembre", 9 }, { "octobre", 10 }, { "novembre", 11 }, { "decembre", 12 },
+            { "january", 1 }, { "february", 2 }, { "march", 3 }, { "april", 4 },
+            { "may", 5 }, { "june", 6 }, { "july", 7 }, { "august", 8 },
+            { "september", 9 }, { "october", 10 }, { "november", 11 }, { "december", 12 }
+        };
+
+        foreach (var (nomMois, numMois) in moisFr)
+        {
+            if (motsTokens.Contains(nomMois))
+            {
+                int anneeCible = (numMois < now.Month && now.Month >= 11) ? now.Year + 1 : now.Year;
+                var deb = new DateTime(anneeCible, numMois, 1);
+                var fin = deb.AddMonths(1).AddDays(-1);
+                string nomAfficheFr = deb.ToString("MMMM yyyy", new CultureInfo("fr-CA"));
+                string nomAfficheEn = deb.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+                return (true, deb, fin, nomAfficheFr, nomAfficheEn);
+            }
         }
 
         return (false, null, null, null, null);
@@ -535,6 +540,7 @@ public class MoteurRechercheVectoriel
         var prefixes = new[]
         {
             "et pour le ", "et pour la ", "et pour les ", "et pour l ", "et pour ",
+            "et de la ", "et du ", "et des ", "et de l ", "et de ",
             "et si pour ", "et concernant ", "et au sujet de ", "et quant a ", "et quant au ",
             "et le ", "et la ", "et les ", "et l ", "et en ",
             "qu en est il de ", "qu en est il du ", "qu en est il des ", "qu en est il pour ",

@@ -85,6 +85,19 @@ public class MoteurRechercheVectorielTests
     }
 
     [Fact]
+    public void Rechercher_EtDeCetteSemaine_NeDoitPasDetecterMoisDeMaiMaisCetteSemaine()
+    {
+        var activites = CreerJeuDeTest();
+        // Phrase exacte du citoyen : "et de cette semaine" (ne doit pas confondre "seMAIne" avec "mai")
+        var res = MoteurRechercheVectoriel.Rechercher("et de cette semaine", activites, estAnglais: false);
+
+        Assert.NotEmpty(res.Activites);
+        Assert.DoesNotContain("mai 2027", res.MessageReponse, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("cette semaine", res.MessageReponse);
+        Assert.False(res.AucuneActiviteTrouvee);
+    }
+
+    [Fact]
     public void Rechercher_SalutationPure_RetourneAccueilChaleureuxStyleGemini()
     {
         var activites = CreerJeuDeTest();
