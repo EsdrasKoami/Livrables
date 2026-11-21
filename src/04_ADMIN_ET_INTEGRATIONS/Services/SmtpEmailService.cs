@@ -201,6 +201,70 @@ public class SmtpEmailService : IEmailService
         await EnvoyerParSmtpAsync(courriel, sujet, html);
     }
 
+    public async Task EnvoyerConfirmationListeAttenteAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        int position,
+        string? lienAnnulation = null)
+    {
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("⏳ [CONFIRMATION LISTE D'ATTENTE - V3R]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("Position FIFO: Rang #{Position}", position);
+        _logger.LogInformation("=================================================");
+
+        var lienFinalAnnulation = !string.IsNullOrWhiteSpace(lienAnnulation)
+            ? ObtenirUrlPubliqueOuLocale(lienAnnulation)
+            : null;
+
+        var sujet = $"[Liste d'attente - Rang #{position}] Inscription à '{nomActivite}' - Ville de Trois-Rivières";
+        var html = $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }}
+        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }}
+        .header {{ background-color: #d97706; color: #ffffff; padding: 24px; text-align: center; }}
+        .content {{ padding: 28px; line-height: 1.6; font-size: 15px; }}
+        .rank-box {{ background-color: #fffbeb; border: 2px solid #f59e0b; padding: 16px; border-radius: 8px; text-align: center; margin: 20px 0; }}
+        .rank-number {{ font-size: 26px; font-weight: bold; color: #b45309; }}
+        .footer {{ background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }}
+    </style>
+</head>
+<body>
+    <div class='card'>
+        <div class='header'>
+            <h1 style='margin: 0; font-size: 20px;'>Ville de Trois-Rivières</h1>
+            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Liste d'attente officielle</p>
+        </div>
+        <div class='content'>
+            <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
+            <p>Votre inscription sur la liste d'attente pour l'activité municipale suivante a bien été enregistrée :</p>
+            <p style='font-size: 17px; font-weight: bold; color: #b45309;'>{nomActivite}</p>
+            
+            <div class='rank-box'>
+                <div style='font-size: 13px; text-transform: uppercase; color: #78350f; font-weight: bold;'>Votre rang officiel</div>
+                <div class='rank-number'>Rang #{position}</div>
+                <p style='margin: 6px 0 0 0; font-size: 13px; color: #78350f;'>Dès qu'une place se libère, vous serez automatiquement promu(e) selon l'ordre strict d'arrivée (FIFO) et recevrez un courriel de confirmation.</p>
+            </div>
+
+            {(lienFinalAnnulation != null ? $@"<p style='font-size: 13px; color: #64748b;'>Si vous n'êtes plus disponible, vous pouvez vous désister en un clic : <a href='{lienFinalAnnulation}' style='color: #dc2626;'>Se retirer de la liste d'attente</a>.</p>" : "")}
+        </div>
+        <div class='footer'>
+            Ville de Trois-Rivières &bull; Direction des loisirs et de la culture &bull; Loi 25 conforme
+        </div>
+    </div>
+</body>
+</html>";
+
+        await EnvoyerParSmtpAsync(courriel, sujet, html);
+    }
+
     private async Task EnvoyerParSmtpAsync(string destinataire, string sujet, string contenuHtml)
     {
         try

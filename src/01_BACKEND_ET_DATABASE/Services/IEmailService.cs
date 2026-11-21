@@ -23,6 +23,11 @@ public interface IEmailService
     Task EnvoyerNotificationPromotionListeAttenteAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
 
     /// <summary>
+    /// Envoie un courriel officiel de confirmation d'inscription sur la liste d'attente avec son rang FIFO et consignes.
+    /// </summary>
+    Task EnvoyerConfirmationListeAttenteAsync(string courriel, string prenom, string nom, string nomActivite, int position, string? lienAnnulation = null) => Task.CompletedTask;
+
+    /// <summary>
     /// Envoie un courriel de validation pour confirmer l'adresse courriel et finaliser la réservation temporaire de 20 minutes.
     /// </summary>
     Task EnvoyerValidationCourrielAsync(string courriel, string prenom, string nom, string nomActivite, string lienValidation, int minutesExpiration = 20) => Task.CompletedTask;

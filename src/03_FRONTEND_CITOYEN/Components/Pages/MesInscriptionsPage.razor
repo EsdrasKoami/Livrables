@@ -5,403 +5,467 @@
 @using EngagementCitoyen.Backend.DTOs
 @using EngagementCitoyen.Backend.Entities
 @using EngagementCitoyen.Backend.Enums
+@using EngagementCitoyen.Web.Services
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
 @inject EngagementCitoyen.Backend.Services.IEmailService EmailService
+@inject SessionStateService SessionState
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 <PageTitle>Mon Espace Citoyen — Mes Inscriptions & Billets</PageTitle>
 
-<div class="container py-4" style="max-width: 900px;">
-    <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-            <h1 class="h3 mb-1 text-primary">
-                <i class="bi bi-person-circle me-2"></i>Mon Espace Citoyen
-            </h1>
-            <p class="text-muted small mb-0">Consultez vos inscriptions, votre rang en file d'attente et téléchargez vos billets.</p>
-        </div>
-        <a href="/" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Retour aux activités
-        </a>
-    </div>
-
-    @if (!string.IsNullOrEmpty(_messageSucces))
-    {
-        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
-            <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
-            <div class="flex-grow-1">@_messageSucces</div>
-            <button type="button" class="btn-close" @onclick="() => _messageSucces = null" aria-label="Fermer"></button>
-        </div>
-    }
-
-    <!-- Formulaire de recherche par courriel -->
-    <div class="card shadow-sm mb-4 border-0" style="background: #f8fafc;">
-        <div class="card-body p-4">
-            <h5 class="card-title h6 mb-3">Accéder à mes inscriptions</h5>
-            <div class="row g-2 align-items-center">
-                <div class="col-md-8">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                        <input type="email" class="form-control" placeholder="Entrez votre adresse courriel (ex: citoyen@exemple.qc.ca)" 
-                               @bind="_courrielSaisi" @bind:event="oninput" @onkeydown="HandleKeyDown" />
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <button class="btn btn-primary w-100" @onclick="ChargerInscriptions" disabled="@_estEnChargement">
-                        @if (_estEnChargement)
-                        {
-                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                            <span>Recherche...</span>
-                        }
-                        else
-                        {
-                            <i class="bi bi-search me-1"></i>
-                            <span>Afficher mes billets</span>
-                        }
-                    </button>
-                </div>
+<div class="portal-page-shell @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "")">
+    <!-- Barre de navigation supérieure officielle -->
+    <header class="portal-site-header">
+        <div class="portal-header-inner">
+            <div class="portal-brand-block" @onclick='() => Navigation.NavigateTo("/")' title="Retour au portail d'accueil">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="logo-badge-img" style="width: 50px; height: auto;" />
+                <h1 class="portal-brand-title">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Mon Espace Citoyen</span>
+                </h1>
             </div>
+
+            <nav class="portal-nav-actions">
+                <a href="/" class="portal-btn-nav">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Calendrier</span>
+                </a>
+                <button type="button" class="portal-btn-nav" @onclick="() => SessionState.BasculerContrasteEleve()" title="Basculer le contraste élevé">
+                    <i class="bi bi-circle-half"></i>
+                    <span>Contraste</span>
+                </button>
+                <button type="button" class="portal-btn-nav" @onclick="() => SessionState.BasculerModeSombre()" title="Basculer le mode sombre">
+                    <i class="bi @(SessionState.ModeSombre ? "bi-sun-fill" : "bi-moon-stars")"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="portal-main-content">
+        <!-- Message de succès / notification toast -->
+        @if (!string.IsNullOrEmpty(_messageSucces))
+        {
+            <div class="portal-alert-success" role="status">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="bi bi-check-circle-fill" style="font-size: 1.25rem;"></i>
+                    <span>@_messageSucces</span>
+                </div>
+                <button type="button" class="portal-modal-close" style="color: #065f46; background: none;" @onclick="() => _messageSucces = null" aria-label="Fermer">✕</button>
+            </div>
+        }
+
+        <!-- Carte de recherche par courriel -->
+        <div class="portal-card-search">
+            <h2 class="portal-card-title">Retrouver mes inscriptions et billets</h2>
+            <p class="portal-card-subtitle">Entrez votre adresse courriel pour consulter vos réservations en cours, suivre votre rang en liste d'attente et accéder à vos billets numériques sécurisés.</p>
+
+            <div class="portal-search-form">
+                <div class="portal-input-container">
+                    <i class="bi bi-envelope portal-input-icon"></i>
+                    <input type="email" 
+                           class="portal-input-field" 
+                           placeholder="Entrez votre adresse courriel (ex: citoyen@exemple.qc.ca)" 
+                           @bind="_courrielSaisi" 
+                           @bind:event="oninput" 
+                           @onkeydown="HandleKeyDown" />
+                </div>
+                <button type="button" class="portal-btn-primary-action" @onclick="ChargerInscriptions" disabled="@_estEnChargement">
+                    @if (_estEnChargement)
+                    {
+                        <span class="spinner-border spinner-border-sm" role="status"></span>
+                        <span>Recherche en cours...</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-search"></i>
+                        <span>Afficher mes billets</span>
+                    }
+                </button>
+            </div>
+
             @if (!string.IsNullOrEmpty(_messageErreur))
             {
-                <div class="alert alert-warning mt-3 mb-0 py-2 small" role="alert">
-                    <i class="bi bi-exclamation-triangle me-1"></i>@_messageErreur
-                </div>
-            }
-        </div>
-    </div>
-
-    @if (_donnees != null)
-    {
-        <!-- Profil trouvé -->
-        <div class="alert alert-success d-flex align-items-center justify-content-between mb-4 py-2">
-            <div>
-                <strong>@_donnees.NomComplet</strong> 
-                <span class="text-muted ms-2">(@_donnees.CourrielCitoyen)</span>
-            </div>
-            <span class="badge bg-success">Profil vérifié</span>
-        </div>
-
-        <!-- 1. Activités Confirmées (À venir) -->
-        <div class="mb-5">
-            <h2 class="h5 mb-3 text-dark d-flex align-items-center">
-                <i class="bi bi-check-circle-fill text-success me-2"></i>Inscriptions confirmées (@_donnees.InscriptionsActives.Count)
-            </h2>
-
-            @if (!_donnees.InscriptionsActives.Any())
-            {
-                <div class="card border-0 bg-light p-3 text-center text-muted">
-                    <p class="mb-0">Vous n'avez aucune inscription active pour le moment.</p>
-                </div>
-            }
-            else
-            {
-                <div class="row g-3">
-                    @foreach (var item in _donnees.InscriptionsActives)
-                    {
-                        <div class="col-md-6">
-                            <div class="card h-100 shadow-sm border-start border-success border-4">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="badge bg-primary text-white" style="font-size: 0.75rem;">
-                                            @item.OrganisationNom
-                                        </span>
-                                        <span class="badge bg-success">Confirmée</span>
-                                    </div>
-                                    <h5 class="card-title h6 mb-2">@item.TitreActivite</h5>
-                                    <p class="card-text small text-muted mb-2">
-                                        <i class="bi bi-calendar-event me-1"></i>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")<br />
-                                        <i class="bi bi-geo-alt me-1"></i>@item.Lieu
-                                    </p>
-                                    <div class="d-flex gap-2 mt-3 pt-2 border-top">
-                                        <button type="button" class="btn btn-sm btn-primary" @onclick="() => OuvrirBillet(item)">
-                                            <i class="bi bi-qr-code me-1"></i>Billet
-                                        </button>
-                                        <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn btn-sm btn-outline-primary flex-grow-1" download>
-                                            <i class="bi bi-calendar-plus me-1"></i>Agenda (.ics)
-                                        </a>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer un rappel officiel par courriel avec consignes d'accès">
-                                            <i class="bi bi-bell me-1"></i>Rappel
-                                        </button>
-                                        <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-danger" title="Annuler ma place">
-                                            <i class="bi bi-x-circle me-1"></i>Annuler
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
+                <div class="portal-alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>@_messageErreur</span>
                 </div>
             }
         </div>
 
-        <!-- 2. Files d'attente (Waitlist) -->
-        <div class="mb-5">
-            <h2 class="h5 mb-3 text-dark d-flex align-items-center">
-                <i class="bi bi-hourglass-split text-warning me-2"></i>En file d'attente (@_donnees.InscriptionsEnAttente.Count)
-            </h2>
-
-            @if (!_donnees.InscriptionsEnAttente.Any())
-            {
-                <div class="card border-0 bg-light p-3 text-center text-muted">
-                    <p class="mb-0">Vous n'êtes actuellement sur aucune file d'attente.</p>
-                </div>
-            }
-            else
-            {
-                <div class="row g-3">
-                    @foreach (var item in _donnees.InscriptionsEnAttente)
-                    {
-                        <div class="col-md-6">
-                            <div class="card h-100 shadow-sm border-start border-warning border-4">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="badge bg-primary text-white" style="font-size: 0.75rem;">
-                                            @item.OrganisationNom
-                                        </span>
-                                        <span class="badge bg-warning text-dark">File d'attente</span>
-                                    </div>
-                                    <h5 class="card-title h6 mb-2">@item.TitreActivite</h5>
-                                    <p class="card-text small text-muted mb-2">
-                                        <i class="bi bi-calendar-event me-1"></i>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")<br />
-                                        <i class="bi bi-geo-alt me-1"></i>@item.Lieu
-                                    </p>
-                                    <div class="p-3 mb-3 rounded" style="background: #fffbeb; border: 1.5px solid #f59e0b;">
-                                        <div class="d-flex align-items-center justify-content-between mb-1">
-                                            <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.5px;">Votre position actuelle</span>
-                                            <span class="badge bg-warning text-dark px-2 py-1 fs-6 fw-bolder">Rang #@item.PositionFileAttente</span>
-                                        </div>
-                                        <div class="small text-secondary">
-                                            <i class="bi bi-info-circle me-1"></i>Dès qu'une place se libère, vous serez automatiquement promu(e) et avisé(e) par courriel.
-                                        </div>
-                                    </div>
-                                    <div class="d-flex gap-2 mt-2">
-                                        <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-secondary w-100">
-                                            <i class="bi bi-x-circle me-1"></i>Se retirer de la liste d'attente
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-
-        <!-- 3. Historique & Activités Passées -->
-        @if (_donnees.InscriptionsPassees.Any())
+        @if (_donnees != null)
         {
-            <div class="mb-4">
-                <h2 class="h5 mb-3 text-muted d-flex align-items-center">
-                    <i class="bi bi-clock-history me-2"></i>Historique des activités (@_donnees.InscriptionsPassees.Count)
-                </h2>
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Activité</th>
-                                <th>Organisation</th>
-                                <th>Date</th>
-                                <th>Statut</th>
-                                <th class="text-end">Évaluation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in _donnees.InscriptionsPassees)
-                            {
+            <!-- Profil citoyen identifié -->
+            <div class="portal-profile-bar">
+                <div class="portal-profile-info">
+                    <i class="bi bi-person-check-fill text-primary" style="font-size: 1.2rem;"></i>
+                    <div>
+                        <strong>@_donnees.NomComplet</strong>
+                        <span style="color: #64748b; font-size: 0.9rem; margin-left: 6px;">(@_donnees.CourrielCitoyen)</span>
+                    </div>
+                </div>
+                <span class="portal-profile-badge">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Identité vérifiée (Loi 25)</span>
+                </span>
+            </div>
+
+            <!-- 1. ACTIVITÉS CONFIRMÉES & BILLETS NUMÉRIQUES -->
+            <section class="portal-section-block" aria-labelledby="titre-inscriptions-actives">
+                <div class="portal-section-header">
+                    <h2 id="titre-inscriptions-actives" class="portal-section-title">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Inscriptions confirmées (@_donnees.InscriptionsActives.Count)</span>
+                    </h2>
+                </div>
+
+                @if (!_donnees.InscriptionsActives.Any())
+                {
+                    <div style="background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 24px; text-align: center; color: #64748b;">
+                        <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
+                        Vous n'avez aucune inscription active pour le moment.
+                    </div>
+                }
+                else
+                {
+                    <div class="portal-grid-activities">
+                        @foreach (var item in _donnees.InscriptionsActives)
+                        {
+                            <article class="portal-activity-card">
+                                <div>
+                                    <div class="portal-card-topbar">
+                                        <span class="portal-badge-org">@item.OrganisationNom</span>
+                                        <span class="portal-badge-status-ok">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Confirmée
+                                        </span>
+                                    </div>
+
+                                    <h3 class="portal-activity-titre">@item.TitreActivite</h3>
+
+                                    <div class="portal-meta-details">
+                                        <div class="portal-meta-item">
+                                            <i class="bi bi-calendar-event text-primary"></i>
+                                            <span>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</span>
+                                        </div>
+                                        <div class="portal-meta-item">
+                                            <i class="bi bi-geo-alt-fill text-primary"></i>
+                                            <span>@item.Lieu</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="portal-actions-duo">
+                                    <button type="button" class="btn-portal-action btn-ticket" @onclick="() => OuvrirBillet(item)" title="Afficher mon billet d'accès sécurisé">
+                                        <i class="bi bi-qr-code"></i>
+                                        <span>Billet</span>
+                                    </button>
+                                    <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn-portal-action btn-agenda" download title="Télécharger l'événement pour Google/Outlook/Apple Calendar">
+                                        <i class="bi bi-calendar-plus"></i>
+                                        <span>Agenda (.ics)</span>
+                                    </a>
+                                    <button type="button" class="btn-portal-action btn-rappel" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer une fiche mémo par courriel avec consignes d'accès">
+                                        <i class="bi bi-bell"></i>
+                                        <span>Rappel</span>
+                                    </button>
+                                    <a href="/desinscription/@item.JetonAnnulation" class="btn-portal-action btn-annuler" title="Libérer ma place">
+                                        <i class="bi bi-x-circle"></i>
+                                        <span>Annuler</span>
+                                    </a>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+            <!-- 2. FILES D'ATTENTE INTELLIGENTES & RANG -->
+            <section class="portal-section-block" aria-labelledby="titre-files-attente">
+                <div class="portal-section-header">
+                    <h2 id="titre-files-attente" class="portal-section-title">
+                        <i class="bi bi-hourglass-split text-warning"></i>
+                        <span>En file d'attente (@_donnees.InscriptionsEnAttente.Count)</span>
+                    </h2>
+                </div>
+
+                @if (!_donnees.InscriptionsEnAttente.Any())
+                {
+                    <div style="background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 24px; text-align: center; color: #64748b;">
+                        <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
+                        Vous n'êtes actuellement sur aucune file d'attente.
+                    </div>
+                }
+                else
+                {
+                    <div class="portal-grid-activities">
+                        @foreach (var item in _donnees.InscriptionsEnAttente)
+                        {
+                            <article class="portal-activity-card card-waitlist">
+                                <div>
+                                    <div class="portal-card-topbar">
+                                        <span class="portal-badge-org">@item.OrganisationNom</span>
+                                        <span class="portal-badge-status-wait">
+                                            <i class="bi bi-clock-history me-1"></i>File d'attente
+                                        </span>
+                                    </div>
+
+                                    <h3 class="portal-activity-titre">@item.TitreActivite</h3>
+
+                                    <div class="portal-meta-details">
+                                        <div class="portal-meta-item">
+                                            <i class="bi bi-calendar-event text-warning"></i>
+                                            <span>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</span>
+                                        </div>
+                                        <div class="portal-meta-item">
+                                            <i class="bi bi-geo-alt-fill text-warning"></i>
+                                            <span>@item.Lieu</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="portal-waitlist-box">
+                                        <div class="portal-waitlist-header">
+                                            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #78350f;">Votre position actuelle</span>
+                                            <span class="portal-waitlist-rank-badge">Rang #@item.PositionFileAttente</span>
+                                        </div>
+                                        <p style="margin: 0; font-size: 0.82rem; color: #92400e;">
+                                            Dès qu'un participant annule sa place, vous serez automatiquement promu(e) et notifié(e) par courriel selon l'ordre strict d'arrivée (FIFO).
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="portal-actions-duo">
+                                    <a href="/desinscription/@item.JetonAnnulation" class="btn-portal-action btn-rappel" style="width: 100%; text-align: center;">
+                                        <i class="bi bi-x-circle"></i>
+                                        <span>Se retirer de la file d'attente</span>
+                                    </a>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+            <!-- 3. HISTORIQUE DES ACTIVITÉS & ÉVALUATIONS -->
+            @if (_donnees.InscriptionsPassees.Any())
+            {
+                <section class="portal-section-block" aria-labelledby="titre-historique-activites">
+                    <div class="portal-section-header">
+                        <h2 id="titre-historique-activites" class="portal-section-title">
+                            <i class="bi bi-clock-history text-muted"></i>
+                            <span>Historique & évaluations (@_donnees.InscriptionsPassees.Count)</span>
+                        </h2>
+                    </div>
+
+                    <div class="portal-table-card">
+                        <table class="portal-table">
+                            <thead>
                                 <tr>
-                                    <td>@item.TitreActivite</td>
-                                    <td><span class="badge bg-light text-dark">@item.OrganisationNom</span></td>
-                                    <td>@item.DateHeure.ToString("dd/MM/yyyy")</td>
-                                    <td>
-                                        @if (item.Statut == "Annulee")
-                                        {
-                                            <span class="badge bg-secondary">Annulée</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-light text-dark">Complétée</span>
-                                        }
-                                    </td>
-                                    <td class="text-end">
-                                        @if (item.Statut != "Annulee")
-                                        {
-                                            @if (_evaluationsEffectuees.Contains(item.InscriptionId))
+                                    <th>Activité</th>
+                                    <th>Organisation</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th style="text-align: right;">Évaluation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in _donnees.InscriptionsPassees)
+                                {
+                                    <tr>
+                                        <td><strong>@item.TitreActivite</strong></td>
+                                        <td><span class="portal-badge-org">@item.OrganisationNom</span></td>
+                                        <td>@item.DateHeure.ToString("d MMMM yyyy")</td>
+                                        <td>
+                                            @if (item.Statut == "Annulee")
                                             {
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                                    <i class="bi bi-check-circle-fill me-1"></i>Évalué
-                                                </span>
+                                                <span style="color: #64748b; font-weight: 600;">Annulée</span>
                                             }
                                             else
                                             {
-                                                <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => OuvrirSondage(item)" title="Transmettre votre avis sur cette activité">
-                                                    <i class="bi bi-star me-1"></i>Donner mon avis
-                                                </button>
+                                                <span style="color: #16a34a; font-weight: 600;">Complétée</span>
                                             }
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted small">—</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            @if (item.Statut != "Annulee")
+                                            {
+                                                @if (_evaluationsEffectuees.Contains(item.InscriptionId))
+                                                {
+                                                    <span style="display: inline-flex; align-items: center; gap: 4px; color: #16a34a; font-weight: 700; font-size: 0.85rem;">
+                                                        <i class="bi bi-check-circle-fill"></i> Avis transmis
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn-portal-action btn-agenda" style="padding: 6px 12px; font-size: 0.8rem;" @onclick="() => OuvrirSondage(item)">
+                                                        <i class="bi bi-star"></i>
+                                                        <span>Donner mon avis</span>
+                                                    </button>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #94a3b8;">—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
         }
-    }
+    </main>
 
+    <!-- MODALE BILLET NUMÉRIQUE SÉCURISÉ (AJOUT NO 29) -->
     @if (_billetSelectionne != null)
     {
-        <!-- MODALE BILLET NUMÉRIQUE SÉCURISÉ (AJOUT NO 29) -->
-        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 9999;" role="dialog" aria-modal="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
-                    <div class="modal-header bg-primary text-white border-0 py-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-ticket-perforated fs-4"></i>
-                            <h5 class="modal-title h6 mb-0">Billet d'accès officiel — Ville de Trois-Rivières</h5>
-                        </div>
-                        <button type="button" class="btn-close btn-close-white" aria-label="Fermer" @onclick="FermerBillet"></button>
+        <div class="portal-modal-overlay" role="dialog" aria-modal="true" @onclick="FermerBillet">
+            <div class="portal-modal-window" @onclick:stopPropagation>
+                <div class="portal-modal-header">
+                    <h3 class="portal-modal-title">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                        <span>Billet officiel — Ville de Trois-Rivières</span>
+                    </h3>
+                    <button type="button" class="portal-modal-close" @onclick="FermerBillet" aria-label="Fermer">✕</button>
+                </div>
+                <div class="portal-modal-body" style="text-align: center;">
+                    <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;">
+                        Inscription confirmée & valide
                     </div>
-                    <div class="modal-body p-4 text-center">
-                        <div class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 mb-3 rounded-pill fw-semibold">
-                            Inscription confirmée & valide
-                        </div>
-                        <h4 class="fw-bold mb-2 text-dark">@_billetSelectionne.TitreActivite</h4>
-                        <p class="text-muted small mb-3">
-                            <i class="bi bi-building me-1"></i>@_billetSelectionne.OrganisationNom
-                        </p>
+                    <h4 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 4px 0; color: #0f172a;">@_billetSelectionne.TitreActivite</h4>
+                    <p style="color: #64748b; font-size: 0.88rem; margin: 0 0 18px 0;">@_billetSelectionne.OrganisationNom</p>
 
-                        <!-- Code de contrôle / QR SVG sans exposition de données sensibles (Loi 25) -->
-                        <div class="p-3 bg-light rounded-3 d-inline-block border mb-3">
-                            <svg width="150" height="150" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Code de contrôle d'accès">
-                                <rect width="100" height="100" fill="white"/>
-                                <rect x="5" y="5" width="25" height="25" fill="#003366"/>
-                                <rect x="10" y="10" width="15" height="15" fill="white"/>
-                                <rect x="13" y="13" width="9" height="9" fill="#003366"/>
-                                <rect x="70" y="5" width="25" height="25" fill="#003366"/>
-                                <rect x="75" y="10" width="15" height="15" fill="white"/>
-                                <rect x="78" y="13" width="9" height="9" fill="#003366"/>
-                                <rect x="5" y="70" width="25" height="25" fill="#003366"/>
-                                <rect x="10" y="75" width="15" height="15" fill="white"/>
-                                <rect x="13" y="78" width="9" height="9" fill="#003366"/>
-                                <rect x="35" y="10" width="10" height="10" fill="#003366"/>
-                                <rect x="50" y="20" width="12" height="8" fill="#003366"/>
-                                <rect x="35" y="35" width="30" height="30" fill="#003366"/>
-                                <rect x="42" y="42" width="16" height="16" fill="white"/>
-                                <rect x="46" y="46" width="8" height="8" fill="#003366"/>
-                                <rect x="70" y="40" width="8" height="15" fill="#003366"/>
-                                <rect x="80" y="60" width="15" height="15" fill="#003366"/>
-                                <rect x="35" y="75" width="15" height="10" fill="#003366"/>
-                                <rect x="55" y="70" width="18" height="12" fill="#003366"/>
-                            </svg>
-                            <div class="mt-2 text-monospace small fw-bold text-secondary">
-                                PASS-@(_billetSelectionne.JetonAnnulation.Length >= 8 ? _billetSelectionne.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK")
-                            </div>
+                    <!-- Code QR Vectoriel SVG sécurisé (Loi 25) -->
+                    <div style="background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 18px; display: inline-block; margin-bottom: 16px;">
+                        <svg width="160" height="160" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Code de contrôle d'accès officiel">
+                            <rect width="100" height="100" fill="white"/>
+                            <rect x="5" y="5" width="25" height="25" fill="#003366"/>
+                            <rect x="10" y="10" width="15" height="15" fill="white"/>
+                            <rect x="13" y="13" width="9" height="9" fill="#003366"/>
+                            <rect x="70" y="5" width="25" height="25" fill="#003366"/>
+                            <rect x="75" y="10" width="15" height="15" fill="white"/>
+                            <rect x="78" y="13" width="9" height="9" fill="#003366"/>
+                            <rect x="5" y="70" width="25" height="25" fill="#003366"/>
+                            <rect x="10" y="75" width="15" height="15" fill="white"/>
+                            <rect x="13" y="78" width="9" height="9" fill="#003366"/>
+                            <rect x="35" y="10" width="10" height="10" fill="#003366"/>
+                            <rect x="50" y="20" width="12" height="8" fill="#003366"/>
+                            <rect x="35" y="35" width="30" height="30" fill="#003366"/>
+                            <rect x="42" y="42" width="16" height="16" fill="white"/>
+                            <rect x="46" y="46" width="8" height="8" fill="#003366"/>
+                            <rect x="70" y="40" width="8" height="15" fill="#003366"/>
+                            <rect x="80" y="60" width="15" height="15" fill="#003366"/>
+                            <rect x="35" y="75" width="15" height="10" fill="#003366"/>
+                            <rect x="55" y="70" width="18" height="12" fill="#003366"/>
+                        </svg>
+                        <div style="font-family: monospace; font-size: 0.95rem; font-weight: 800; color: #1e3a8a; margin-top: 8px;">
+                            PASS-@(_billetSelectionne.JetonAnnulation.Length >= 8 ? _billetSelectionne.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK")
                         </div>
+                    </div>
 
-                        <div class="text-start bg-light p-3 rounded-3 small">
-                            <div class="mb-1"><strong><i class="bi bi-person me-1"></i>Titulaire :</strong> @_donnees?.NomComplet</div>
-                            <div class="mb-1"><strong><i class="bi bi-calendar-check me-1"></i>Séance :</strong> @_billetSelectionne.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</div>
-                            <div class="mb-0"><strong><i class="bi bi-geo-alt me-1"></i>Lieu :</strong> @_billetSelectionne.Lieu</div>
-                        </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: left; font-size: 0.86rem; color: #334155;">
+                        <div style="margin-bottom: 4px;"><strong>Titulaire :</strong> @_donnees?.NomComplet</div>
+                        <div style="margin-bottom: 4px;"><strong>Date & heure :</strong> @_billetSelectionne.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</div>
+                        <div><strong>Lieu de l'activité :</strong> @_billetSelectionne.Lieu</div>
                     </div>
-                    <div class="modal-footer border-0 bg-light py-2 px-4 justify-content-between">
-                        <small class="text-muted"><i class="bi bi-shield-check me-1"></i>Contrôle sécurisé sans profilage (Loi 25)</small>
-                        <button type="button" class="btn btn-secondary btn-sm" @onclick="FermerBillet">Fermer</button>
-                    </div>
+                </div>
+                <div class="portal-modal-footer">
+                    <span style="font-size: 0.78rem; color: #64748b; margin-right: auto;">
+                        <i class="bi bi-shield-lock-fill me-1"></i>Sans géolocalisation ni profilage (Loi 25)
+                    </span>
+                    <button type="button" class="portal-btn-primary-action" style="padding: 8px 18px; font-size: 0.85rem;" @onclick="FermerBillet">Fermer</button>
                 </div>
             </div>
         </div>
     }
 
+    <!-- MODALE ÉVALUATION CITOYENNE (AJOUT NO 39) -->
     @if (_sondageSelectionne != null)
     {
-        <!-- MODALE SONDAGE ET ÉVALUATION POSTACTIVITÉ (AJOUT NO 39) -->
-        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 9999;" role="dialog" aria-modal="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
-                    <div class="modal-header bg-warning-subtle text-dark border-0 py-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-star-fill text-warning fs-4"></i>
-                            <h5 class="modal-title h6 mb-0 fw-bold">Évaluation citoyenne — Ville de Trois-Rivières</h5>
-                        </div>
-                        <button type="button" class="btn-close" aria-label="Fermer" @onclick="FermerSondage"></button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <h5 class="fw-bold mb-1 text-dark">@_sondageSelectionne.TitreActivite</h5>
-                        <p class="text-muted small mb-3">Séance du @_sondageSelectionne.DateHeure.ToString("d MMMM yyyy") · @_sondageSelectionne.Lieu</p>
+        <div class="portal-modal-overlay" role="dialog" aria-modal="true" @onclick="FermerSondage">
+            <div class="portal-modal-window" @onclick:stopPropagation>
+                <div class="portal-modal-header header-warning">
+                    <h3 class="portal-modal-title">
+                        <i class="bi bi-star-fill"></i>
+                        <span>Évaluation postactivité — Ville de Trois-Rivières</span>
+                    </h3>
+                    <button type="button" class="portal-modal-close" @onclick="FermerSondage" aria-label="Fermer">✕</button>
+                </div>
+                <div class="portal-modal-body">
+                    <h4 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 4px 0; color: #0f172a;">@_sondageSelectionne.TitreActivite</h4>
+                    <p style="color: #64748b; font-size: 0.86rem; margin: 0 0 18px 0;">Séance du @_sondageSelectionne.DateHeure.ToString("d MMMM yyyy") · @_sondageSelectionne.Lieu</p>
 
-                        <!-- Note étoiles -->
-                        <div class="mb-3 text-center">
-                            <label class="form-label d-block fw-bold small text-uppercase text-muted mb-2">Votre appréciation générale</label>
-                            <div class="d-inline-flex gap-2 p-2 rounded-3 bg-light border">
-                                @for (int i = 1; i <= 5; i++)
-                                {
-                                    int note = i;
-                                    <button type="button" class="btn btn-link p-1 text-decoration-none border-0" 
-                                            @onclick="() => _noteSondage = note"
-                                            title="@note étoile@(note > 1 ? "s" : "") sur 5">
-                                        <i class="bi @(note <= _noteSondage ? "bi-star-fill text-warning" : "bi-star text-muted") fs-3"></i>
-                                    </button>
-                                }
-                            </div>
-                            <div class="mt-1 small fw-bold text-primary">
-                                @(_noteSondage switch {
-                                    1 => "Très insatisfait",
-                                    2 => "Insatisfait",
-                                    3 => "Satisfaisant",
-                                    4 => "Très satisfaisant",
-                                    5 => "Excellente activité !",
-                                    _ => ""
-                                })
-                            </div>
+                    <!-- Étoiles de notation -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">Votre appréciation globale</div>
+                        <div style="display: inline-flex; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 6px 14px;">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                int note = i;
+                                <button type="button" style="background: none; border: none; cursor: pointer; padding: 4px;" @onclick="() => _noteSondage = note" title="@note étoile@(note > 1 ? "s" : "") sur 5">
+                                    <i class="bi @(note <= _noteSondage ? "bi-star-fill text-warning" : "bi-star text-muted")" style="font-size: 1.8rem;"></i>
+                                </button>
+                            }
                         </div>
-
-                        <!-- Critères d'appréciation -->
-                        <div class="mb-3">
-                            <label class="form-label fw-bold small text-muted text-uppercase mb-2">Points forts observés</label>
-                            <div class="d-flex flex-wrap gap-2">
-                                <span class="badge @(_criteresSelectionnes.Contains("Organisation") ? "bg-primary text-white" : "bg-light text-dark border")" 
-                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Organisation")'>
-                                    <i class="bi @(_criteresSelectionnes.Contains("Organisation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accueil & organisation
-                                </span>
-                                <span class="badge @(_criteresSelectionnes.Contains("Lieu") ? "bg-primary text-white" : "bg-light text-dark border")" 
-                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Lieu")'>
-                                    <i class="bi @(_criteresSelectionnes.Contains("Lieu") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Qualité du lieu / salle
-                                </span>
-                                <span class="badge @(_criteresSelectionnes.Contains("Accessibilite") ? "bg-primary text-white" : "bg-light text-dark border")" 
-                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Accessibilite")'>
-                                    <i class="bi @(_criteresSelectionnes.Contains("Accessibilite") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accessibilité (PMR/LSQ)
-                                </span>
-                                <span class="badge @(_criteresSelectionnes.Contains("Recommandation") ? "bg-primary text-white" : "bg-light text-dark border")" 
-                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Recommandation")'>
-                                    <i class="bi @(_criteresSelectionnes.Contains("Recommandation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>À renouveler
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Commentaire libre -->
-                        <div class="mb-3">
-                            <label for="commentaire-sondage" class="form-label fw-bold small text-muted text-uppercase mb-1">Commentaires ou suggestions d'amélioration</label>
-                            <textarea id="commentaire-sondage" class="form-control" rows="3" 
-                                      @bind="_commentaireSondage" 
-                                      placeholder="Partagez vos impressions avec les équipes de la Ville de Trois-Rivières..." 
-                                      maxlength="300"></textarea>
-                            <div class="text-end small text-muted mt-1">@_commentaireSondage.Length / 300 car.</div>
+                        <div style="font-size: 0.9rem; font-weight: 800; color: #d97706; margin-top: 6px;">
+                            @(_noteSondage switch {
+                                1 => "Très insatisfait",
+                                2 => "Insatisfait",
+                                3 => "Satisfaisant",
+                                4 => "Très satisfaisant",
+                                5 => "Excellente activité !",
+                                _ => ""
+                            })
                         </div>
                     </div>
-                    <div class="modal-footer border-0 bg-light py-2 px-4 justify-content-between">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="FermerSondage">Annuler</button>
-                        <button type="button" class="btn btn-warning btn-sm fw-bold px-3" @onclick="SoumettreSondage">
-                            <i class="bi bi-send-check-fill me-1"></i>Transmettre mon avis
-                        </button>
+
+                    <!-- Critères d'appréciation -->
+                    <div style="margin-bottom: 18px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">Points forts remarqués</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            <span class="portal-badge-org @(_criteresSelectionnes.Contains("Organisation") ? "portal-badge-status-ok" : "")" 
+                                  style="cursor: pointer; padding: 6px 12px; font-size: 0.82rem; border-radius: 20px;" 
+                                  @onclick='() => BasculerCritere("Organisation")'>
+                                <i class="bi @(_criteresSelectionnes.Contains("Organisation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accueil & organisation
+                            </span>
+                            <span class="portal-badge-org @(_criteresSelectionnes.Contains("Lieu") ? "portal-badge-status-ok" : "")" 
+                                  style="cursor: pointer; padding: 6px 12px; font-size: 0.82rem; border-radius: 20px;" 
+                                  @onclick='() => BasculerCritere("Lieu")'>
+                                <i class="bi @(_criteresSelectionnes.Contains("Lieu") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Qualité du lieu / salle
+                            </span>
+                            <span class="portal-badge-org @(_criteresSelectionnes.Contains("Accessibilite") ? "portal-badge-status-ok" : "")" 
+                                  style="cursor: pointer; padding: 6px 12px; font-size: 0.82rem; border-radius: 20px;" 
+                                  @onclick='() => BasculerCritere("Accessibilite")'>
+                                <i class="bi @(_criteresSelectionnes.Contains("Accessibilite") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accessibilité universelle
+                            </span>
+                            <span class="portal-badge-org @(_criteresSelectionnes.Contains("Recommandation") ? "portal-badge-status-ok" : "")" 
+                                  style="cursor: pointer; padding: 6px 12px; font-size: 0.82rem; border-radius: 20px;" 
+                                  @onclick='() => BasculerCritere("Recommandation")'>
+                                <i class="bi @(_criteresSelectionnes.Contains("Recommandation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>À renouveler
+                            </span>
+                        </div>
                     </div>
+
+                    <!-- Commentaire -->
+                    <div>
+                        <label for="commentaire-sondage" style="display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">Vos remarques ou suggestions</label>
+                        <textarea id="commentaire-sondage" 
+                                  class="portal-input-field" 
+                                  style="padding: 10px 14px; min-height: 80px; resize: vertical;" 
+                                  rows="3" 
+                                  @bind="_commentaireSondage" 
+                                  placeholder="Partagez vos impressions avec les équipes de la Ville de Trois-Rivières..." 
+                                  maxlength="300"></textarea>
+                        <div style="text-align: right; font-size: 0.78rem; color: #94a3b8; margin-top: 4px;">@_commentaireSondage.Length / 300 caractères</div>
+                    </div>
+                </div>
+                <div class="portal-modal-footer">
+                    <button type="button" class="btn-portal-action btn-rappel" @onclick="FermerSondage">Annuler</button>
+                    <button type="button" class="portal-btn-primary-action" style="padding: 10px 20px;" @onclick="SoumettreSondage">
+                        <i class="bi bi-send-check-fill"></i>
+                        <span>Transmettre mon avis</span>
+                    </button>
                 </div>
             </div>
         </div>

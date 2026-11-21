@@ -487,6 +487,25 @@ public class ActiviteService
         _context.Inscriptions.Add(inscription);
         _context.SaveChanges();
 
+        // Envoi asynchrone du courriel de confirmation d'inscription en liste d'attente
+        if (_emailService != null)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _emailService.EnvoyerConfirmationListeAttenteAsync(
+                        citoyen.Courriel,
+                        citoyen.Prenom,
+                        citoyen.Nom,
+                        activite?.Titre ?? "Activité municipale",
+                        position,
+                        $"/desinscription/{inscription.JetonAnnulation}");
+                }
+                catch { }
+            });
+        }
+
         return (position, inscription);
     }
 

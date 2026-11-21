@@ -732,6 +732,24 @@ public class InscriptionsController : ControllerBase
         _context.Inscriptions.Add(inscription);
         await _context.SaveChangesAsync();
 
+        if (_emailService != null)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _emailService.EnvoyerConfirmationListeAttenteAsync(
+                        citoyen.Courriel,
+                        citoyen.Prenom,
+                        citoyen.Nom,
+                        activite.Titre,
+                        position,
+                        $"/desinscription/{inscription.JetonAnnulation}");
+                }
+                catch { }
+            });
+        }
+
         var response = new ReponseListeAttenteDto
         {
             InscriptionId = inscription.Id,

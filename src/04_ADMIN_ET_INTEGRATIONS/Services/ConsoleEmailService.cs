@@ -77,4 +77,27 @@ public class ConsoleEmailService : IEmailService
 
         return Task.CompletedTask;
     }
+
+    public Task EnvoyerConfirmationListeAttenteAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        int position,
+        string? lienAnnulation = null)
+    {
+        _logger.LogInformation("=================================================");
+        _logger.LogInformation("⏳ [CONFIRMATION LISTE D'ATTENTE - VILLE DE TROIS-RIVIÈRES]");
+        _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
+        _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("Position FIFO: Rang #{Position} sur la liste d'attente", position);
+        _logger.LogInformation("Message      : Bonjour {Prenom} {Nom}, vous êtes officiellement sur la liste d'attente en position #{Position}. Vous serez automatiquement promu(e) et avisé(e) par courriel dès qu'une place se libère.", prenom, nom, position);
+        if (!string.IsNullOrWhiteSpace(lienAnnulation))
+        {
+            _logger.LogInformation("Désinscription: Pour vous retirer de la file : {LienAnnulation}", lienAnnulation);
+        }
+        _logger.LogInformation("=================================================");
+
+        return Task.CompletedTask;
+    }
 }
