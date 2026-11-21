@@ -64,6 +64,22 @@ window.sessionStateStorage = {
 
             }
 
+            if (key === 'v3r_cookies_consent') {
+
+                if (document.documentElement) {
+
+                    document.documentElement.classList.add('v3r-cookies-accepted');
+
+                }
+
+                if (document.body) {
+
+                    document.body.classList.add('v3r-cookies-accepted');
+
+                }
+
+            }
+
         } catch (e) { }
 
     },
@@ -83,6 +99,22 @@ window.sessionStateStorage = {
             if (document.body) {
 
                 document.body.classList.toggle('dark-theme', isDark);
+
+            }
+
+            if (localStorage.getItem('v3r_cookies_consent')) {
+
+                if (document.documentElement) {
+
+                    document.documentElement.classList.add('v3r-cookies-accepted');
+
+                }
+
+                if (document.body) {
+
+                    document.body.classList.add('v3r-cookies-accepted');
+
+                }
 
             }
 

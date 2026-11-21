@@ -37,6 +37,10 @@
                     document.documentElement.classList.add('high-contrast-theme');
                     if (document.body) { document.body.classList.add('high-contrast-theme'); }
                 }
+                if (localStorage.getItem('v3r_cookies_consent')) {
+                    document.documentElement.classList.add('v3r-cookies-accepted');
+                    if (document.body) { document.body.classList.add('v3r-cookies-accepted'); }
+                }
 
                 localStorage.removeItem('v3r_taille_police');
 

@@ -7950,6 +7950,10 @@ li.activity-grid-item > article.carte {
 
    ========================================================================== */
 
+html.v3r-cookies-accepted .cookie-consent-overlay:not(.mode-manuel-ouvert) {
+    display: none !important;
+}
+
 .cookie-consent-overlay {
 
     position: fixed !important;

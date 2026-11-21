@@ -101,6 +101,11 @@ public class SessionStateService
             if (!string.IsNullOrEmpty(savedCookies))
             {
                 ConsentementCookies = savedCookies;
+                try
+                {
+                    await js.InvokeVoidAsync("eval", "document.documentElement.classList.add('v3r-cookies-accepted')");
+                }
+                catch { }
             }
 
             OnChange?.Invoke();
@@ -282,6 +287,7 @@ public class SessionStateService
             try
             {
                 await js.InvokeVoidAsync("sessionStateStorage.set", "v3r_cookies_consent", choix);
+                await js.InvokeVoidAsync("eval", "document.documentElement.classList.add('v3r-cookies-accepted')");
             }
             catch { }
         }

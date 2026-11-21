@@ -1,10 +1,11 @@
 @using EngagementCitoyen.Web.Services
 @inject SessionStateService SessionState
 @inject IJSRuntime JSRuntime
+@implements IDisposable
 
 @if (DoitAfficher)
 {
-    <aside class="cookie-consent-overlay @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "")"
+    <aside class="cookie-consent-overlay @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "") @(SessionState.AfficherGestionnaireCookies ? "mode-manuel-ouvert" : "")"
            role="dialog"
            aria-modal="false"
            aria-labelledby="cookie-banner-title"
@@ -120,6 +121,38 @@
 
     private bool DoitAfficher =>
         SessionState.ConsentementCookies == null || SessionState.AfficherGestionnaireCookies;
+
+    protected override void OnInitialized()
+    {
+        SessionState.OnChange += OnSessionStateChange;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && SessionState.ConsentementCookies == null)
+        {
+            try
+            {
+                var savedConsent = await JSRuntime.InvokeAsync<string?>("sessionStateStorage.get", "v3r_cookies_consent");
+                if (!string.IsNullOrEmpty(savedConsent))
+                {
+                    SessionState.ConsentementCookies = savedConsent;
+                    StateHasChanged();
+                }
+            }
+            catch { }
+        }
+    }
+
+    private void OnSessionStateChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= OnSessionStateChange;
+    }
 
     private async Task AccepterTout()
     {

@@ -111,5 +111,38 @@ public class SessionStateServiceTests
         Assert.True(declenche);
         Assert.Equal("grand", service.TaillePolice);
     }
+
+    [Fact]
+    public async Task EnregistrerConsentementCookies_MetAJourEtatEtDeclencheOnChange()
+    {
+        var service = new SessionStateService();
+        bool declenche = false;
+        service.OnChange += () => declenche = true;
+
+        Assert.Null(service.ConsentementCookies);
+        Assert.False(service.AfficherGestionnaireCookies);
+
+        await service.EnregistrerConsentementCookiesAsync("tous");
+
+        Assert.True(declenche);
+        Assert.Equal("tous", service.ConsentementCookies);
+        Assert.False(service.AfficherGestionnaireCookies);
+    }
+
+    [Fact]
+    public void GestionnaireCookies_OuvrirEtFermer_ModifieEtatEtDeclencheOnChange()
+    {
+        var service = new SessionStateService();
+        int compteDeclenche = 0;
+        service.OnChange += () => compteDeclenche++;
+
+        service.OuvrirGestionnaireCookies();
+        Assert.True(service.AfficherGestionnaireCookies);
+        Assert.Equal(1, compteDeclenche);
+
+        service.FermerGestionnaireCookies();
+        Assert.False(service.AfficherGestionnaireCookies);
+        Assert.Equal(2, compteDeclenche);
+    }
 }
 
