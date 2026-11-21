@@ -8,8 +8,8 @@ using EngagementCitoyen.Web.Models;
 namespace EngagementCitoyen.Web.Services;
 
 /// <summary>
-/// Moteur de mémoire vectorielle locale (TF-IDF et Similarité Cosinus)
-/// Traite les requêtes citoyennes en langage naturel sans dépendance cloud externe (Conformité Loi 25).
+/// Moteur de mémoire vectorielle locale et analyse prédictive des intentions citoyennes (TF-IDF, Cosinus, NLP temporel).
+/// Traite les requêtes contextuelles et anaphoriques en langage naturel 100% en local (Conformité Loi 25).
 /// </summary>
 public class MoteurRechercheVectoriel
 {
@@ -20,11 +20,12 @@ public class MoteurRechercheVectoriel
         "son", "sa", "ses", "notre", "nos", "votre", "vos", "leur", "leurs", "qui", "que", "quoi", "dont",
         "ou", "quand", "comment", "pourquoi", "quel", "quelle", "quels", "quelles", "est", "sont", "a", "ont",
         "fait", "faire", "cherche", "veux", "voudrais", "aimerais", "trouver", "avoir", "etre", "y", "il", "elle",
-        "on", "nous", "vous", "ils", "elles", "au", "aux", "as", "the", "an", "and", "in", "for",
-        // Mots de cadrage conversationnel qui ne qualifient pas une activité
+        "on", "nous", "vous", "ils", "elles", "au", "aux", "as", "the", "an", "and", "in", "for", "of", "to",
+        // Mots de cadrage conversationnel
         "activite", "activites", "prevu", "prevus", "prevue", "prevues", "programme", "programmation",
         "evenement", "evenements", "sortie", "sorties", "disponible", "disponibles", "bonjour", "salut",
-        "allo", "merci", "sil", "te", "plait", "svp", "activity", "activities", "event", "events"
+        "allo", "merci", "sil", "te", "plait", "svp", "dis", "moi", "genre", "donne", "trouve",
+        "activity", "activities", "event", "events"
     };
 
     public class DocumentVectorise
@@ -47,6 +48,7 @@ public class MoteurRechercheVectoriel
         public List<ActiviteAffichage> Activites { get; set; } = new();
         public bool AucuneActiviteTrouvee { get; set; }
         public string IntentionDetectee { get; set; } = string.Empty;
+        public string? PeriodeDetectee { get; set; }
     }
 
     /// <summary>
@@ -116,7 +118,7 @@ public class MoteurRechercheVectoriel
     }
 
     /// <summary>
-    /// Recherche sémantique vectorielle avec compréhension des intentions et calcul de similarité cosinus.
+    /// Recherche sémantique vectorielle avec analyse prédictive des intentions, gestion multi-tours et temporalité avancée.
     /// </summary>
     public static ResultatRechercheVectorielle Rechercher(string requeteUtilisateur, IEnumerable<ActiviteAffichage> toutesActivites, bool estAnglais)
     {
@@ -145,14 +147,14 @@ public class MoteurRechercheVectoriel
             resultat.MessageReponse = estAnglais
                 ? "<strong>Hello!</strong> It is a pleasure to assist you. I am the City of Trois-Rivières Virtual Citizen Assistant.<br/><br/>" +
                   "How can I help you today? Feel free to ask me:<br/>" +
-                  "• <strong>Activities scheduled for this weekend</strong> or this week<br/>" +
+                  "• <strong>Activities scheduled for this weekend</strong> or <strong>next month</strong><br/>" +
                   "• <strong>Free events</strong> or activities for the whole <strong>family</strong><br/>" +
                   "• How to <strong>register</strong> for an activity<br/>" +
                   "• How your personal data is protected (<strong>Quebec Law 25</strong>)<br/><br/>" +
                   "What would you like to explore?"
                 : "<strong>Bonjour !</strong> C'est un réel plaisir de vous accompagner. Je suis l'assistant citoyen virtuel de la Ville de Trois-Rivières.<br/><br/>" +
                   "Que souhaitez-vous découvrir aujourd'hui ? Vous pouvez par exemple me demander :<br/>" +
-                  "• Les <strong>activités prévues pour ce week-end</strong> ou cette semaine<br/>" +
+                  "• Les <strong>activités pour ce week-end</strong> ou <strong>le mois prochain</strong><br/>" +
                   "• Les événements <strong>100% gratuits</strong> ou pour toute la <strong>famille</strong><br/>" +
                   "• Comment <strong>s'inscrire</strong> ou vérifier les places disponibles<br/>" +
                   "• Notre politique de protection des données (<strong>Loi 25 québécoise</strong>)<br/><br/>" +
@@ -178,8 +180,11 @@ public class MoteurRechercheVectoriel
 
         string salutationPrefix = aSalutation ? (estAnglais ? "Hello! " : "Bonjour ! ") : "";
 
-        // 1. Questions administratives ou légales courantes (FAQ)
-        if (qNorm.Contains("loi 25") || qNorm.Contains("confidentialite") || qNorm.Contains("donnees") || qNorm.Contains("privacy"))
+        // 1. Prétraitement anaphorique / Nettoyage des connecteurs de suivi ("et pour", "et le", "qu'en est-il de")
+        string qNettoyee = NettoyerConnecteursConversationnels(qNorm);
+
+        // 2. Questions administratives ou légales courantes (FAQ)
+        if (qNettoyee.Contains("loi 25") || qNettoyee.Contains("confidentialite") || qNettoyee.Contains("donnees") || qNettoyee.Contains("privacy"))
         {
             resultat.IntentionDetectee = "loi25";
             resultat.MessageReponse = salutationPrefix + (estAnglais
@@ -196,7 +201,7 @@ public class MoteurRechercheVectoriel
             return resultat;
         }
 
-        if (qNorm.Contains("comment s inscrire") || qNorm.Contains("comment inscrire") || qNorm.Contains("procedure") || qNorm.Contains("how to register"))
+        if (qNettoyee.Contains("comment s inscrire") || qNettoyee.Contains("comment inscrire") || qNettoyee.Contains("procedure") || qNettoyee.Contains("how to register"))
         {
             resultat.IntentionDetectee = "aide_inscription";
             resultat.MessageReponse = salutationPrefix + (estAnglais
@@ -213,7 +218,7 @@ public class MoteurRechercheVectoriel
             return resultat;
         }
 
-        if (qNorm.Contains("311") || qNorm.Contains("contact") || qNorm.Contains("hotel de ville") || qNorm.Contains("telephone") || qNorm.Contains("city hall"))
+        if (qNettoyee.Contains("311") || qNettoyee.Contains("contact") || qNettoyee.Contains("hotel de ville") || qNettoyee.Contains("telephone") || qNettoyee.Contains("city hall"))
         {
             resultat.IntentionDetectee = "contact";
             resultat.MessageReponse = salutationPrefix + (estAnglais
@@ -228,7 +233,7 @@ public class MoteurRechercheVectoriel
             return resultat;
         }
 
-        // 2. Vectorisation de la base d'activités
+        // 3. Vectorisation de la base d'activités
         var docs = VectoriserActivites(toutesActivites);
         if (!docs.Any())
         {
@@ -239,64 +244,24 @@ public class MoteurRechercheVectoriel
             return resultat;
         }
 
-        // 3. Détection d'intentions de filtrage strict (Dates, Gratuité, Famille, Sports, etc.)
-        bool filtreWeekend = qNorm.Contains("weekend") || qNorm.Contains("week end") || qNorm.Contains("fin de semaine") || qNorm.Contains("samedi") || qNorm.Contains("dimanche");
-        bool filtreAujourdhui = qNorm.Contains("aujourdhui") || qNorm.Contains("aujourd hui") || qNorm.Contains("ce soir") || qNorm.Contains("cet apres midi") || qNorm.Contains("today");
-        bool filtreDemain = qNorm.Contains("demain") || qNorm.Contains("tomorrow");
-        bool filtreSemaine = qNorm.Contains("cette semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours");
-        bool filtreMois = qNorm.Contains("ce mois") || qNorm.Contains("this month");
-
-        bool filtreGratuit = qNorm.Contains("gratuit") || qNorm.Contains("libre") || qNorm.Contains("sans frais") || qNorm.Contains("free");
-        bool filtreFamille = qNorm.Contains("famille") || qNorm.Contains("enfant") || qNorm.Contains("jeunesse") || qNorm.Contains("kid");
-        bool filtreSport = qNorm.Contains("sport") || qNorm.Contains("velo") || qNorm.Contains("marche") || qNorm.Contains("course") || qNorm.Contains("plein air");
-        bool filtreCulture = qNorm.Contains("culture") || qNorm.Contains("theatre") || qNorm.Contains("musique") || qNorm.Contains("concert") || qNorm.Contains("bibliotheque");
-
+        // 4. Analyse Prédictive Temporelle (Parseur Temporel Avancé)
         DateTime now = DateTime.UtcNow.Date;
-        DateTime? dateDebutFiltre = null;
-        DateTime? dateFinFiltre = null;
+        var infoTemporelle = AnalyserTemporalite(qNettoyee, now);
 
-        if (filtreWeekend)
-        {
-            if (now.DayOfWeek == DayOfWeek.Saturday)
-            {
-                dateDebutFiltre = now.AddDays(-1);
-                dateFinFiltre = now.AddDays(1);
-            }
-            else if (now.DayOfWeek == DayOfWeek.Sunday)
-            {
-                dateDebutFiltre = now.AddDays(-2);
-                dateFinFiltre = now;
-            }
-            else
-            {
-                int daysUntilFriday = ((int)DayOfWeek.Friday - (int)now.DayOfWeek + 7) % 7;
-                dateDebutFiltre = now.AddDays(daysUntilFriday);
-                dateFinFiltre = dateDebutFiltre.Value.AddDays(2);
-            }
-        }
-        else if (filtreAujourdhui)
-        {
-            dateDebutFiltre = now;
-            dateFinFiltre = now;
-        }
-        else if (filtreDemain)
-        {
-            dateDebutFiltre = now.AddDays(1);
-            dateFinFiltre = now.AddDays(1);
-        }
-        else if (filtreSemaine)
-        {
-            dateDebutFiltre = now;
-            dateFinFiltre = now.AddDays(7);
-        }
-        else if (filtreMois)
-        {
-            dateDebutFiltre = now;
-            dateFinFiltre = now.AddDays(30);
-        }
+        DateTime? dateDebutFiltre = infoTemporelle.DateDebut;
+        DateTime? dateFinFiltre = infoTemporelle.DateFin;
+        string? libellePeriode = estAnglais ? infoTemporelle.LibelleEn : infoTemporelle.LibelleFr;
+        resultat.PeriodeDetectee = libellePeriode;
 
-        // 4. Vectorisation de la requête citoyenne
-        var termesRequete = ExtraireTermes(qBrute);
+        // 5. Détection prédictive d'attributs thématiques
+        bool filtreGratuit = qNettoyee.Contains("gratuit") || qNettoyee.Contains("libre") || qNettoyee.Contains("sans frais") || qNettoyee.Contains("free");
+        bool filtreFamille = qNettoyee.Contains("famille") || qNettoyee.Contains("enfant") || qNettoyee.Contains("jeunesse") || qNettoyee.Contains("kid");
+        bool filtreSport = qNettoyee.Contains("sport") || qNettoyee.Contains("velo") || qNettoyee.Contains("marche") || qNettoyee.Contains("course") || qNettoyee.Contains("plein air") || qNettoyee.Contains("kayak") || qNettoyee.Contains("canot") || qNettoyee.Contains("echecs");
+        bool filtreCulture = qNettoyee.Contains("culture") || qNettoyee.Contains("theatre") || qNettoyee.Contains("musique") || qNettoyee.Contains("concert") || qNettoyee.Contains("bibliotheque") || qNettoyee.Contains("poterie") || qNettoyee.Contains("art");
+        bool filtrePopulaire = qNettoyee.Contains("populaire") || qNettoyee.Contains("tendance") || qNettoyee.Contains("succes") || qNettoyee.Contains("top") || qNettoyee.Contains("les plus");
+
+        // 6. Vectorisation des termes signifiants de la requête
+        var termesRequete = ExtraireTermes(qNettoyee);
         var vecteurRequete = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var terme in termesRequete)
         {
@@ -305,12 +270,12 @@ public class MoteurRechercheVectoriel
 
         double normeRequete = Math.Sqrt(vecteurRequete.Values.Sum(v => v * v));
 
-        // 5. Calcul de similarité cosinus avec bonus sémantique
+        // 7. Calcul de similarité cosinus avec bonus prédictif
         var scores = new List<(DocumentVectorise Doc, double Score)>();
 
         foreach (var doc in docs)
         {
-            // Application du filtre strict temporel si demandé
+            // Application du filtre temporel strict si demandé
             if (dateDebutFiltre.HasValue && dateFinFiltre.HasValue)
             {
                 bool chevauche = doc.DateDebut.Date <= dateFinFiltre.Value && doc.DateFin.Date >= dateDebutFiltre.Value;
@@ -337,23 +302,25 @@ public class MoteurRechercheVectoriel
                 ? (produitScalaire / (normeRequete * doc.Norme))
                 : 0.0;
 
-            // Bonus de pertinence selon les attributs demandés
-            if (filtreGratuit && doc.EstGratuit) similariteCosinus += 0.35;
-            if (filtreFamille && doc.EstFamille) similariteCosinus += 0.35;
-            if (filtreSport && doc.EstSport) similariteCosinus += 0.35;
-            if (filtreCulture && doc.EstCulture) similariteCosinus += 0.35;
-            if (similariteCosinus > 0 && !doc.EstComplet) similariteCosinus += 0.10; // Prioriser celles avec places si pertinente
+            // Bonus de pertinence prédictive selon les attributs
+            if (filtreGratuit && doc.EstGratuit) similariteCosinus += 0.40;
+            if (filtreFamille && doc.EstFamille) similariteCosinus += 0.40;
+            if (filtreSport && doc.EstSport) similariteCosinus += 0.40;
+            if (filtreCulture && doc.EstCulture) similariteCosinus += 0.40;
+            if (filtrePopulaire) similariteCosinus += Math.Min(0.50, doc.Activite.InscriptionsCount * 0.02);
+
+            if (similariteCosinus > 0 && !doc.EstComplet) similariteCosinus += 0.10; // Priorité aux places disponibles
 
             // Si filtre temporel actif et que l'activité est dans la période
             if (dateDebutFiltre.HasValue)
             {
-                similariteCosinus += 0.50; // Forte valorisation temporelle
+                similariteCosinus += 0.60; // Forte valorisation temporelle
             }
 
             scores.Add((doc, similariteCosinus));
         }
 
-        // 6. Sélection des meilleurs résultats
+        // 8. Sélection des meilleurs résultats
         var meilleurs = scores
             .Where(s => s.Score > 0.08 || (dateDebutFiltre.HasValue && s.Score > 0))
             .OrderByDescending(s => s.Score)
@@ -361,30 +328,49 @@ public class MoteurRechercheVectoriel
             .Select(s => s.Doc.Activite)
             .ToList();
 
-        // 7. Construction de la réponse humaine
+        // 9. Construction de la réponse intelligente (style Gemini)
         if (meilleurs.Any())
         {
             resultat.Activites = meilleurs;
-            if (filtreWeekend)
+
+            if (!string.IsNullOrEmpty(libellePeriode))
             {
+                resultat.IntentionDetectee = "temporelle";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
-                    ? $"Here are the activities scheduled for this weekend in Trois-Rivières ({meilleurs.Count} found):"
-                    : $"Voici les activités programmées pour ce week-end à Trois-Rivières ({meilleurs.Count} trouvée(s)) :");
+                    ? $"For <strong>{libellePeriode}</strong>, here are scheduled activities in Trois-Rivières ({meilleurs.Count} found):"
+                    : $"Pour <strong>{libellePeriode}</strong>, voici les activités au programme à Trois-Rivières ({meilleurs.Count} trouvée(s)) :");
             }
             else if (filtreGratuit)
             {
+                resultat.IntentionDetectee = "gratuit";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
-                    ? "Here are free activities available for you to attend:"
-                    : "Voici les activités gratuites et accessibles à Trois-Rivières :");
+                    ? "Here are free activities available for you to attend in Trois-Rivières:"
+                    : "Voici les activités 100% gratuites et accessibles à Trois-Rivières :");
             }
             else if (filtreFamille)
             {
+                resultat.IntentionDetectee = "famille";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
-                    ? "Here are the top family-friendly activities for kids and parents:"
+                    ? "Here are top family-friendly activities for children and parents:"
                     : "Voici les activités idéales pour toute la famille et les enfants :");
+            }
+            else if (filtreSport)
+            {
+                resultat.IntentionDetectee = "sport";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? "Here are the top sports and outdoor activities:"
+                    : "Voici nos activités sportives et de plein air recommandées :");
+            }
+            else if (filtrePopulaire)
+            {
+                resultat.IntentionDetectee = "populaire";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? "Here are our most popular activities with high citizen participation:"
+                    : "Voici les activités les plus populaires avec le plus fort engouement citoyen :");
             }
             else
             {
+                resultat.IntentionDetectee = "recherche_vectorielle";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? $"Based on your inquiry, here are the most relevant activities ({meilleurs.Count} matched):"
                     : $"D'après votre demande, voici les activités les plus pertinentes ({meilleurs.Count} trouvée(s)) :");
@@ -392,18 +378,20 @@ public class MoteurRechercheVectoriel
         }
         else
         {
-            // AUCUNE ACTIVITÉ TROUVÉE : Dire clairement ce qui manque
+            // AUCUNE ACTIVITÉ TROUVÉE DANS LA PÉRIODE OU POUR CE THÈME
             resultat.AucuneActiviteTrouvee = true;
 
-            if (filtreWeekend)
+            if (!string.IsNullOrEmpty(libellePeriode))
             {
+                resultat.IntentionDetectee = "temporelle_vide";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
-                    ? "<strong>No activities are scheduled for this weekend</strong> in the municipal calendar. However, here are other upcoming events in the coming days:"
-                    : "<strong>Aucune activité n'est programmée pour ce week-end</strong> dans le calendrier municipal. Voici toutefois les prochains événements à venir très prochainement :");
+                    ? $"<strong>No activities are currently scheduled for {libellePeriode}</strong> in the municipal calendar. The city's official programming is constantly updated. However, here are upcoming activities you can book right now:"
+                    : $"<strong>Aucune activité n'est actuellement répertoriée pour {libellePeriode}</strong> dans le calendrier municipal. La programmation officielle continue d'être enrichie par la Ville. Voici toutefois nos prochains événements à l'affiche :");
                 resultat.Activites = docs.OrderBy(d => d.DateDebut).Take(3).Select(d => d.Activite).ToList();
             }
             else if (filtreGratuit)
             {
+                resultat.IntentionDetectee = "gratuit_vide";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? "No free activities strictly matching your keywords were found. Here are upcoming community activities:"
                     : "Aucune activité gratuite ne correspond exactement à vos mots-clés. Voici nos activités recommandées à l'affiche :");
@@ -411,6 +399,7 @@ public class MoteurRechercheVectoriel
             }
             else
             {
+                resultat.IntentionDetectee = "recherche_vide";
                 resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? $"<strong>No activities matched your search</strong> for « <em>{qBrute}</em> ». Try searching by general themes (<strong>Culture</strong>, <strong>Sports</strong>, <strong>Family</strong>, <strong>Library</strong>) or explore our most popular events below:"
                     : $"<strong>Aucune activité ne correspond à votre recherche</strong> pour « <em>{qBrute}</em> ». Essayez avec des thèmes généraux (<strong>Culture</strong>, <strong>Sports</strong>, <strong>Famille</strong>, <strong>Bibliothèque</strong>) ou découvrez nos activités les plus populaires :");
@@ -419,6 +408,150 @@ public class MoteurRechercheVectoriel
         }
 
         return resultat;
+    }
+
+    /// <summary>
+    /// Parseur prédictif temporel : infère automatiquement les plages de dates réelles à partir du langage naturel
+    /// </summary>
+    public static (bool EstTemporel, DateTime? DateDebut, DateTime? DateFin, string? LibelleFr, string? LibelleEn) AnalyserTemporalite(string qNorm, DateTime now)
+    {
+        // 1. Le mois prochain / Next month
+        if (qNorm.Contains("mois prochain") || qNorm.Contains("prochain mois") || qNorm.Contains("next month"))
+        {
+            var premierJourMoisProchain = new DateTime(now.Year, now.Month, 1).AddMonths(1);
+            var dernierJourMoisProchain = premierJourMoisProchain.AddMonths(1).AddDays(-1);
+            string nomMoisFr = premierJourMoisProchain.ToString("MMMM", new CultureInfo("fr-CA"));
+            string nomMoisEn = premierJourMoisProchain.ToString("MMMM", CultureInfo.InvariantCulture);
+
+            return (true, premierJourMoisProchain, dernierJourMoisProchain, $"le mois prochain ({nomMoisFr})", $"next month ({nomMoisEn})");
+        }
+
+        // 2. Mois spécifiques nommés (ex: décembre, janvier, etc.)
+        var moisFr = new Dictionary<string, int>
+        {
+            { "janvier", 1 }, { "fevrier", 2 }, { "mars", 3 }, { "avril", 4 },
+            { "mai", 5 }, { "juin", 6 }, { "juillet", 7 }, { "aout", 8 },
+            { "septembre", 9 }, { "octobre", 10 }, { "novembre", 11 }, { "decembre", 12 },
+            { "january", 1 }, { "february", 2 }, { "march", 3 }, { "april", 4 },
+            { "june", 6 }, { "july", 7 }, { "august", 8 },
+            { "september", 9 }, { "october", 10 }, { "november", 11 }, { "december", 12 }
+        };
+
+        foreach (var (nomMois, numMois) in moisFr)
+        {
+            if (qNorm.Contains(nomMois))
+            {
+                int anneeCible = (numMois < now.Month && now.Month >= 11) ? now.Year + 1 : now.Year;
+                var deb = new DateTime(anneeCible, numMois, 1);
+                var fin = deb.AddMonths(1).AddDays(-1);
+                string nomAfficheFr = deb.ToString("MMMM yyyy", new CultureInfo("fr-CA"));
+                string nomAfficheEn = deb.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+                return (true, deb, fin, nomAfficheFr, nomAfficheEn);
+            }
+        }
+
+        // 3. Ce mois-ci / This month
+        if (qNorm.Contains("ce mois") || qNorm.Contains("ce mois ci") || qNorm.Contains("durant le mois") || qNorm.Contains("this month"))
+        {
+            var finCeMois = new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month));
+            string nomMois = now.ToString("MMMM", new CultureInfo("fr-CA"));
+            return (true, now, finCeMois, $"ce mois-ci ({nomMois})", $"this month ({now:MMMM})");
+        }
+
+        // 4. Week-end prochain / Next weekend
+        if (qNorm.Contains("weekend prochain") || qNorm.Contains("week end prochain") || qNorm.Contains("prochain weekend") ||
+            qNorm.Contains("prochain week end") || qNorm.Contains("fin de semaine prochaine") || qNorm.Contains("next weekend"))
+        {
+            int deltaVendredi = ((int)DayOfWeek.Friday - (int)now.DayOfWeek + 7) % 7;
+            if (deltaVendredi == 0) deltaVendredi = 7;
+            var deb = now.AddDays(deltaVendredi);
+            var fin = deb.AddDays(2);
+            return (true, deb, fin, "le week-end prochain", "next weekend");
+        }
+
+        // 5. Ce week-end / This weekend
+        if (qNorm.Contains("weekend") || qNorm.Contains("week end") || qNorm.Contains("fin de semaine") ||
+            qNorm.Contains("samedi") || qNorm.Contains("dimanche") || qNorm.Contains("this weekend"))
+        {
+            DateTime deb;
+            DateTime fin;
+            if (now.DayOfWeek == DayOfWeek.Saturday)
+            {
+                deb = now.AddDays(-1);
+                fin = now.AddDays(1);
+            }
+            else if (now.DayOfWeek == DayOfWeek.Sunday)
+            {
+                deb = now.AddDays(-2);
+                fin = now;
+            }
+            else
+            {
+                int daysUntilFriday = ((int)DayOfWeek.Friday - (int)now.DayOfWeek + 7) % 7;
+                deb = now.AddDays(daysUntilFriday);
+                fin = deb.AddDays(2);
+            }
+            return (true, deb, fin, "ce week-end", "this weekend");
+        }
+
+        // 6. La semaine prochaine / Next week
+        if (qNorm.Contains("semaine prochaine") || qNorm.Contains("prochaine semaine") || qNorm.Contains("next week"))
+        {
+            int deltaLundi = ((int)DayOfWeek.Monday - (int)now.DayOfWeek + 7) % 7;
+            if (deltaLundi == 0) deltaLundi = 7;
+            var deb = now.AddDays(deltaLundi);
+            var fin = deb.AddDays(6);
+            return (true, deb, fin, "la semaine prochaine", "next week");
+        }
+
+        // 7. Cette semaine / This week
+        if (qNorm.Contains("cette semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours"))
+        {
+            return (true, now, now.AddDays(7), "cette semaine", "this week");
+        }
+
+        // 8. Aujourd'hui / Today
+        if (qNorm.Contains("aujourdhui") || qNorm.Contains("aujourd hui") || qNorm.Contains("ce soir") || qNorm.Contains("cet apres midi") || qNorm.Contains("today"))
+        {
+            return (true, now, now, "aujourd'hui", "today");
+        }
+
+        // 9. Demain / Tomorrow
+        if (qNorm.Contains("demain") || qNorm.Contains("tomorrow"))
+        {
+            var dem = now.AddDays(1);
+            return (true, dem, dem, "demain", "tomorrow");
+        }
+
+        return (false, null, null, null, null);
+    }
+
+    /// <summary>
+    /// Nettoie les connecteurs de suivi conversationnel (ex: "et pour le mois prochain" -> "le mois prochain")
+    /// </summary>
+    public static string NettoyerConnecteursConversationnels(string qNorm)
+    {
+        var prefixes = new[]
+        {
+            "et pour le ", "et pour la ", "et pour les ", "et pour l ", "et pour ",
+            "et si pour ", "et concernant ", "et au sujet de ", "et quant a ", "et quant au ",
+            "et le ", "et la ", "et les ", "et l ", "et en ",
+            "qu en est il de ", "qu en est il du ", "qu en est il des ", "qu en est il pour ",
+            "qu est ce qu il y a pour ", "qu y a t il pour ", "qu y a t il le ", "qu y a t il en ",
+            "qu avez vous pour ", "avez vous des activites pour ", "y a t il des activites pour ",
+            "dis moi pour ", "dis moi ce qu il y a pour ", "dis moi pour le ", "dis moi ",
+            "parle moi de ", "qu en est il ", "et ", "and for "
+        };
+
+        foreach (var p in prefixes)
+        {
+            if (qNorm.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+            {
+                return qNorm.Substring(p.Length).Trim();
+            }
+        }
+        return qNorm;
     }
 
     private static void AjouterTermes(Dictionary<string, double> dict, string texte, double poids)
@@ -450,7 +583,6 @@ public class MoteurRechercheVectoriel
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             {
-                // Remplacer tirets, apostrophes et ponctuation par un espace pour unifier "week-end" -> "week end", "s'inscrire" -> "s inscrire"
                 if (c is '-' or '\'' or '’' or '_' or '/' or '`' or '.' or '?' or '!' or ',')
                 {
                     sb.Append(' ');

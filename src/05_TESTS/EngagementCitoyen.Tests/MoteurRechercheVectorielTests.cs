@@ -56,8 +56,32 @@ public class MoteurRechercheVectorielTests
                 CapaciteMax = 50,
                 InscriptionsCount = 10,
                 Tags = new List<string> { "Culture", "Bibliothèque", "Gratuit" }
+            },
+            new ActiviteAffichage
+            {
+                Id = 4,
+                Titre = "Atelier Zéro Déchet et Décorations Écologiques",
+                Description = "Création d'emballages écologiques et décorations durables pour le temps des fêtes.",
+                Adresse = "Maison de la culture",
+                Date = new DateTime(aujourdhui.Year, aujourdhui.Month, 1).AddMonths(1).AddDays(5),
+                CapaciteMax = 25,
+                InscriptionsCount = 8,
+                Tags = new List<string> { "Environnement", "Famille", "Gratuit" }
             }
         };
+    }
+
+    [Fact]
+    public void Rechercher_MoisProchain_TrouveActivitesDuMoisProchain()
+    {
+        var activites = CreerJeuDeTest();
+        // Phrase exacte de l'utilisateur dans sa capture : "et pour le mois prochain"
+        var res = MoteurRechercheVectoriel.Rechercher("et pour le mois prochain", activites, estAnglais: false);
+
+        Assert.NotEmpty(res.Activites);
+        Assert.Contains(res.Activites, a => a.Id == 4);
+        Assert.False(res.AucuneActiviteTrouvee);
+        Assert.Contains("le mois prochain", res.MessageReponse);
     }
 
     [Fact]
@@ -95,7 +119,7 @@ public class MoteurRechercheVectorielTests
         Assert.NotEmpty(res.Activites);
         Assert.Contains(res.Activites, a => a.Id == 1);
         Assert.False(res.AucuneActiviteTrouvee);
-        Assert.Contains("activités programmées pour ce week-end", res.MessageReponse);
+        Assert.Contains("ce week-end", res.MessageReponse);
     }
 
     [Fact]
@@ -106,7 +130,7 @@ public class MoteurRechercheVectorielTests
 
         Assert.NotEmpty(res.Activites);
         Assert.StartsWith("Bonjour !", res.MessageReponse);
-        Assert.Contains("activités programmées pour ce week-end", res.MessageReponse);
+        Assert.Contains("ce week-end", res.MessageReponse);
     }
 
     [Fact]
