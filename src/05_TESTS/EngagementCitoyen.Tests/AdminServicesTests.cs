@@ -70,7 +70,8 @@ public class AdminServicesTests
             ActiviteId = 10,
             CitoyenId = 101,
             DateInscription = DateTime.UtcNow,
-            Statut = StatutInscription.Confirmee
+            Statut = StatutInscription.Confirmee,
+            JetonAnnulation = "D9C1CF84-test-jeton"
         };
         context.Inscriptions.Add(inscriptionConfirmee);
 
@@ -198,5 +199,47 @@ public class AdminServicesTests
         var hash = "AQAAAAIAAYagAAAAEDI5XsPg1+LNhQeKXEdQQnqX5JhxefucEipJZHtOQDkFUprdTofI515FwFNqZfXDQA==";
         var res = hasher.VerifyHashedPassword(user, hash, "Admin123!");
         Assert.Equal(Microsoft.AspNetCore.Identity.PasswordVerificationResult.Success, res);
+    }
+
+    [Fact]
+    public async Task ValiderBilletParCodeAsync_CodeExistant_RetourneBilletValide()
+    {
+        var db = CreerContexte(nameof(ValiderBilletParCodeAsync_CodeExistant_RetourneBilletValide));
+        var adminService = new ServiceAdminActivites(db);
+
+        var billet = await adminService.ValiderBilletParCodeAsync("PASS-D9C1CF84");
+
+        Assert.NotNull(billet);
+        Assert.True(billet.EstValide);
+        Assert.Equal(201, billet.InscriptionId);
+        Assert.Equal("Marc Gagnon", billet.CitoyenNomComplet);
+        Assert.Equal("Atelier Gestion Municipale", billet.ActiviteTitre);
+        Assert.StartsWith("PASS-", billet.CodePass);
+    }
+
+    [Fact]
+    public async Task ObtenirRecapitulatifEvaluationsAsync_RetourneSyntheseEtAvis()
+    {
+        var db = CreerContexte(nameof(ObtenirRecapitulatifEvaluationsAsync_RetourneSyntheseEtAvis));
+        var adminService = new ServiceAdminActivites(db);
+
+        // Ajout d'un log d'évaluation citoyenne
+        db.LogsAudit.Add(new LogAudit
+        {
+            Action = "Évaluation Postactivité Citoyenne",
+            EntiteConcernee = "Activite",
+            EntiteId = 10,
+            Details = "Évaluation citoyenne: Note: 5/5 | Critères: Organisation parfaite | Commentaire: Superbe atelier municipal.",
+            DateAction = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var recap = await adminService.ObtenirRecapitulatifEvaluationsAsync();
+
+        Assert.NotNull(recap);
+        Assert.True(recap.TotalEvaluations >= 1);
+        Assert.Equal(5, recap.NoteMoyenne);
+        Assert.Single(recap.DerniersAvis);
+        Assert.Equal("Superbe atelier municipal.", recap.DerniersAvis[0].Commentaire);
     }
 }

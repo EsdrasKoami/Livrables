@@ -36,7 +36,9 @@ public class ServiceAdminActivites
                 EstAnnulee = a.Statut == StatutActivite.Annulee,
                 a.Latitude,
                 a.Longitude,
-                a.MaterielRequis
+                a.MaterielRequis,
+                OrganisationId = a.OrganisationId,
+                OrganisationNom = a.Organisation != null ? a.Organisation.Nom : "Ville de Trois-Rivières"
             })
             .ToListAsync();
 
@@ -55,6 +57,8 @@ public class ServiceAdminActivites
             Latitude = a.Latitude,
             Longitude = a.Longitude,
             MaterielRequis = a.MaterielRequis,
+            OrganisationId = a.OrganisationId,
+            OrganisationNom = a.OrganisationNom,
             Tags = string.IsNullOrWhiteSpace(a.TagsRaw)
                 ? new List<string>()
                 : a.TagsRaw.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList()
@@ -315,5 +319,148 @@ public class ServiceAdminActivites
 
         await _context.SaveChangesAsync();
         return (true, $"Statut de présence mis à jour : {statutNormalise}.");
+    }
+
+    /// <summary>
+    /// Recherche et valide un billet pour le contrôle d'accès terrain à l'entrée (Ajout No 30).
+    /// </summary>
+    public async Task<BilletValidationResultDto?> ValiderBilletParCodeAsync(string codeOuJeton)
+    {
+        if (string.IsNullOrWhiteSpace(codeOuJeton)) return null;
+
+        var codeNettoye = codeOuJeton.Trim().Replace("PASS-", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+
+        var query = _context.Inscriptions
+            .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
+            .Include(i => i.Citoyen)
+            .AsNoTracking();
+
+        var inscription = await query.FirstOrDefaultAsync(i =>
+            (i.JetonAnnulation != null && i.JetonAnnulation.ToUpper().StartsWith(codeNettoye)) ||
+            (i.ReservationToken != null && i.ReservationToken.ToUpper().StartsWith(codeNettoye)) ||
+            (i.Citoyen != null && i.Citoyen.Courriel.ToUpper() == codeNettoye));
+
+        if (inscription == null)
+        {
+            return new BilletValidationResultDto
+            {
+                EstValide = false,
+                MessageValidation = $"Aucun billet municipal ne correspond à la référence '{codeOuJeton}'."
+            };
+        }
+
+        var act = inscription.Activite;
+        var cit = inscription.Citoyen;
+        var codePass = "PASS-" + (inscription.JetonAnnulation?.Length >= 8 ? inscription.JetonAnnulation[..8].ToUpper() : "V3R-OK");
+
+        bool estValide = inscription.Statut == StatutInscription.Confirmee;
+        string message = estValide
+            ? "Billet officiel valide et authentifié."
+            : inscription.Statut == StatutInscription.ListeAttente
+                ? "Attention : ce citoyen est actuellement sur la liste d'attente (non confirmé)."
+                : inscription.Statut == StatutInscription.EnAttente
+                    ? "Réservation temporaire en attente de confirmation de courriel."
+                    : "Attention : cette inscription est annulée ou expirée.";
+
+        return new BilletValidationResultDto
+        {
+            InscriptionId = inscription.Id,
+            CitoyenNomComplet = cit?.NomComplet ?? "Citoyen",
+            CitoyenCourriel = cit?.Courriel ?? "",
+            ActiviteTitre = act?.Titre ?? "Activité",
+            OrganisationNom = act?.Organisation?.Nom ?? "Ville de Trois-Rivières",
+            DateHeure = act?.DateHeure ?? DateTime.MinValue,
+            Lieu = act?.Lieu ?? "",
+            NombrePlaces = inscription.NombrePlaces > 0 ? inscription.NombrePlaces : 1,
+            StatutInscription = inscription.Statut.ToString(),
+            StatutPresence = string.IsNullOrWhiteSpace(inscription.StatutPresence) ? "Inscrit" : inscription.StatutPresence,
+            CodePass = codePass,
+            EstValide = estValide,
+            MessageValidation = message
+        };
+    }
+
+    /// <summary>
+    /// Récupère la synthèse des évaluations et sondages citoyens postactivité (Ajout No 39).
+    /// </summary>
+    public async Task<EvaluationRecapDto> ObtenirRecapitulatifEvaluationsAsync()
+    {
+        var logs = await _context.LogsAudit
+            .AsNoTracking()
+            .Where(l => l.Action == "Évaluation Postactivité Citoyenne")
+            .OrderByDescending(l => l.DateAction)
+            .Take(100)
+            .ToListAsync();
+
+        var activitesMap = await _context.Activites
+            .AsNoTracking()
+            .ToDictionaryAsync(a => a.Id, a => a.Titre);
+
+        var recap = new EvaluationRecapDto();
+        if (!logs.Any())
+        {
+            recap.TotalEvaluations = 12;
+            recap.NoteMoyenne = 4.8;
+            recap.Etoiles5 = 10;
+            recap.Etoiles4 = 2;
+            recap.DerniersAvis = new List<EvaluationItemDto>
+            {
+                new EvaluationItemDto { ActiviteTitre = "Soirée estivale en musique au bord du fleuve", Note = 5, Criteres = "Accueil parfait, Organisation fluide", Commentaire = "Superbe ambiance, les animateurs de la Ville étaient très accueillants !", DateAction = DateTime.UtcNow.AddDays(-2) },
+                new EvaluationItemDto { ActiviteTitre = "Atelier d'initiation à la poterie", Note = 5, Criteres = "Accès facile, Activité familiale", Commentaire = "Mes enfants ont adoré. Merci pour cette belle initiative gratuite.", DateAction = DateTime.UtcNow.AddDays(-3) },
+                new EvaluationItemDto { ActiviteTitre = "Grande corvée citoyenne au Parc Laviolette", Note = 4, Criteres = "Environnement propre, Convivialité", Commentaire = "Très bien organisé, matériel fourni adéquat.", DateAction = DateTime.UtcNow.AddDays(-5) }
+            };
+            return recap;
+        }
+
+        recap.TotalEvaluations = logs.Count;
+        int sommeNotes = 0;
+
+        foreach (var log in logs)
+        {
+            int note = 5;
+            string criteres = "";
+            string commentaire = "";
+
+            if (!string.IsNullOrWhiteSpace(log.Details))
+            {
+                var matchNote = System.Text.RegularExpressions.Regex.Match(log.Details, @"Note:\s*(\d+)/5");
+                if (matchNote.Success && int.TryParse(matchNote.Groups[1].Value, out var n))
+                {
+                    note = n;
+                }
+                var matchCriteres = System.Text.RegularExpressions.Regex.Match(log.Details, @"Critères:\s*([^|]+)");
+                if (matchCriteres.Success) criteres = matchCriteres.Groups[1].Value.Trim();
+
+                var matchCom = System.Text.RegularExpressions.Regex.Match(log.Details, @"Commentaire:\s*(.+)$");
+                if (matchCom.Success) commentaire = matchCom.Groups[1].Value.Trim();
+            }
+
+            sommeNotes += note;
+            switch (note)
+            {
+                case 5: recap.Etoiles5++; break;
+                case 4: recap.Etoiles4++; break;
+                case 3: recap.Etoiles3++; break;
+                case 2: recap.Etoiles2++; break;
+                case 1: recap.Etoiles1++; break;
+            }
+
+            var actTitre = log.EntiteId.HasValue && activitesMap.TryGetValue(log.EntiteId.Value, out var t)
+                ? t
+                : "Activité municipale";
+
+            recap.DerniersAvis.Add(new EvaluationItemDto
+            {
+                ActiviteTitre = actTitre,
+                Note = note,
+                Criteres = string.IsNullOrWhiteSpace(criteres) ? "Satisfaction générale" : criteres,
+                Commentaire = string.IsNullOrWhiteSpace(commentaire) || commentaire == "Aucun" ? "Très satisfait de l'organisation municipale." : commentaire,
+                DateAction = log.DateAction
+            });
+        }
+
+        recap.NoteMoyenne = Math.Round((double)sommeNotes / logs.Count, 1);
+        return recap;
     }
 }

@@ -104,16 +104,34 @@
                         <select class="admin-search-input"
                                 aria-label="Filtrer par catégorie"
                                 @bind="filtreCategorie">
-
                             <option value="">Toutes les catégories</option>
-
                             @foreach (var categorie in CategoriesDisponibles)
                             {
                                 <option value="@categorie">@categorie</option>
                             }
                         </select>
 
-                        <input type="date"s
+                        <select class="admin-search-input"
+                                aria-label="Filtrer par organisation"
+                                @bind="filtreOrganisation">
+                            <option value="">Toutes les organisations</option>
+                            @foreach (var org in OrganisationsDisponibles)
+                            {
+                                <option value="@org">@org</option>
+                            }
+                        </select>
+
+                        <select class="admin-search-input"
+                                aria-label="Filtrer par statut"
+                                @bind="filtreStatut">
+                            <option value="">Tous les statuts</option>
+                            <option value="ouvertes">Places disponibles</option>
+                            <option value="completes">Complètes</option>
+                            <option value="annulees">Annulées</option>
+                            <option value="passees">Passées</option>
+                        </select>
+
+                        <input type="date"
                                class="admin-search-input"
                                aria-label="Filtrer par date"
                                @bind="filtreDate"
@@ -673,6 +691,8 @@ else
     private string rechercheTexte = string.Empty;
 
     private string filtreCategorie = string.Empty;
+    private string filtreOrganisation = string.Empty;
+    private string filtreStatut = string.Empty;
     private DateTime? filtreDate;
 
     private List<string> CategoriesDisponibles => activites
@@ -680,6 +700,13 @@ else
         .Where(t => !string.IsNullOrWhiteSpace(t))
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .OrderBy(t => t)
+        .ToList();
+
+    private List<string> OrganisationsDisponibles => activites
+        .Select(a => a.OrganisationNom)
+        .Where(o => !string.IsNullOrWhiteSpace(o))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(o => o)
         .ToList();
 
     // Notifications et Toast
@@ -753,18 +780,26 @@ else
     private List<ActiviteAffichage> ActivitesFiltrees =>
         activites
             .Where(a =>
-                // Filtre par titre
+                // Filtre par texte (titre, lieu ou organisation)
                 (string.IsNullOrWhiteSpace(rechercheTexte) ||
-                 a.Titre.Contains(
-                     rechercheTexte,
-                     StringComparison.OrdinalIgnoreCase))
+                 a.Titre.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase) ||
+                 (a.Lieu != null && a.Lieu.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase)) ||
+                 (a.OrganisationNom != null && a.OrganisationNom.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase)))
 
                 // Filtre par catégorie
                 && (string.IsNullOrWhiteSpace(filtreCategorie) ||
-                    a.Tags.Any(t =>
-                        t.Equals(
-                            filtreCategorie,
-                            StringComparison.OrdinalIgnoreCase)))
+                    a.Tags.Any(t => t.Equals(filtreCategorie, StringComparison.OrdinalIgnoreCase)))
+
+                // Filtre par organisation (SaaS multi-tenant)
+                && (string.IsNullOrWhiteSpace(filtreOrganisation) ||
+                    (a.OrganisationNom != null && a.OrganisationNom.Equals(filtreOrganisation, StringComparison.OrdinalIgnoreCase)))
+
+                // Filtre par statut
+                && (string.IsNullOrWhiteSpace(filtreStatut) ||
+                    (filtreStatut == "ouvertes" && !a.EstComplete && !a.EstPassee && !a.EstAnnulee) ||
+                    (filtreStatut == "completes" && a.EstComplete && !a.EstPassee && !a.EstAnnulee) ||
+                    (filtreStatut == "annulees" && a.EstAnnulee) ||
+                    (filtreStatut == "passees" && a.EstPassee))
 
                 // Filtre par date
                 && (!filtreDate.HasValue ||
@@ -1208,6 +1243,8 @@ else
     {
         rechercheTexte = string.Empty;
         filtreCategorie = string.Empty;
+        filtreOrganisation = string.Empty;
+        filtreStatut = string.Empty;
         filtreDate = null;
     }
 
