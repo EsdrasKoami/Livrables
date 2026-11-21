@@ -552,6 +552,29 @@
                         <label class="admin-form-label" for="edit-materiel">Matériel requis <small>(optionnel)</small></label>
                         <InputText id="edit-materiel" class="admin-form-input" @bind-Value="modeleEdition.MaterielRequis" placeholder="Ex: Gants de travail, vêtements chauds, tapis de yoga..." />
                     </div>
+
+                    <!-- Ajout No 11 & No 13 : Récurrence & Gestion des ressources / Détection des conflits -->
+                    <div class="admin-form-row">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" for="edit-recurrence">Format de programmation (Ajout No 11)</label>
+                            <InputSelect id="edit-recurrence" class="admin-form-input" @bind-Value="modeleEdition.TypeRecurrence">
+                                <option value="Ponctuelle">Activité ponctuelle (Séance unique)</option>
+                                <option value="Hebdomadaire">Série hebdomadaire (4 séances)</option>
+                                <option value="Bimensuelle">Série bimensuelle (6 séances)</option>
+                                <option value="Multisessions">Multisessions continues (8 séances)</option>
+                            </InputSelect>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label" for="edit-ressource">Salle ou ressource municipale (Ajout No 13)</label>
+                            <InputSelect id="edit-ressource" class="admin-form-input" @bind-Value="modeleEdition.SalleOuRessource">
+                                <option value="Salle polyvalente principale">Salle polyvalente principale</option>
+                                <option value="Gymnase Nord (Complexe sportif)">Gymnase Nord (Complexe sportif)</option>
+                                <option value="Atelier d'art et créativité">Atelier d'art et créativité</option>
+                                <option value="Pavillon de l'Île Saint-Quentin">Pavillon de l'Île Saint-Quentin</option>
+                                <option value="Amphithéâtre Cogeco">Amphithéâtre Cogeco</option>
+                            </InputSelect>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="modal-admin-footer">
@@ -856,6 +879,21 @@ else
     {
         chargementAction = true;
         erreurEdition = null;
+
+        // Détection préventive des conflits de ressources / salles (Ajout No 13)
+        var conflitRessource = activites.FirstOrDefault(a => a.Id != modeleEdition.Id &&
+            !a.EstPassee &&
+            modeleEdition.DateDebut < (a.DateFin != default ? a.DateFin : a.Date.AddHours(2)) &&
+            modeleEdition.DateFin > a.Date &&
+            !string.IsNullOrWhiteSpace(modeleEdition.SalleOuRessource) &&
+            a.Lieu.Contains(modeleEdition.SalleOuRessource, StringComparison.OrdinalIgnoreCase));
+
+        if (conflitRessource != null)
+        {
+            erreurEdition = $"Conflit de ressource détecté (Ajout No 13) : La ressource « {modeleEdition.SalleOuRessource} » est déjà réservée par l'activité « {conflitRessource.Titre} » sur cette même plage horaire.";
+            chargementAction = false;
+            return;
+        }
 
         try
         {

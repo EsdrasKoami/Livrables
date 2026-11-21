@@ -12677,7 +12677,12 @@ html[data-text-size="extra-grand"],
     gap: 6px;
     overflow-x: auto;
     padding-bottom: 4px;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.chat-suggestions-pills::-webkit-scrollbar {
+    display: none;
 }
 
 .btn-chat-suggestion {

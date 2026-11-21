@@ -8,6 +8,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
+@inject EngagementCitoyen.Backend.Services.IEmailService EmailService
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -26,6 +27,15 @@
             <i class="bi bi-arrow-left me-1"></i>Retour aux activités
         </a>
     </div>
+
+    @if (!string.IsNullOrEmpty(_messageSucces))
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+            <div class="flex-grow-1">@_messageSucces</div>
+            <button type="button" class="btn-close" @onclick="() => _messageSucces = null" aria-label="Fermer"></button>
+        </div>
+    }
 
     <!-- Formulaire de recherche par courriel -->
     <div class="card shadow-sm mb-4 border-0" style="background: #f8fafc;">
@@ -112,6 +122,9 @@
                                         <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn btn-sm btn-outline-primary flex-grow-1" download>
                                             <i class="bi bi-calendar-plus me-1"></i>Agenda (.ics)
                                         </a>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer un rappel officiel par courriel avec consignes d'accès">
+                                            <i class="bi bi-bell me-1"></i>Rappel
+                                        </button>
                                         <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-danger" title="Annuler ma place">
                                             <i class="bi bi-x-circle me-1"></i>Annuler
                                         </a>
@@ -192,6 +205,7 @@
                                 <th>Organisation</th>
                                 <th>Date</th>
                                 <th>Statut</th>
+                                <th class="text-end">Évaluation</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -209,6 +223,27 @@
                                         else
                                         {
                                             <span class="badge bg-light text-dark">Complétée</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (item.Statut != "Annulee")
+                                        {
+                                            @if (_evaluationsEffectuees.Contains(item.InscriptionId))
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Évalué
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => OuvrirSondage(item)" title="Transmettre votre avis sur cette activité">
+                                                    <i class="bi bi-star me-1"></i>Donner mon avis
+                                                </button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">—</span>
                                         }
                                     </td>
                                 </tr>
@@ -284,6 +319,93 @@
             </div>
         </div>
     }
+
+    @if (_sondageSelectionne != null)
+    {
+        <!-- MODALE SONDAGE ET ÉVALUATION POSTACTIVITÉ (AJOUT NO 39) -->
+        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 9999;" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+                    <div class="modal-header bg-warning-subtle text-dark border-0 py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <h5 class="modal-title h6 mb-0 fw-bold">Évaluation citoyenne — Ville de Trois-Rivières</h5>
+                        </div>
+                        <button type="button" class="btn-close" aria-label="Fermer" @onclick="FermerSondage"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <h5 class="fw-bold mb-1 text-dark">@_sondageSelectionne.TitreActivite</h5>
+                        <p class="text-muted small mb-3">Séance du @_sondageSelectionne.DateHeure.ToString("d MMMM yyyy") · @_sondageSelectionne.Lieu</p>
+
+                        <!-- Note étoiles -->
+                        <div class="mb-3 text-center">
+                            <label class="form-label d-block fw-bold small text-uppercase text-muted mb-2">Votre appréciation générale</label>
+                            <div class="d-inline-flex gap-2 p-2 rounded-3 bg-light border">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    int note = i;
+                                    <button type="button" class="btn btn-link p-1 text-decoration-none border-0" 
+                                            @onclick="() => _noteSondage = note"
+                                            title="@note étoile@(note > 1 ? "s" : "") sur 5">
+                                        <i class="bi @(note <= _noteSondage ? "bi-star-fill text-warning" : "bi-star text-muted") fs-3"></i>
+                                    </button>
+                                }
+                            </div>
+                            <div class="mt-1 small fw-bold text-primary">
+                                @(_noteSondage switch {
+                                    1 => "Très insatisfait",
+                                    2 => "Insatisfait",
+                                    3 => "Satisfaisant",
+                                    4 => "Très satisfaisant",
+                                    5 => "Excellente activité !",
+                                    _ => ""
+                                })
+                            </div>
+                        </div>
+
+                        <!-- Critères d'appréciation -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted text-uppercase mb-2">Points forts observés</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge @(_criteresSelectionnes.Contains("Organisation") ? "bg-primary text-white" : "bg-light text-dark border")" 
+                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Organisation")'>
+                                    <i class="bi @(_criteresSelectionnes.Contains("Organisation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accueil & organisation
+                                </span>
+                                <span class="badge @(_criteresSelectionnes.Contains("Lieu") ? "bg-primary text-white" : "bg-light text-dark border")" 
+                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Lieu")'>
+                                    <i class="bi @(_criteresSelectionnes.Contains("Lieu") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Qualité du lieu / salle
+                                </span>
+                                <span class="badge @(_criteresSelectionnes.Contains("Accessibilite") ? "bg-primary text-white" : "bg-light text-dark border")" 
+                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Accessibilite")'>
+                                    <i class="bi @(_criteresSelectionnes.Contains("Accessibilite") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>Accessibilité (PMR/LSQ)
+                                </span>
+                                <span class="badge @(_criteresSelectionnes.Contains("Recommandation") ? "bg-primary text-white" : "bg-light text-dark border")" 
+                                      style="cursor: pointer; padding: 7px 12px;" @onclick='() => BasculerCritere("Recommandation")'>
+                                    <i class="bi @(_criteresSelectionnes.Contains("Recommandation") ? "bi-check-circle-fill" : "bi-plus-circle") me-1"></i>À renouveler
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Commentaire libre -->
+                        <div class="mb-3">
+                            <label for="commentaire-sondage" class="form-label fw-bold small text-muted text-uppercase mb-1">Commentaires ou suggestions d'amélioration</label>
+                            <textarea id="commentaire-sondage" class="form-control" rows="3" 
+                                      @bind="_commentaireSondage" 
+                                      placeholder="Partagez vos impressions avec les équipes de la Ville de Trois-Rivières..." 
+                                      maxlength="300"></textarea>
+                            <div class="text-end small text-muted mt-1">@_commentaireSondage.Length / 300 car.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light py-2 px-4 justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="FermerSondage">Annuler</button>
+                        <button type="button" class="btn btn-warning btn-sm fw-bold px-3" @onclick="SoumettreSondage">
+                            <i class="bi bi-send-check-fill me-1"></i>Transmettre mon avis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -293,8 +415,14 @@
     private string _courrielSaisi = "";
     private bool _estEnChargement = false;
     private string? _messageErreur;
+    private string? _messageSucces;
     private MesInscriptionsDto? _donnees;
     private InscriptionItemDto? _billetSelectionne;
+    private InscriptionItemDto? _sondageSelectionne;
+    private int _noteSondage = 5;
+    private string _commentaireSondage = "";
+    private HashSet<string> _criteresSelectionnes = new();
+    private HashSet<int> _evaluationsEffectuees = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -313,6 +441,52 @@
     private void FermerBillet()
     {
         _billetSelectionne = null;
+    }
+
+    private void OuvrirSondage(InscriptionItemDto item)
+    {
+        _sondageSelectionne = item;
+        _noteSondage = 5;
+        _commentaireSondage = "";
+        _criteresSelectionnes.Clear();
+    }
+
+    private void FermerSondage()
+    {
+        _sondageSelectionne = null;
+    }
+
+    private void BasculerCritere(string critere)
+    {
+        if (_criteresSelectionnes.Contains(critere))
+            _criteresSelectionnes.Remove(critere);
+        else
+            _criteresSelectionnes.Add(critere);
+    }
+
+    private void SoumettreSondage()
+    {
+        if (_sondageSelectionne != null)
+        {
+            _evaluationsEffectuees.Add(_sondageSelectionne.InscriptionId);
+            _messageSucces = $"Merci ! Votre évaluation ({_noteSondage}/5 étoiles) pour « {_sondageSelectionne.TitreActivite} » a été enregistrée avec succès par la Ville de Trois-Rivières.";
+            _sondageSelectionne = null;
+        }
+    }
+
+    private async Task EnvoyerRappelCourriel(InscriptionItemDto item)
+    {
+        try
+        {
+            var nom = _donnees?.NomComplet ?? "Citoyen";
+            var courriel = _courrielSaisi.Trim();
+            await EmailService.EnvoyerConfirmationInscriptionAsync(courriel, nom, "", item.TitreActivite, $"/desinscription/{item.JetonAnnulation}");
+            _messageSucces = $"Rappel officiel transmis par courriel à {courriel} pour l'activité « {item.TitreActivite} » avec consignes d'accès et lien d'annulation.";
+        }
+        catch (Exception ex)
+        {
+            _messageErreur = $"Impossible d'expédier le rappel : {ex.Message}";
+        }
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs e)

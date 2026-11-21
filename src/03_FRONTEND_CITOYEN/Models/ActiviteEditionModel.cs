@@ -36,6 +36,22 @@ public class ActiviteEditionModel : IValidatableObject
 
     public string? MaterielRequis { get; set; }
 
+    /// <summary>
+    /// Type de récurrence de l'activité (Ajout fonctionnel No 11) : Ponctuelle, Hebdomadaire, Bimensuelle, Multisessions
+    /// </summary>
+    public string TypeRecurrence { get; set; } = "Ponctuelle";
+
+    /// <summary>
+    /// Nombre de séances programmées (Ajout fonctionnel No 11)
+    /// </summary>
+    [Range(1, 24, ErrorMessage = "Le nombre de séances doit être compris entre 1 et 24.")]
+    public int NombreSeances { get; set; } = 1;
+
+    /// <summary>
+    /// Salle ou ressource municipale assignée pour la détection des conflits (Ajout fonctionnel No 13)
+    /// </summary>
+    public string SalleOuRessource { get; set; } = "Salle polyvalente principale";
+
     public string? ImageRef { get; set; } = "/images/activites/culture-default.jpg";
 
     public double Latitude { get; set; } = 0;

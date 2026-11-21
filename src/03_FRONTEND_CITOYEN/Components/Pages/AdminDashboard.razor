@@ -3,10 +3,13 @@
 
 @using EngagementCitoyen.Web.Admin.Services
 @using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Backend.Data
+@using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
 
 @inject SessionAdminService SessionAdminService
 @inject ServiceAdminActivites ServiceAdminActivites
+@inject AppDbContext DbContext
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
@@ -154,6 +157,72 @@
                         <span class="kpi-label">Activités complètes</span>
                     </div>
                 </div>
+
+                <!-- Ajout No 16 & No 55 : Indicateur Liste d'attente -->
+                <div class="admin-kpi-card">
+                    <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                        <i class="bi bi-clock-history fs-4"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value">@TotalEnAttente</span>
+                        <span class="kpi-label">En file d'attente</span>
+                    </div>
+                </div>
+
+                <!-- Ajout No 30 & No 55 : Pointage terrain -->
+                <div class="admin-kpi-card">
+                    <div class="kpi-icon" style="background: rgba(34, 197, 94, 0.12); color: #16a34a;">
+                        <i class="bi bi-person-check-fill fs-4"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-value">@TotalPresents</span>
+                        <span class="kpi-label">Présences pointées</span>
+                    </div>
+                </div>
+
+                <!-- 3. Bilan paramétrable des Files d'attente & Pointage terrain (Ajouts No 16, 30 & 55) -->
+                <div class="admin-stats-box" style="margin-top: 24px;">
+                    <div class="stats-box-header">
+                        <h3 class="stats-box-title">
+                            <i class="bi bi-clock-history me-2 text-warning"></i>
+                            Suivi des listes d'attente & émargement terrain
+                        </h3>
+                        <span class="stats-box-meta">Temps réel</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px;">
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; text-transform: uppercase;">File d'attente globale</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #d97706; margin: 4px 0;">@TotalEnAttente</div>
+                            <div style="font-size: 0.8rem; color: #78350f;">Citoyens en attente d'une place libérée (FIFO)</div>
+                        </div>
+
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #15803d; text-transform: uppercase;">Participants pointés présents</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #16a34a; margin: 4px 0;">@TotalPresents</div>
+                            <div style="font-size: 0.8rem; color: #14532d;">Émargés à l'accueil des activités</div>
+                        </div>
+
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; text-transform: uppercase;">Absences constatées</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #dc2626; margin: 4px 0;">@TotalAbsents</div>
+                            <div style="font-size: 0.8rem; color: #7f1d1d;">Places non honorées sans annulation préalable</div>
+                        </div>
+
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #1d4ed8; text-transform: uppercase;">Arrivées en retard</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #2563eb; margin: 4px 0;">@TotalRetards</div>
+                            <div style="font-size: 0.8rem; color: #1e3a8a;">Pointages après le début de la séance</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+                        <a href="/admin/activites" class="btn-secondaire" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-people-fill"></i>
+                            Gérer les participants et listes d'attente
+                        </a>
+                    </div>
+                </div>
             </section>
 
             <!-- SECTION STATISTIQUES SIMPLES SUR LES INSCRIPTIONS (BONUS ÉVALUATION) -->
@@ -247,6 +316,50 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- 3. Bilan paramétrable des Files d'attente & Pointage terrain (Ajouts No 16, 30 & 55) -->
+                <div class="admin-stats-box" style="margin-top: 24px;">
+                    <div class="stats-box-header">
+                        <h3 class="stats-box-title">
+                            <i class="bi bi-clock-history me-2 text-warning"></i>
+                            Suivi des listes d'attente & émargement terrain
+                        </h3>
+                        <span class="stats-box-meta">Temps réel</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px;">
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; text-transform: uppercase;">File d'attente globale</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #d97706; margin: 4px 0;">@TotalEnAttente</div>
+                            <div style="font-size: 0.8rem; color: #78350f;">Citoyens en attente d'une place libérée (FIFO)</div>
+                        </div>
+
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #15803d; text-transform: uppercase;">Participants pointés présents</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #16a34a; margin: 4px 0;">@TotalPresents</div>
+                            <div style="font-size: 0.8rem; color: #14532d;">Émargés à l'accueil des activités</div>
+                        </div>
+
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; text-transform: uppercase;">Absences constatées</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #dc2626; margin: 4px 0;">@TotalAbsents</div>
+                            <div style="font-size: 0.8rem; color: #7f1d1d;">Places non honorées sans annulation préalable</div>
+                        </div>
+
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: #1d4ed8; text-transform: uppercase;">Arrivées en retard</div>
+                            <div style="font-size: 1.6rem; font-weight: 800; color: #2563eb; margin: 4px 0;">@TotalRetards</div>
+                            <div style="font-size: 0.8rem; color: #1e3a8a;">Pointages après le début de la séance</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+                        <a href="/admin/activites" class="btn-secondaire" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="bi bi-people-fill"></i>
+                            Gérer les participants et listes d'attente
+                        </a>
+                    </div>
+                </div>
             </section>
         </main>
     </div>
@@ -278,6 +391,10 @@ else
 @code {
     // Données utilisées pour les statistiques
     private List<ActiviteAffichage> activites = new();
+    private int TotalEnAttente = 0;
+    private int TotalPresents = 0;
+    private int TotalAbsents = 0;
+    private int TotalRetards = 0;
 
     private int TotalInscriptions =>
         activites.Sum(a => a.InscriptionsCount);
@@ -373,7 +490,20 @@ else
         {
             activites = await ServiceAdminActivites
                 .ObtenirToutesLesActivitesAsync();
+            await ChargerStatistiquesAvanceesAsync();
         }
+    }
+
+    private async Task ChargerStatistiquesAvanceesAsync()
+    {
+        try
+        {
+            TotalEnAttente = await DbContext.Inscriptions.CountAsync(i => i.Statut == EngagementCitoyen.Backend.Enums.StatutInscription.EnAttente);
+            TotalPresents = await DbContext.Inscriptions.CountAsync(i => i.StatutPresence == "Présent" || i.StatutPresence == "Present");
+            TotalAbsents = await DbContext.Inscriptions.CountAsync(i => i.StatutPresence == "Absent");
+            TotalRetards = await DbContext.Inscriptions.CountAsync(i => i.StatutPresence == "Retard");
+        }
+        catch { }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -392,6 +522,7 @@ else
 
                     activites = await ServiceAdminActivites
                         .ObtenirToutesLesActivitesAsync();
+                    await ChargerStatistiquesAvanceesAsync();
 
                     StateHasChanged();
                     return;

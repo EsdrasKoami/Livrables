@@ -78,6 +78,10 @@ window.sessionStateStorage = {
 
                 }
 
+                try {
+                    document.cookie = "v3r_cookies_consent=" + encodeURIComponent(value) + "; path=/; max-age=31536000; SameSite=Lax";
+                } catch (e) { }
+
             }
 
         } catch (e) { }
@@ -698,9 +702,36 @@ window.initialiserGrandeCarteLieu = function (elementId, lat, lon, titre, adress
 
     if (titre) {
 
-        marker.bindPopup('<div style="font-family:sans-serif;font-size:13px;"><strong>' + titre + '</strong><br><span style="color:#64748b;">' + (adresse || '') + '</span></div>').openPopup();
+        marker.bindPopup('<div style="font-family:sans-serif;font-size:13px;"><strong>' + titre + '</strong><br><span style="color:#64748b;">' + (adresse || '') + '</span><br><span style="display:inline-block;margin-top:4px;padding:2px 6px;background:#e0f2fe;color:#0369a1;border-radius:4px;font-size:11px;font-weight:600;">Lieu officiel de l\'activité</span></div>').openPopup();
 
     }
+
+    // Ajout No 14 - Cartographie : Marqueur de stationnement municipal et point de rassemblement
+    try {
+        var parkingIcon = L.divIcon({
+            className: 'custom-parking-pin',
+            html: '<div style="background:#16a34a;width:24px;height:24px;border-radius:6px;border:2px solid #ffffff;color:#ffffff;font-weight:bold;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);">P</div>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        var pLat = targetLat + 0.0012;
+        var pLon = targetLon - 0.0016;
+        var parkingMarker = L.marker([pLat, pLon], { icon: parkingIcon }).addTo(_grandeCarteInstance);
+        parkingMarker.bindPopup('<div style="font-family:sans-serif;font-size:12px;"><strong>Stationnement municipal recommandé</strong><br/><span style="color:#16a34a;font-weight:600;">Gratuit</span> · Accès PMR & bornes de recharge VE</div>');
+
+        var meetIcon = L.divIcon({
+            className: 'custom-meet-pin',
+            html: '<div style="background:#ea580c;width:22px;height:22px;border-radius:50%;border:2px solid #ffffff;color:#ffffff;font-weight:bold;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);"><i class="bi bi-people-fill" style="font-size:11px;"></i></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11]
+        });
+
+        var mLat = targetLat - 0.0008;
+        var mLon = targetLon + 0.0009;
+        var meetMarker = L.marker([mLat, mLon], { icon: meetIcon }).addTo(_grandeCarteInstance);
+        meetMarker.bindPopup('<div style="font-family:sans-serif;font-size:12px;"><strong>Point de rassemblement</strong><br/>Accueil officiel et validation des billets</div>');
+    } catch (e) { }
 
 
 

@@ -498,31 +498,124 @@
 
 
     @if (_vueAide)
-
     {
-
-        <main class="main-body view-subpage" id="contenu-principal">
-
+        <main class="main-body view-subpage" id="contenu-principal" style="max-width: 900px; margin: 0 auto; padding: 20px 16px;">
             <button type="button" class="btn-retour-mobile" @onclick="AfficherAccueil">
-
                 <span class="btn-retour-fleche">←</span> @(SessionState.EstAnglais ? "Back to calendar" : "Retour au calendrier")
-
             </button>
 
-            <h2 class="section-title">@(SessionState.EstAnglais ? "Citizen Help and Support" : "Aide et soutien aux citoyens")</h2>
-
-            <div class="card-info-box">
-
-                <p><strong>@(SessionState.EstAnglais ? "Citizen line:" : "Ligne citoyenne :")</strong> @(SessionState.EstAnglais ? "Dial 311 or 819 374-2002." : "Composez le 311 ou le 819 374–2002.")</p>
-
-                <p><strong>@(SessionState.EstAnglais ? "Email:" : "Courriel :")</strong> 311@@v3r.net</p>
-
-                <p><strong>@(SessionState.EstAnglais ? "Office hours:" : "Heures d'ouverture :")</strong> Lundi au vendredi de 8h30 à 16h30</p>
-
+            <div class="mb-4">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 small fw-bold text-uppercase">
+                    <i class="bi bi-question-circle-fill me-1"></i>@(SessionState.EstAnglais ? "Help Center & Documentation" : "Centre d'aide & Documentation officielle")
+                </span>
+                <h1 class="h3 fw-bold mt-2 mb-2 text-dark">@(SessionState.EstAnglais ? "Citizen Help & Support Center" : "Centre d'aide et soutien aux citoyens")</h1>
+                <p class="text-muted">@(SessionState.EstAnglais 
+                    ? "Find answers about waitlists, digital tickets, accessibility, and municipal activity registration." 
+                    : "Retrouvez toutes les explications sur les listes d'attente, les billets numériques, l'accessibilité et les inscriptions municipales.")</p>
             </div>
 
-        </main>
+            <!-- Grille des rubriques d'aide contextuelle (Ajout No 74) -->
+            <div class="row g-3 mb-4">
+                <!-- 1. Liste d'attente intelligente -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-clock-history fs-4 text-warning"></i>
+                            <h2 class="h6 mb-0 fw-bold">1. Liste d'attente intelligente (FIFO)</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Lorsqu'une activité est complète, le bouton « Liste d'attente » vous permet d'obtenir un rang équitable (#1, #2...). Si un participant annule sa réservation, le système vous promeut automatiquement et vous avise par courriel.
+                        </p>
+                    </div>
+                </div>
 
+                <!-- 2. Délai de 20 minutes -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-hourglass-top fs-4 text-primary"></i>
+                            <h2 class="h6 mb-0 fw-bold">2. Réservation temporaire de 20 min</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Pour éviter les réservations fantômes, vos places sont verrouillées pendant 20 minutes le temps de valider votre courriel. Une fois confirmée, la place est garantie dans votre calendrier.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. Billets numériques Loi 25 -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-shield-check fs-4 text-success"></i>
+                            <h2 class="h6 mb-0 fw-bold">3. Billets numériques sécurisés (Loi 25)</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Vos billets affichent un code de contrôle SVG sans aucun renseignement personnel intégré. Conformément à la Loi 25 québécoise, vos données sont conservées uniquement pour l'événement et anonymisées après 30 jours.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4. Inscription familiale / groupe -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-people-fill fs-4 text-info"></i>
+                            <h2 class="h6 mb-0 fw-bold">4. Inscription de groupe (1 à 4 places)</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Inscrivez toute votre famille ou vos amis dans une démarche unique sans créer de comptes multiples. Vous pouvez également préciser les besoins d'accessibilité (fauteuil roulant PMR, interprète LSQ).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 5. Calendriers .ics -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-calendar2-plus fs-4 text-primary"></i>
+                            <h2 class="h6 mb-0 fw-bold">5. Synchronisation d'agenda (.ics)</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Dans « Mon Espace », cliquez sur « Agenda (.ics) » pour intégrer instantanément l'événement avec heure, lieu et consignes dans Google Calendar, Outlook ou Apple Calendar.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 6. Annulation en 1 clic -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm border-0 bg-light p-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-arrow-repeat fs-4 text-danger"></i>
+                            <h2 class="h6 mb-0 fw-bold">6. Annulation autonome & respectueuse</h2>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Un imprévu ? Cliquez sur le lien d'annulation présent dans votre courriel ou dans « Mon Espace ». Votre place sera immédiatement offerte au prochain citoyen en file d'attente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordonnées officielles -->
+            <div class="card shadow-sm border-0 p-4" style="background: #f1f5f9;">
+                <h2 class="h6 fw-bold mb-3 text-dark">
+                    <i class="bi bi-telephone-fill me-2 text-primary"></i>@(SessionState.EstAnglais ? "Need personalized assistance?" : "Besoin d'une assistance personnalisée ?")
+                </h2>
+                <div class="row g-3 small text-secondary">
+                    <div class="col-md-4">
+                        <strong>Ligne citoyenne :</strong><br/>
+                        Composez le <strong>311</strong> ou le 819 374-2002
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Courriel officiel :</strong><br/>
+                        <a href="mailto:311@v3r.net" class="text-primary">311@@v3r.net</a>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Heures d'ouverture :</strong><br/>
+                        Lundi au vendredi de 8 h 30 à 16 h 30
+                    </div>
+                </div>
+            </div>
+        </main>
     }
 
     else if (_vueContact)
