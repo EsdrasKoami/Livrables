@@ -215,14 +215,54 @@
                         </p>
                     </div>
 
-                    <!-- Section LIEU avec mini-carte capsule style Facebook -->
+                    <!-- Section LIEU & CARTOGRAPHIE (Ajout No 14 - Points de rassemblement, stationnement & accès) -->
                     <div class="detail-section-lieu">
-                        <h3 class="detail-lieu-titre">@(SessionState.EstAnglais ? "Location" : "Lieu")</h3>
+                        <h3 class="detail-lieu-titre">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                            @(SessionState.EstAnglais ? "Location, Meeting Point & Access" : "Lieu, rassemblement & consignes d'accès")
+                        </h3>
                         <div class="detail-mini-map-capsule" @onclick="OuvrirGrandeCarte" title="@(SessionState.EstAnglais ? "Click to view expanded map" : "Cliquer pour voir la carte agrandie")">
                             <div id="detail-mini-map-page" class="detail-mini-map-canvas"></div>
                             <div class="detail-mini-map-badge-info" title="OpenStreetMap">ℹ</div>
                         </div>
-                        <p class="detail-lieu-adresse">@activite.Lieu</p>
+
+                        <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <p class="detail-lieu-adresse" style="margin-bottom: 0; font-weight: 600;">
+                                <i class="bi bi-pin-map-fill me-1" style="color: #0076D5;"></i>@activite.Lieu
+                            </p>
+                            <a href="@($"https://www.google.com/maps/dir/?api=1&destination={activite.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)},{activite.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}")" 
+                               target="_blank" rel="noopener noreferrer" 
+                               class="btn-portal-action btn-agenda" 
+                               style="font-size: 0.8rem; padding: 5px 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-compass"></i>
+                                <span>@(SessionState.EstAnglais ? "GPS Directions" : "Itinéraire GPS")</span>
+                            </a>
+                        </div>
+
+                        <!-- Fiche officielle des points de rassemblement et stationnement (Ajout No 14) -->
+                        <div style="margin-top: 14px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; font-size: 0.86rem;">
+                            <div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                                <i class="bi bi-flag-fill" style="color: #0076D5; font-size: 1rem; margin-top: 2px;"></i>
+                                <div>
+                                    <strong style="color: #0f172a;">@(SessionState.EstAnglais ? "Meeting Point & Schedule:" : "Point de rassemblement & horaire :")</strong>
+                                    <div style="color: #475569;">@(SessionState.EstAnglais ? "Main entrance reception / welcome kiosk. Please arrive 15 minutes before the scheduled time." : "Entrée principale ou kiosque d'accueil municipal sur place. Présentez-vous 10 à 15 minutes avant le début de l'activité.")</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                                <i class="bi bi-p-square-fill" style="color: #16a34a; font-size: 1rem; margin-top: 2px;"></i>
+                                <div>
+                                    <strong style="color: #0f172a;">@(SessionState.EstAnglais ? "Parking:" : "Stationnement :")</strong>
+                                    <div style="color: #475569;">@(SessionState.EstAnglais ? "Free municipal on-site parking with priority spaces for families, PRM and EV charging stations." : "Stationnement municipal gratuit sur place avec places prioritaires pour personnes à mobilité réduite (PMR), familles et bornes de recharge électrique.")</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: flex-start; gap: 8px;">
+                                <i class="bi bi-bus-front-fill" style="color: #0284c7; font-size: 1rem; margin-top: 2px;"></i>
+                                <div>
+                                    <strong style="color: #0f172a;">@(SessionState.EstAnglais ? "Public Transit & Active Mobility:" : "Transport collectif & mobilité durable :")</strong>
+                                    <div style="color: #475569;">@(SessionState.EstAnglais ? "Served by STTR public transit. Bike racks and walking paths located right by the main gate." : "Desservi par le réseau d'autobus de la STTR (Société de transport de Trois-Rivières). Supports à vélos et sentiers piétons aménagés à l'entrée.")</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <h2 style="font-size: 1.3rem; margin: 16px 0 8px 0;">@(SessionState.EstAnglais ? "Description and Guidelines" : "Description et consignes")</h2>

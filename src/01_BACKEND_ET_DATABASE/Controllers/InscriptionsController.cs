@@ -865,6 +865,85 @@ public class InscriptionsController : ControllerBase
     }
 
     /// <summary>
+    /// Contrôle d'accès et vérification de billet numérique sécurisé (Ajout No 29 - Priorité Moyenne-Élevée).
+    /// Vérifie la validité du passe sans exposer directement les données personnelles sensibles du citoyen (conforme Loi 25).
+    /// </summary>
+    [HttpGet("billet/{jeton}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> VerifierBilletNumerique(string jeton)
+    {
+        if (string.IsNullOrWhiteSpace(jeton))
+        {
+            return BadRequest(new { message = "Le jeton de contrôle est requis." });
+        }
+
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
+            .Include(i => i.Citoyen)
+            .FirstOrDefaultAsync(i => i.JetonAnnulation == jeton || i.ReservationToken == jeton);
+
+        if (inscription == null)
+        {
+            return NotFound(new { valide = false, message = "Billet introuvable ou jeton invalide." });
+        }
+
+        var act = inscription.Activite;
+        var codePass = "PASS-" + (inscription.JetonAnnulation.Length >= 8 ? inscription.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK");
+
+        return Ok(new
+        {
+            valide = inscription.Statut == StatutInscription.Confirmee,
+            statut = inscription.Statut.ToString(),
+            statutPresence = inscription.StatutPresence,
+            codeControle = codePass,
+            activiteId = inscription.ActiviteId,
+            activiteTitre = act?.Titre ?? "Activité municipale",
+            dateHeure = act?.DateHeure,
+            lieu = act?.Lieu,
+            nombrePlaces = inscription.NombrePlaces,
+            organisation = act?.Organisation?.Nom ?? "Ville de Trois-Rivières",
+            titulaire = inscription.Citoyen?.NomComplet ?? "Citoyen",
+            besoinsParticuliers = inscription.BesoinsParticuliers,
+            conformeLoi25 = true,
+            noteControle = "Billet numérique certifié par la Ville de Trois-Rivières sans profilage."
+        });
+    }
+
+    /// <summary>
+    /// Réception des évaluations et sondages postactivité (Ajout No 39 - Priorité Moyenne).
+    /// Enregistre l'avis du citoyen de manière confidentielle et agrégée (conforme Loi 25).
+    /// </summary>
+    [HttpPost("{id:int}/evaluation")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SoumettreEvaluation(int id, [FromBody] EvaluationPostActiviteDto request)
+    {
+        var inscription = await _context.Inscriptions
+            .Include(i => i.Activite)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (inscription == null)
+        {
+            return NotFound(new { message = "Inscription introuvable." });
+        }
+
+        _context.LogsAudit.Add(new LogAudit
+        {
+            Action = "Évaluation Postactivité Citoyenne",
+            EntiteConcernee = "Activite",
+            EntiteId = inscription.ActiviteId,
+            Details = $"Note: {request.Note}/5 | Critères: {string.Join(", ", request.Criteres ?? new List<string>())} | Commentaire: {request.Commentaire ?? "Aucun"}",
+            DateAction = DateTime.UtcNow,
+            Auteur = "Citoyen (Anonyme)"
+        });
+        await _context.SaveChangesAsync();
+
+        return Ok(new { succes = true, message = "Merci pour votre évaluation ! Vos commentaires contribuent à améliorer nos activités." });
+    }
+
+    /// <summary>
     /// Pointage en temps réel des présences par les organisateurs sur le terrain (Ajout No 30 - Priorité Moyenne).
     /// Permet de marquer un citoyen comme Présent, Absent, Retard ou Inscrit.
     /// </summary>

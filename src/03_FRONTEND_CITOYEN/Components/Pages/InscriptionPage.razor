@@ -1067,6 +1067,37 @@
                         <small class="form-text text-muted" style="color: #64748b; font-size: 0.82rem;">@(SessionState.EstAnglais ? "You can register up to 4 members of your household or group." : "Permet de réserver jusqu'à 4 places pour vos proches ou votre famille.")</small>
                     </div>
 
+                    @if (_formModel.NombrePlaces > 1)
+                    {
+                        <!-- Saisie des membres du groupe / famille (Ajout No 17 - Inscription de groupe sans multiplier les comptes) -->
+                        <div style="margin-top: 15px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <i class="bi bi-people-fill" style="color: #0076D5; font-size: 1.1rem;"></i>
+                                <strong style="font-size: 0.92rem; color: #0f172a;">
+                                    @(SessionState.EstAnglais ? $"Accompanying Participants ({_formModel.NombrePlaces - 1} additional person(s))" : $"Membres de la famille ou accompagnateurs ({_formModel.NombrePlaces - 1} autre(s) place(s))")
+                                </strong>
+                            </div>
+                            <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 10px;">
+                                @(SessionState.EstAnglais 
+                                    ? "In accordance with Law 25, you are registering on behalf of your group in a single step without creating separate accounts." 
+                                    : "Conformément à la Loi 25, vous inscrivez vos proches dans une seule démarche sans obligation de créer des comptes individuels multiples.")
+                            </p>
+                            @for (int p = 2; p <= _formModel.NombrePlaces; p++)
+                            {
+                                int numPart = p;
+                                <div class="form-group" style="margin-bottom: 8px;">
+                                    <label style="font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 2px; display: block;">
+                                        @(SessionState.EstAnglais ? $"Participant #{numPart} (Full Name) :" : $"Participant #{numPart} (Prénom et Nom) :")
+                                    </label>
+                                    <input type="text" class="form-control" style="padding: 6px 10px; font-size: 0.88rem;"
+                                           placeholder='@(SessionState.EstAnglais ? $"Full name of participant #{numPart}" : $"Prénom et nom de la personne #{numPart}")'
+                                           value="@ObtenirNomParticipant(numPart)"
+                                           @onchange="@(e => DefinirNomParticipant(numPart, e.Value?.ToString() ?? ""))" />
+                                </div>
+                            }
+                        </div>
+                    }
+
                     <div class="form-group" style="margin-top: 15px;">
                         <label for="besoins-input">@(SessionState.EstAnglais ? "Special needs or accessibility requirements (optional)" : "Besoins particuliers ou accessibilité (optionnel)")</label>
                         <InputTextArea id="besoins-input" class="form-control" rows="2" @bind-Value="_formModel.BesoinsParticuliers" placeholder='@(SessionState.EstAnglais ? "Ex: Wheelchair access (PRM), severe allergies, special assistance..." : "Ex: Accès fauteuil roulant / PMR, allergie sévère, assistance particulière...")' />
@@ -1239,6 +1270,39 @@
 
 
     private Inscription _formModel = new();
+    private Dictionary<int, string> _nomsParticipantsGroupe = new();
+
+    private string ObtenirNomParticipant(int numero)
+    {
+        return _nomsParticipantsGroupe.TryGetValue(numero, out var nom) ? nom : string.Empty;
+    }
+
+    private void DefinirNomParticipant(int numero, string nom)
+    {
+        _nomsParticipantsGroupe[numero] = nom;
+    }
+
+    private string ObtenirBesoinsEtMembresGroupe()
+    {
+        var baseNotes = _formModel.BesoinsParticuliers?.Trim() ?? string.Empty;
+        if (_formModel.NombrePlaces > 1)
+        {
+            var membres = new List<string>();
+            for (int p = 2; p <= _formModel.NombrePlaces; p++)
+            {
+                if (_nomsParticipantsGroupe.TryGetValue(p, out var nom) && !string.IsNullOrWhiteSpace(nom))
+                {
+                    membres.Add($"Part. #{p}: {nom.Trim()}");
+                }
+            }
+            if (membres.Count > 0)
+            {
+                var prefixe = $"Groupe ({_formModel.NombrePlaces} pers.) [{string.Join(", ", membres)}]";
+                return string.IsNullOrEmpty(baseNotes) ? prefixe : $"{prefixe} | {baseNotes}";
+            }
+        }
+        return baseNotes;
+    }
 
 
 
@@ -1509,6 +1573,8 @@
             var courrielPropre = _formModel.Courriel.Trim();
             var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
 
+            var notesAccompagnateurs = ObtenirBesoinsEtMembresGroupe();
+
             if (_activite != null && _activite.EstComplete)
             {
                 var (pos, _) = ServiceActivite.RejoindreListeAttente(
@@ -1517,7 +1583,7 @@
                     courrielPropre, 
                     telPropre,
                     _formModel.NombrePlaces,
-                    _formModel.BesoinsParticuliers);
+                    notesAccompagnateurs);
                 _positionListeAttente = pos;
                 _proposerListeAttente = false;
                 _inscritSurListeAttente = true;
@@ -1532,7 +1598,7 @@
                 telPropre,
                 baseUrl,
                 _formModel.NombrePlaces,
-                _formModel.BesoinsParticuliers);
+                notesAccompagnateurs);
             _dernierTokenHold = hold.ReservationToken;
             _inscriptionReussie = true;
         }
@@ -1556,6 +1622,7 @@
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
             var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
+            var notesAccompagnateurs = ObtenirBesoinsEtMembresGroupe();
 
             var (position, _) = ServiceActivite.RejoindreListeAttente(
                 ActiviteId, 
@@ -1563,7 +1630,7 @@
                 courrielPropre, 
                 telPropre,
                 _formModel.NombrePlaces,
-                _formModel.BesoinsParticuliers);
+                notesAccompagnateurs);
             _positionListeAttente = position;
             _proposerListeAttente = false;
             _inscritSurListeAttente = true;
