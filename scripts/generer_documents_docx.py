@@ -248,8 +248,20 @@ def process_table(doc, rows):
 if __name__ == '__main__':
     doc1_md = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum.md'
     doc1_docx = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum.docx'
-    convert_md_to_docx(doc1_md, doc1_docx, "Rapport de Génie Logiciel & Scrum")
+    try:
+        convert_md_to_docx(doc1_md, doc1_docx, "Rapport de Génie Logiciel & Scrum")
+        print("Document 1 généré avec succès :", doc1_docx)
+    except PermissionError:
+        alt_path = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum_MisAJour.docx'
+        convert_md_to_docx(doc1_md, alt_path, "Rapport de Génie Logiciel & Scrum")
+        print(f"Document 1 était verrouillé (ouvert dans Word). Fichier mis à jour généré dans : {alt_path}")
 
     doc2_md = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur.md'
     doc2_docx = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur.docx'
-    convert_md_to_docx(doc2_md, doc2_docx, "Visuels, Bugs et Guide Utilisateur")
+    try:
+        convert_md_to_docx(doc2_md, doc2_docx, "Visuels, Bugs et Guide Utilisateur")
+        print("Document 2 généré avec succès :", doc2_docx)
+    except PermissionError:
+        alt_path2 = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur_MisAJour.docx'
+        convert_md_to_docx(doc2_md, alt_path2, "Visuels, Bugs et Guide Utilisateur")
+        print(f"Document 2 était verrouillé (ouvert dans Word). Fichier mis à jour généré dans : {alt_path2}")
