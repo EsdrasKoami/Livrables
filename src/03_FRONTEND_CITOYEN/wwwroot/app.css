@@ -13577,28 +13577,84 @@ html[data-text-size="extra-grand"],
    STYLE D'IMPRESSION OFFICIEL ET EXPORT PDF DES BILLETS NUMÉRIQUES (AJOUT NO 29)
    ========================================================================= */
 @media print {
-    body * {
-        visibility: hidden !important;
+    @page {
+        size: portrait;
+        margin: 12mm 15mm;
     }
-    .portal-modal-window, .portal-modal-window *,
-    .billet-imprimable, .billet-imprimable * {
-        visibility: visible !important;
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
-    .portal-modal-window, .billet-imprimable {
-        position: fixed !important;
-        left: 50% !important;
-        top: 20px !important;
-        transform: translateX(-50%) !important;
-        width: 100% !important;
-        max-width: 600px !important;
+
+    /* Masquer les éléments hors-billet */
+    nav, header, .site-header, .portal-site-header, .portal-modal-footer, .portal-modal-close,
+    .no-print, button, .btn, .portal-btn-primary-action, .portal-card-search,
+    .portal-section-block, .portal-profile-bar, .portal-alert-success, .portal-alert-warning,
+    .app-shell > header, .btn-agenda {
+        display: none !important;
+    }
+
+    body, html {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .portal-modal-overlay {
+        position: static !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        display: block !important;
+        padding: 0 !important;
+        z-index: auto !important;
+    }
+
+    .portal-modal-window {
+        position: static !important;
+        transform: none !important;
+        max-width: 620px !important;
+        margin: 0 auto !important;
         box-shadow: none !important;
         border: 2px solid #003366 !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 20px !important;
+        border-radius: 12px !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
     }
-    .portal-modal-footer, .portal-modal-close, .no-print, nav, header {
-        display: none !important;
+
+    .portal-modal-header {
+        background: #003366 !important;
+        color: #ffffff !important;
+        padding: 16px 20px !important;
+        border-bottom: 2px solid #003366 !important;
+        display: block !important;
+        text-align: center !important;
+    }
+
+    .portal-modal-header h3 {
+        color: #ffffff !important;
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
+    }
+
+    .portal-modal-body, .billet-imprimable, .carte-billet-officiel {
+        position: static !important;
+        transform: none !important;
+        padding: 24px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        overflow: visible !important;
+        border: none !important;
+    }
+
+    .portal-modal-body svg, .carte-billet-officiel svg {
+        display: block !important;
+        margin: 0 auto !important;
     }
 }
 

@@ -882,8 +882,281 @@ window.rechercherCoordonneesAdresse = async function (adresse) {
 // GESTION DU TÉLÉCHARGEMENT ET IMPRESSION DU BILLET NUMÉRIQUE (AJOUT NO 29)
 // =========================================================================
 
-window.imprimerBillet = function () {
-    window.print();
+window.imprimerBillet = function (elementId) {
+    var elem = null;
+    if (elementId) {
+        elem = document.getElementById(elementId);
+    }
+    if (!elem) {
+        elem = document.getElementById('billet-modal-card') ||
+               document.getElementById('billet-confirmation-card') ||
+               document.querySelector('.billet-imprimable') ||
+               document.querySelector('.carte-billet-officiel');
+    }
+
+    if (!elem) {
+        window.print();
+        return;
+    }
+
+    // Extraction des attributs officiels du billet
+    var titre = elem.getAttribute('data-titre') || "Activité municipale";
+    var date = elem.getAttribute('data-date') || "Séance municipale";
+    var lieu = elem.getAttribute('data-lieu') || "Trois-Rivières";
+    var titulaire = elem.getAttribute('data-titulaire') || "Citoyen";
+    var code = elem.getAttribute('data-code') || "PASS-V3R";
+    var places = elem.getAttribute('data-places') || "1";
+    var org = elem.getAttribute('data-org') || "Ville de Trois-Rivières";
+    var nbPlaces = parseInt(places) || 1;
+    var placesTexte = nbPlaces > 1 ? (nbPlaces + " places (Valide pour " + nbPlaces + " participants)") : "1 place (Valide pour 1 participant)";
+
+    // Extraction du SVG QR code ou repli vectoriel
+    var svgElem = elem.querySelector('svg');
+    var svgHtml = svgElem ? svgElem.outerHTML : `
+        <svg width="140" height="140" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="white"/>
+            <rect x="5" y="5" width="25" height="25" fill="#003366"/>
+            <rect x="10" y="10" width="15" height="15" fill="white"/>
+            <rect x="13" y="13" width="9" height="9" fill="#003366"/>
+            <rect x="70" y="5" width="25" height="25" fill="#003366"/>
+            <rect x="75" y="10" width="15" height="15" fill="white"/>
+            <rect x="78" y="13" width="9" height="9" fill="#003366"/>
+            <rect x="5" y="70" width="25" height="25" fill="#003366"/>
+            <rect x="10" y="75" width="15" height="15" fill="white"/>
+            <rect x="13" y="78" width="9" height="9" fill="#003366"/>
+            <rect x="35" y="10" width="10" height="10" fill="#003366"/>
+            <rect x="50" y="20" width="12" height="8" fill="#003366"/>
+            <rect x="35" y="35" width="30" height="30" fill="#003366"/>
+            <rect x="42" y="42" width="16" height="16" fill="white"/>
+            <rect x="46" y="46" width="8" height="8" fill="#003366"/>
+            <rect x="70" y="40" width="8" height="15" fill="#003366"/>
+            <rect x="80" y="60" width="15" height="15" fill="#003366"/>
+            <rect x="35" y="75" width="15" height="10" fill="#003366"/>
+            <rect x="55" y="70" width="18" height="12" fill="#003366"/>
+        </svg>`;
+
+    var printHtml = `<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="utf-8">
+    <title>Billet Officiel - ${titre}</title>
+    <style>
+        @page {
+            size: portrait;
+            margin: 12mm 15mm;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #ffffff;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+        }
+        .billet-cadre {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 2.5px solid #003366;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .billet-bandeau {
+            background-color: #003366 !important;
+            color: #ffffff !important;
+            padding: 18px 24px;
+            text-align: center;
+        }
+        .billet-bandeau h1 {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin: 0 0 4px 0;
+            color: #ffffff !important;
+        }
+        .billet-bandeau p {
+            font-size: 12px;
+            margin: 0;
+            opacity: 0.95;
+            color: #ffffff !important;
+        }
+        .billet-corps {
+            padding: 24px;
+            text-align: center;
+        }
+        .billet-badge-ok {
+            display: inline-block;
+            background-color: #ecfdf5 !important;
+            border: 1px solid #a7f3d0 !important;
+            color: #065f46 !important;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 16px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .billet-nom-activite {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+            line-height: 1.3;
+        }
+        .billet-nom-org {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0 0 18px 0;
+        }
+        .billet-qr-zone {
+            display: inline-block;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            margin: 0 auto 18px auto;
+        }
+        .billet-qr-zone svg {
+            display: block;
+            margin: 0 auto;
+            width: 140px;
+            height: 140px;
+        }
+        .billet-code-pass {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 17px;
+            font-weight: 800;
+            color: #003366;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+        .billet-grille-details {
+            width: 100%;
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        .billet-ligne {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .billet-ligne:last-child {
+            margin-bottom: 0;
+        }
+        .billet-etiquette {
+            width: 135px;
+            font-weight: 700;
+            color: #475569;
+            flex-shrink: 0;
+        }
+        .billet-valeur {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .billet-avertissement {
+            background-color: #fffbeb !important;
+            border: 1px solid #fef3c7 !important;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #92400e;
+            text-align: left;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        .billet-bas-page {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 12px;
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="billet-cadre">
+        <div class="billet-bandeau">
+            <h1>Ville de Trois-Rivières</h1>
+            <p>Billet Numérique Officiel d'Accès</p>
+        </div>
+        <div class="billet-corps">
+            <div class="billet-badge-ok">Inscription confirmée & valide</div>
+            <div class="billet-nom-activite">${titre}</div>
+            <div class="billet-nom-org">${org}</div>
+
+            <div class="billet-qr-zone">
+                ${svgHtml}
+                <div class="billet-code-pass">${code}</div>
+            </div>
+
+            <div class="billet-grille-details">
+                <div class="billet-ligne">
+                    <span class="billet-etiquette">Titulaire :</span>
+                    <span class="billet-valeur">${titulaire}</span>
+                </div>
+                <div class="billet-ligne">
+                    <span class="billet-etiquette">Places réservées :</span>
+                    <span class="billet-valeur" style="color: #003366; font-weight: 700;">${placesTexte}</span>
+                </div>
+                <div class="billet-ligne">
+                    <span class="billet-etiquette">Date & Heure :</span>
+                    <span class="billet-valeur">${date}</span>
+                </div>
+                <div class="billet-ligne">
+                    <span class="billet-etiquette">Lieu :</span>
+                    <span class="billet-valeur">${lieu}</span>
+                </div>
+            </div>
+
+            <div class="billet-avertissement">
+                <strong>Consigne d'accueil :</strong> Veuillez présenter ce billet (sur votre appareil mobile ou imprimé) dès votre arrivée au point de contrôle.
+            </div>
+
+            <div class="billet-bas-page">
+                Conforme à la Loi 25 québécoise sur la protection des données personnelles &bull; Sans profilage ni géolocalisation &bull; Ville de Trois-Rivières
+            </div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+    // Impression propre et isolée via iframe invisible
+    var iframe = document.createElement('iframe');
+    iframe.name = 'iframe_print_billet_' + Date.now();
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    var doc = iframe.contentWindow || iframe.contentDocument;
+    if (doc.document) doc = doc.document;
+    doc.open();
+    doc.write(printHtml);
+    doc.close();
+
+    setTimeout(function () {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(function () {
+            if (iframe.parentNode) {
+                document.body.removeChild(iframe);
+            }
+        }, 2000);
+    }, 300);
 };
 
 window.telechargerBilletImage = function (elementId, nomFichier) {
