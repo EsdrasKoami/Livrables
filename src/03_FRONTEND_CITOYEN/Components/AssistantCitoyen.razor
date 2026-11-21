@@ -1,0 +1,546 @@
+@using EngagementCitoyen.Web.Models
+@using EngagementCitoyen.Web.Services
+@inject ActiviteService ServiceActivite
+@inject SessionStateService SessionState
+@inject IJSRuntime JSRuntime
+
+<!-- WIDGET FLOTTANT DE L'ASSISTANT VIRTUEL CITOYEN V3R -->
+<aside class="assistant-citoyen-wrapper @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "")" aria-label="@(SessionState.EstAnglais ? "V3R Citizen Virtual Assistant" : "Assistant virtuel citoyen Ville de Trois-Rivières")">
+    
+    @if (!_estOuvert)
+    {
+        <!-- Bouton flottant déclencheur -->
+        <button type="button" 
+                class="btn-flottant-assistant" 
+                @onclick="OuvrirChat" 
+                title="@(SessionState.EstAnglais ? "Open Citizen Assistant" : "Ouvrir l'assistant citoyen V3R")"
+                aria-label="@(SessionState.EstAnglais ? "Open Citizen Virtual Assistant" : "Ouvrir l'assistant citoyen virtuel")"
+                aria-expanded="false">
+            <span class="btn-assistant-icone-wrap">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span class="badge-pulse-online" title="En ligne"></span>
+            </span>
+            <span class="btn-assistant-label">
+                @(SessionState.EstAnglais ? "Ask a question" : "Assistant V3R")
+            </span>
+        </button>
+    }
+    else
+    {
+        <!-- Fenêtre de clavardage interactive -->
+        <div class="assistant-chat-panel" role="dialog" aria-modal="true" aria-labelledby="chat-titre-principal">
+            
+            <!-- En-tête de l'assistant -->
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-avatar-v3r">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <h3 id="chat-titre-principal" class="chat-titre">
+                            @(SessionState.EstAnglais ? "V3R Citizen Assistant" : "Assistant Citoyen V3R")
+                        </h3>
+                        <span class="chat-sous-titre">
+                            <span class="pastille-verte"></span>
+                            @(SessionState.EstAnglais ? "City of Trois-Rivières · Online" : "Ville de Trois-Rivières · En ligne")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="chat-header-actions">
+                    <button type="button" 
+                            class="btn-action-chat" 
+                            @onclick="ReinitialiserConversation" 
+                            title="@(SessionState.EstAnglais ? "Restart conversation" : "Réinitialiser la conversation")"
+                            aria-label="Réinitialiser la conversation">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                    <button type="button" 
+                            class="btn-action-chat btn-fermer-chat" 
+                            @onclick="FermerChat" 
+                            title="@(SessionState.EstAnglais ? "Close assistant" : "Fermer l'assistant")"
+                            aria-label="Fermer l'assistant">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corps des messages avec défilement -->
+            <div id="v3r-chat-messages" class="chat-messages-body" role="log" aria-live="polite">
+                
+                @foreach (var msg in _messages)
+                {
+                    <div class="chat-message-row @(msg.EstUtilisateur ? "msg-utilisateur" : "msg-assistant")">
+                        @if (!msg.EstUtilisateur)
+                        {
+                            <div class="msg-avatar" aria-hidden="true">
+                                <i class="bi bi-building"></i>
+                            </div>
+                        }
+
+                        <div class="msg-bulle-container">
+                            <div class="msg-bulle">
+                                <div class="msg-texte">
+                                    @((MarkupString)FormaterTexteEnHtml(msg.Texte))
+                                </div>
+
+                                @if (msg.ActivitesSuggerees != null && msg.ActivitesSuggerees.Any())
+                                {
+                                    <div class="chat-activites-list">
+                                        @foreach (var act in msg.ActivitesSuggerees)
+                                        {
+                                            <div class="chat-carte-activite">
+                                                <div class="chat-carte-top">
+                                                    @if (act.Tags != null && act.Tags.Any())
+                                                    {
+                                                        <span class="chat-tag">@act.Tags.First()</span>
+                                                    }
+                                                    <span class="chat-places @(act.PlacesRestantes > 0 ? "places-dispo" : "places-complet")">
+                                                        <i class="bi @(act.PlacesRestantes > 0 ? "bi-check-circle" : "bi-exclamation-circle")"></i>
+                                                        @(act.PlacesRestantes > 0 
+                                                            ? (SessionState.EstAnglais ? $"{act.PlacesRestantes} spots left" : $"{act.PlacesRestantes} places restantes") 
+                                                            : (SessionState.EstAnglais ? "Full (Waitlist)" : "Complet (Liste d'attente)"))
+                                                    </span>
+                                                </div>
+
+                                                <h4 class="chat-carte-titre">@act.ObtenirTitre(SessionState.EstAnglais)</h4>
+                                                
+                                                <div class="chat-carte-details">
+                                                    <div>
+                                                        <i class="bi bi-calendar3"></i>
+                                                        <span>@act.Date.ToString(SessionState.EstAnglais ? "MMM d, yyyy · h:mm tt" : "d MMMM yyyy · H:mm")</span>
+                                                    </div>
+                                                    <div>
+                                                        <i class="bi bi-geo-alt"></i>
+                                                        <span>@(string.IsNullOrEmpty(act.Lieu) ? "Trois-Rivières" : act.Lieu)</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="chat-carte-actions">
+                                                    <button type="button" 
+                                                            class="btn-chat-action-primaire" 
+                                                            @onclick="() => ChoisirActivite(act)">
+                                                        <i class="bi bi-eye"></i>
+                                                        <span>@(SessionState.EstAnglais ? "View & Register" : "Voir et s'inscrire")</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <span class="msg-heure">@msg.DateEnvoi.ToString("HH:mm")</span>
+                        </div>
+
+                        @if (msg.EstUtilisateur)
+                        {
+                            <div class="msg-avatar-user" aria-hidden="true">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (_estEnTrainDeReflechir)
+                {
+                    <div class="chat-message-row msg-assistant">
+                        <div class="msg-avatar" aria-hidden="true">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div class="msg-bulle-container">
+                            <div class="msg-bulle bulle-chargement">
+                                <span class="typing-dot"></span>
+                                <span class="typing-dot"></span>
+                                <span class="typing-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Suggestions rapides de questions (Chips cliquables) -->
+            <div class="chat-suggestions-bar">
+                <span class="suggestions-titre">
+                    <i class="bi bi-lightbulb"></i>
+                    @(SessionState.EstAnglais ? "Suggested questions:" : "Questions suggérées :")
+                </span>
+                <div class="chat-suggestions-pills">
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(1)">
+                        <i class="bi bi-calendar-week"></i>
+                        @(SessionState.EstAnglais ? "This weekend" : "Ce week-end")
+                    </button>
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(2)">
+                        <i class="bi bi-tag"></i>
+                        @(SessionState.EstAnglais ? "Free events" : "Activités gratuites")
+                    </button>
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(3)">
+                        <i class="bi bi-people"></i>
+                        @(SessionState.EstAnglais ? "Family" : "Pour la famille")
+                    </button>
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(4)">
+                        <i class="bi bi-bicycle"></i>
+                        @(SessionState.EstAnglais ? "Sports & outdoor" : "Sports & loisirs")
+                    </button>
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(5)">
+                        <i class="bi bi-question-circle"></i>
+                        @(SessionState.EstAnglais ? "How to register?" : "Comment s'inscrire ?")
+                    </button>
+                    <button type="button" class="btn-chat-suggestion" @onclick="() => ChoisirSuggestionParIndex(6)">
+                        <i class="bi bi-shield-lock"></i>
+                        @(SessionState.EstAnglais ? "Law 25 & privacy" : "Protection Loi 25")
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulaire d'envoi de message -->
+            <form class="chat-input-form" @onsubmit="EnvoyerMessageUtilisateur" @onsubmit:preventDefault>
+                <label for="assistant-input-champ" class="sr-only">@(SessionState.EstAnglais ? "Your question" : "Votre question")</label>
+                <input type="text" 
+                       id="assistant-input-champ"
+                       class="chat-input-texte"
+                       @bind="_messageEnCours"
+                       @bind:event="oninput"
+                       placeholder="@(SessionState.EstAnglais ? "Ask a question about activities..." : "Posez une question sur les activités...")"
+                       autocomplete="off"
+                       maxlength="250" />
+                
+                <button type="submit" 
+                        class="btn-chat-envoyer" 
+                        disabled="@(string.IsNullOrWhiteSpace(_messageEnCours) || _estEnTrainDeReflechir)"
+                        title="@(SessionState.EstAnglais ? "Send message" : "Envoyer")"
+                        aria-label="Envoyer">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+
+        </div>
+    }
+
+</aside>
+
+@code {
+    [Parameter] public EventCallback<ActiviteAffichage> OnSelectionnerActivite { get; set; }
+    [Parameter] public EventCallback<ActiviteAffichage> OnDemarrerInscription { get; set; }
+
+    private bool _estOuvert = false;
+    private bool _estEnTrainDeReflechir = false;
+    private string _messageEnCours = string.Empty;
+
+    public class MessageChatItem
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public bool EstUtilisateur { get; set; }
+        public string Texte { get; set; } = string.Empty;
+        public DateTime DateEnvoi { get; set; } = DateTime.Now;
+        public List<ActiviteAffichage>? ActivitesSuggerees { get; set; }
+    }
+
+    private List<MessageChatItem> _messages = new();
+
+    protected override void OnInitialized()
+    {
+        InitialiserMessageAccueil();
+    }
+
+    private void InitialiserMessageAccueil()
+    {
+        _messages.Clear();
+        _messages.Add(new MessageChatItem
+        {
+            EstUtilisateur = false,
+            Texte = SessionState.EstAnglais
+                ? "Hello! I am the City of Trois-Rivières Virtual Citizen Assistant. I can help you discover upcoming activities, check available spots, or guide you through the registration process. How can I assist you today?"
+                : "Bonjour ! Je suis l'assistant citoyen virtuel de la Ville de Trois-Rivières. Je peux vous faire des suggestions personnalisées, vérifier les places restantes ou vous expliquer les inscriptions. Que recherchez-vous aujourd'hui ?",
+            DateEnvoi = DateTime.Now
+        });
+    }
+
+    private async Task OuvrirChat()
+    {
+        _estOuvert = true;
+        StateHasChanged();
+        await JSRuntime.InvokeVoidAsync("window.defilerChatBas", "v3r-chat-messages");
+    }
+
+    private void FermerChat()
+    {
+        _estOuvert = false;
+    }
+
+    private void ReinitialiserConversation()
+    {
+        InitialiserMessageAccueil();
+        _messageEnCours = string.Empty;
+    }
+
+    private async Task ChoisirSuggestionParIndex(int index)
+    {
+        string msg = index switch
+        {
+            1 => SessionState.EstAnglais ? "Activities this weekend" : "Activités ce week-end",
+            2 => SessionState.EstAnglais ? "Free activities" : "Activités gratuites",
+            3 => SessionState.EstAnglais ? "Family activities" : "Pour toute la famille",
+            4 => SessionState.EstAnglais ? "Sports and outdoor" : "Sports et plein air",
+            5 => SessionState.EstAnglais ? "How to register?" : "Comment s'inscrire ?",
+            6 => SessionState.EstAnglais ? "Privacy policy and Law 25" : "Protection des données Loi 25",
+            _ => string.Empty
+        };
+        if (!string.IsNullOrEmpty(msg))
+        {
+            await EnvoyerMessageSuggere(msg);
+        }
+    }
+
+    private async Task EnvoyerMessageSuggere(string suggestion)
+    {
+        _messageEnCours = suggestion;
+        await EnvoyerMessageUtilisateur();
+    }
+
+    private async Task EnvoyerMessageUtilisateur()
+    {
+        if (string.IsNullOrWhiteSpace(_messageEnCours) || _estEnTrainDeReflechir)
+            return;
+
+        var texte = _messageEnCours.Trim();
+        _messageEnCours = string.Empty;
+
+        _messages.Add(new MessageChatItem
+        {
+            EstUtilisateur = true,
+            Texte = texte,
+            DateEnvoi = DateTime.Now
+        });
+
+        _estEnTrainDeReflechir = true;
+        StateHasChanged();
+        await JSRuntime.InvokeVoidAsync("window.defilerChatBas", "v3r-chat-messages");
+
+        // Simulation légère d'analyse sémantique locale
+        await Task.Delay(250);
+
+        var reponse = TraiterRequeteIntelligente(texte);
+
+        _messages.Add(new MessageChatItem
+        {
+            EstUtilisateur = false,
+            Texte = reponse.Texte,
+            ActivitesSuggerees = reponse.Activites,
+            DateEnvoi = DateTime.Now
+        });
+
+        _estEnTrainDeReflechir = false;
+        StateHasChanged();
+        await JSRuntime.InvokeVoidAsync("window.defilerChatBas", "v3r-chat-messages");
+    }
+
+    private async Task ChoisirActivite(ActiviteAffichage act)
+    {
+        if (OnSelectionnerActivite.HasDelegate)
+        {
+            await OnSelectionnerActivite.InvokeAsync(act);
+        }
+    }
+
+    private (string Texte, List<ActiviteAffichage>? Activites) TraiterRequeteIntelligente(string prompt)
+    {
+        var q = (prompt ?? string.Empty).ToLowerInvariant().Trim();
+        var activites = ServiceActivite.ObtenirTout();
+        var isEn = SessionState.EstAnglais;
+
+        // 1. Salutations et politesse
+        if (q is "bonjour" or "salut" or "allo" or "hello" or "hi" or "hey" or "aide" or "bonsoir")
+        {
+            return (isEn
+                ? "Hello! I am ready to help you explore our community events, verify remaining spaces, or assist with your reservation. You can type a topic like *sports*, *culture*, *weekend*, or click one of the suggested buttons below."
+                : "Bonjour ! Ravi de vous assister. Vous pouvez me demander des événements par thème (ex. : *sport*, *culture*, *activités gratuites*), par période (*ce week-end*, *cette semaine*) ou poser des questions sur les inscriptions.", null);
+        }
+
+        // 2. Questions administratives : Inscription et réservation
+        if (q.Contains("inscri") || q.Contains("reserver") || q.Contains("réserv") || q.Contains("register") || q.Contains("book"))
+        {
+            var texte = isEn
+                ? "Here is how to register for a City of Trois-Rivières activity:<br/>" +
+                  "1. Select the event of your choice and click <strong>Register</strong>.<br/>" +
+                  "2. Fill in the quick 60-second form (Name, Email, Phone, and number of spots up to 4).<br/>" +
+                  "3. Indicate any accessibility needs if applicable.<br/>" +
+                  "4. You will instantly receive a confirmation email with your digital pass and unique cancellation link."
+                : "Voici la marche à suivre pour vous inscrire à une activité :<br/>" +
+                  "1. Cliquez sur le bouton <strong>« S'inscrire »</strong> de l'activité souhaitée.<br/>" +
+                  "2. Remplissez le formulaire rapide (Prénom, Nom, Courriel, Téléphone, et nombre de places jusqu'à 4).<br/>" +
+                  "3. Spécifiez vos besoins particuliers ou d'accessibilité (PMR, LSQ) au besoin.<br/>" +
+                  "4. Vous recevrez instantanément un courriel officiel de confirmation avec votre billet numérique et votre lien d'annulation.";
+            return (texte, null);
+        }
+
+        // 3. Questions légales : Loi 25 et protection des données
+        if (q.Contains("loi 25") || q.Contains("confidentialit") || q.Contains("donn") || q.Contains("privacy") || q.Contains("data"))
+        {
+            var texte = isEn
+                ? "The City of Trois-Rivières rigorously complies with <strong>Quebec Law 25</strong> on the protection of personal data:<br/>" +
+                  "• Explicit citizen consent is required before any collection.<br/>" +
+                  "• Data is strictly utilized for event registration and verification.<br/>" +
+                  "• Automatic anonymization occurs after 30 days once activities end.<br/>" +
+                  "• No commercial sale or third-party sharing of your information."
+                : "La Ville de Trois-Rivières respecte rigoureusement la <strong>Loi 25 québécoise</strong> sur la protection des données personnelles :<br/>" +
+                  "• Consentement explicite obligatoire lors de chaque inscription.<br/>" +
+                  "• Données strictement hébergées pour la logistique municipale.<br/>" +
+                  "• Anonymisation automatique après 30 jours pour toute donnée expirée.<br/>" +
+                  "• Aucun partage ni revente commerciale de vos informations.";
+            return (texte, null);
+        }
+
+        // 4. Liste d'attente
+        if (q.Contains("liste d'attente") || q.Contains("attente") || q.Contains("complet") || q.Contains("waitlist") || q.Contains("full"))
+        {
+            var texte = isEn
+                ? "When an activity reaches full capacity, an <strong>automated waitlist</strong> activates automatically. If a registered citizen cancels, the system automatically notifies the next citizen in line by order of priority."
+                : "Lorsqu'une activité affiche complet (0 place restante), notre <strong>système de liste d'attente automatisée</strong> prend le relais. Dès qu'une place se libère suite à une annulation, le premier citoyen sur la liste d'attente est automatiquement invité à valider sa place.";
+            return (texte, null);
+        }
+
+        // 5. Contact, 311 et Hôtel de Ville
+        if (q.Contains("contact") || q.Contains("311") || q.Contains("telephone") || q.Contains("téléphone") || q.Contains("adresse") || q.Contains("horaire"))
+        {
+            var texte = isEn
+                ? "Municipal Citizen Services:<br/>" +
+                  "• Citizen phone line: <strong>311</strong> (or 819 374-2002 from outside).<br/>" +
+                  "• City Hall: 1325, place de l'Hôtel-de-Ville, Trois-Rivières (QC) G9A 5H3.<br/>" +
+                  "• Hours: Monday to Friday, 8:30 AM to 4:30 PM."
+                : "Pour joindre les services municipaux de la Ville de Trois-Rivières :<br/>" +
+                  "• Ligne citoyenne : <strong>311</strong> (ou 819 374-2002 de l'extérieur).<br/>" +
+                  "• Hôtel de Ville : 1325, place de l'Hôtel-de-Ville, Trois-Rivières (Québec) G9A 5H3.<br/>" +
+                  "• Heures d'ouverture : Du lundi au vendredi, de 8 h 30 à 16 h 30.";
+            return (texte, null);
+        }
+
+        // 6. Mon Espace citoyen / Retrouver mes billets
+        if (q.Contains("mes inscriptions") || q.Contains("mon espace") || q.Contains("billet") || q.Contains("retrouver") || q.Contains("ticket"))
+        {
+            var texte = isEn
+                ? "You can view and manage all your event registrations in real time by accessing <strong><a href='/mes-inscriptions'>My Registrations</a></strong> in the top menu. Simply enter your email address to receive your secure management link."
+                : "Vous pouvez consulter et gérer toutes vos inscriptions en vous rendant dans <strong><a href='/mes-inscriptions'>Mon Espace Citoyen</a></strong> (accessible dans le menu supérieur). Il vous suffit de renseigner votre courriel pour accéder à vos réservations en cours.";
+            return (texte, null);
+        }
+
+        // 7. Activités du week-end (Vendredi soir, Samedi, Dimanche)
+        if (q.Contains("week-end") || q.Contains("weekend") || q.Contains("fin de semaine") || q.Contains("samedi") || q.Contains("dimanche"))
+        {
+            var today = DateTime.UtcNow.Date;
+            int daysUntilFriday = ((int)DayOfWeek.Friday - (int)today.DayOfWeek + 7) % 7;
+            var vendredi = today.AddDays(daysUntilFriday);
+            var dimanche = vendredi.AddDays(2);
+
+            var matches = activites
+                .Where(x => x.Date.Date <= dimanche && (x.DateFin != default ? x.DateFin.Date : x.Date.Date) >= vendredi)
+                .Take(4)
+                .ToList();
+
+            if (matches.Any())
+            {
+                var txt = isEn 
+                    ? $"Here are the events scheduled for this weekend in Trois-Rivières ({matches.Count} found):"
+                    : $"Voici les activités programmées pour cette fin de semaine à Trois-Rivières ({matches.Count} trouvée(s)) :";
+                return (txt, matches);
+            }
+        }
+
+        // 8. Activités gratuites
+        if (q.Contains("gratuit") || q.Contains("free") || q.Contains("sans frais") || q.Contains("libre") || q.Contains("prix") || q.Contains("cout") || q.Contains("coût"))
+        {
+            var matches = activites
+                .Where(x => x.Tags.Any(t => t.Contains("Bibliothèque", StringComparison.OrdinalIgnoreCase) || t.Contains("Famille", StringComparison.OrdinalIgnoreCase) || t.Contains("Culture", StringComparison.OrdinalIgnoreCase)))
+                .Take(4)
+                .ToList();
+
+            if (!matches.Any()) matches = activites.Take(3).ToList();
+
+            var txt = isEn
+                ? $"The City of Trois-Rivières offers numerous free citizen activities. Here are recommended selections:"
+                : $"La Ville de Trois-Rivières offre une grande majorité d'activités citoyennes gratuites en libre accès. En voici une sélection :";
+            return (txt, matches);
+        }
+
+        // 9. Famille et enfants
+        if (q.Contains("famille") || q.Contains("family") || q.Contains("enfant") || q.Contains("kid") || q.Contains("child") || q.Contains("bébé") || q.Contains("jeunesse"))
+        {
+            var matches = activites
+                .Where(x => x.Tags.Any(t => t.Contains("Famille", StringComparison.OrdinalIgnoreCase)) || x.Titre.Contains("enfant", StringComparison.OrdinalIgnoreCase) || x.Description.Contains("famille", StringComparison.OrdinalIgnoreCase))
+                .Take(4)
+                .ToList();
+
+            if (!matches.Any()) matches = activites.Take(3).ToList();
+
+            var txt = isEn
+                ? $"Here are family-friendly activities suitable for parents and children:"
+                : $"Voici les activités parfaites pour toute la famille et les enfants à Trois-Rivières :";
+            return (txt, matches);
+        }
+
+        // 10. Sports et plein air
+        if (q.Contains("sport") || q.Contains("marche") || q.Contains("vélo") || q.Contains("velo") || q.Contains("course") || q.Contains("randonnée") || q.Contains("gym") || q.Contains("fitness") || q.Contains("plein air"))
+        {
+            var matches = activites
+                .Where(x => x.Tags.Any(t => t.Contains("Sport", StringComparison.OrdinalIgnoreCase) || t.Contains("Environnement", StringComparison.OrdinalIgnoreCase)) || x.Description.Contains("sport", StringComparison.OrdinalIgnoreCase) || x.Titre.Contains("course", StringComparison.OrdinalIgnoreCase))
+                .Take(4)
+                .ToList();
+
+            if (!matches.Any()) matches = activites.Take(3).ToList();
+
+            var txt = isEn
+                ? $"Looking to stay active? Here are our recommended sports and outdoor activities:"
+                : $"Envie de bouger ? Voici nos activités sportives et de plein air recommandées :";
+            return (txt, matches);
+        }
+
+        // 11. Culture, bibliothèques, musique et spectacles
+        if (q.Contains("culture") || q.Contains("art") || q.Contains("musique") || q.Contains("concert") || q.Contains("théâtre") || q.Contains("theatre") || q.Contains("biblioth") || q.Contains("livre") || q.Contains("spectacle"))
+        {
+            var matches = activites
+                .Where(x => x.Tags.Any(t => t.Contains("Culture", StringComparison.OrdinalIgnoreCase) || t.Contains("Bibliothèque", StringComparison.OrdinalIgnoreCase)) || x.Description.Contains("musique", StringComparison.OrdinalIgnoreCase))
+                .Take(4)
+                .ToList();
+
+            if (!matches.Any()) matches = activites.Take(3).ToList();
+
+            var txt = isEn
+                ? $"Here are the top cultural, musical, and library events:"
+                : $"Voici les événements culturels, musicaux et d'ateliers en bibliothèque :";
+            return (txt, matches);
+        }
+
+        // 12. Recherche sémantique par mots-clés générale
+        var mots = q.Split(new[] { ' ', ',', '.', ';', '?', '!', '\'', '"' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Where(m => m.Length > 2 && m is not "les" and not "des" and not "une" and not "pour" and not "dans" and not "avec" and not "the" and not "for")
+                    .ToList();
+
+        var correspondances = activites
+            .Where(a => mots.Any(m => a.Titre.Contains(m, StringComparison.OrdinalIgnoreCase) || 
+                                      a.Description.Contains(m, StringComparison.OrdinalIgnoreCase) || 
+                                      a.Lieu.Contains(m, StringComparison.OrdinalIgnoreCase) ||
+                                      a.Tags.Any(t => t.Contains(m, StringComparison.OrdinalIgnoreCase))))
+            .Take(4)
+            .ToList();
+
+        if (correspondances.Any())
+        {
+            var txt = isEn
+                ? $"I found {correspondances.Count} activity(ies) matching your search for \"{prompt}\":"
+                : $"J'ai trouvé {correspondances.Count} activité(s) correspondant à votre recherche « {prompt} » :";
+            return (txt, correspondances);
+        }
+
+        // 13. Fallback chaleureux avec suggestions populaires
+        var populaires = activites.OrderByDescending(a => a.InscriptionsCount).Take(3).ToList();
+        var fallbackTxt = isEn
+            ? $"I didn't find specific activities for \"{prompt}\". However, here are the most popular activities currently in Trois-Rivières:"
+            : $"Je n'ai pas trouvé d'activité spécifique correspondant à « {prompt} ». Voici toutefois les activités les plus populaires actuellement à Trois-Rivières :";
+        return (fallbackTxt, populaires);
+    }
+
+    private string FormaterTexteEnHtml(string texte)
+    {
+        if (string.IsNullOrEmpty(texte)) return string.Empty;
+        return texte.Replace("\n", "<br/>");
+    }
+}

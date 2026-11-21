@@ -543,26 +543,29 @@ window.obtenirPositionGps = function () {
 
 
 // 5. Défilement immédiat vers le haut de la page
-
 window.defilerHautPage = function () {
-
     try {
-
         window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-
         document.body.scrollTop = 0;
-
         if (document.documentElement) {
-
             document.documentElement.scrollTop = 0;
-
         }
-
     } catch (e) {
-
         window.scrollTo(0, 0);
-
     }
+};
+
+// Défilement automatique vers le bas pour le clavardage de l'Assistant Citoyen
+window.defilerChatBas = function (elementId) {
+    try {
+        var el = document.getElementById(elementId || 'v3r-chat-messages');
+        if (el) {
+            setTimeout(function () {
+                el.scrollTop = el.scrollHeight;
+            }, 50);
+        }
+    } catch (e) { }
+};
 
 };
 
