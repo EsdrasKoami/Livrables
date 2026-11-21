@@ -21,6 +21,9 @@ public class InscriptionItemDto
     public string Lieu { get; set; } = string.Empty;
     public DateTime DateHeure { get; set; }
     public string Statut { get; set; } = string.Empty;
+    public int NombrePlaces { get; set; } = 1;
+    public string ReservationToken { get; set; } = string.Empty;
+    public DateTime? DateExpiration { get; set; }
     public int PositionFileAttente { get; set; }
     public string JetonAnnulation { get; set; } = string.Empty;
     public string? CalendrierIcsUrl { get; set; }

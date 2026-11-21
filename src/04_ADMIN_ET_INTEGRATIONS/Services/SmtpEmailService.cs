@@ -21,26 +21,36 @@ public class SmtpEmailService : IEmailService
         _logger = logger;
     }
 
+    public Task EnvoyerValidationCourrielAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string lienValidation,
+        int minutesExpiration = 20) => EnvoyerValidationCourrielAsync(courriel, prenom, nom, nomActivite, lienValidation, minutesExpiration, 1);
+
     public async Task EnvoyerValidationCourrielAsync(
         string courriel,
         string prenom,
         string nom,
         string nomActivite,
         string lienValidation,
-        int minutesExpiration = 20)
+        int minutesExpiration,
+        int nombrePlaces)
     {
         // 1. Toujours afficher dans la console pour le suivi et les tests
         _logger.LogInformation("=================================================");
         _logger.LogInformation("✉️ [VÉRIFICATION COURRIEL - VILLE DE TROIS-RIVIÈRES]");
         _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
         _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
-        _logger.LogInformation("Réservation  : Place réservée temporairement pendant {Minutes} minutes.", minutesExpiration);
+        _logger.LogInformation("Réservation  : {Places} place(s) réservée(s) temporairement pendant {Minutes} minutes.", nombrePlaces, minutesExpiration);
         _logger.LogInformation("Lien validation : {LienValidation}", lienValidation);
         _logger.LogInformation("=================================================");
 
         // 2. Envoi réel si SMTP est configuré
         var lienFinal = ObtenirUrlPubliqueOuLocale(lienValidation);
 
+        var placesTexte = nombrePlaces > 1 ? $"{nombrePlaces} places" : "1 place";
         var sujet = $"[Action requise] Confirmez votre place pour '{nomActivite}' - Ville de Trois-Rivières";
         var html = $@"
 <!DOCTYPE html>
@@ -66,12 +76,12 @@ public class SmtpEmailService : IEmailService
         </div>
         <div class='content'>
             <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
-            <p>Nous avons bien reçu votre demande d'inscription à l'activité municipale :</p>
+            <p>Nous avons bien reçu votre demande d'inscription pour <strong>{placesTexte}</strong> à l'activité municipale :</p>
             <p style='font-size: 17px; font-weight: bold; color: #005596;'>📍 {nomActivite}</p>
             
             <div class='alert-box'>
-                ⏱️ <strong>Votre place est temporairement gardée pendant {minutesExpiration} minutes.</strong><br>
-                Pour confirmer définitivement votre réservation, veuillez valider votre adresse courriel en cliquant sur le bouton ci-dessous :
+                ⏱️ <strong>Votre réservation ({placesTexte}) est temporairement gardée pendant {minutesExpiration} minutes.</strong><br>
+                Pour confirmer définitivement votre place et générer votre billet d'accès officiel, veuillez valider votre adresse courriel en cliquant ci-dessous :
             </div>
 
             <div style='text-align: center; margin: 28px 0;'>
@@ -90,23 +100,33 @@ public class SmtpEmailService : IEmailService
         await EnvoyerParSmtpAsync(courriel, sujet, html);
     }
 
+    public Task EnvoyerConfirmationInscriptionAsync(
+        string courriel,
+        string prenom,
+        string nom,
+        string nomActivite,
+        string? lienAnnulation = null) => EnvoyerConfirmationInscriptionAsync(courriel, prenom, nom, nomActivite, lienAnnulation, 1);
+
     public async Task EnvoyerConfirmationInscriptionAsync(
         string courriel,
         string prenom,
         string nom,
         string nomActivite,
-        string? lienAnnulation = null)
+        string? lienAnnulation,
+        int nombrePlaces)
     {
         _logger.LogInformation("=================================================");
         _logger.LogInformation("📧 [CONFIRMATION INSCRIPTION VILLE DE TROIS-RIVIÈRES]");
         _logger.LogInformation("Destinataire : {Prenom} {Nom} <{Courriel}>", prenom, nom, courriel);
         _logger.LogInformation("Activité     : {NomActivite}", nomActivite);
+        _logger.LogInformation("Places       : {NombrePlaces}", nombrePlaces);
         _logger.LogInformation("=================================================");
 
         var lienAnnulFinal = string.IsNullOrWhiteSpace(lienAnnulation) ? null : ObtenirUrlPubliqueOuLocale(lienAnnulation);
         var urlEspaceCitoyen = ObtenirUrlPubliqueOuLocale($"http://localhost:5229/mon-espace?courriel={WebUtility.UrlEncode(courriel)}");
         var passCode = "PASS-" + (lienAnnulation != null && lienAnnulation.Length >= 8 ? lienAnnulation.Substring(lienAnnulation.Length - 8).ToUpper() : "V3R-CONFIRME");
-        var sujet = $"Confirmation de votre inscription & Billet d'accès - '{nomActivite}'";
+        var placesTexte = nombrePlaces > 1 ? $"{nombrePlaces} places" : "1 place";
+        var sujet = $"Confirmation de votre inscription & Billet d'accès ({placesTexte}) - '{nomActivite}'";
         var sectionAnnulation = string.IsNullOrWhiteSpace(lienAnnulFinal)
             ? ""
             : $@"
@@ -142,9 +162,10 @@ public class SmtpEmailService : IEmailService
             <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
             <p>Félicitations ! Votre inscription pour l'activité suivante est officiellement <strong>confirmée</strong> :</p>
             <p style='font-size: 18px; font-weight: bold; color: #005596;'>📍 {nomActivite}</p>
+            <p style='font-size: 15px; color: #1e293b;'><strong>Places réservées :</strong> {placesTexte} (Valide pour {nombrePlaces} participant{(nombrePlaces > 1 ? "s" : "")})</p>
             
             <div class='ticket-box'>
-                <div style='font-size: 13px; font-weight: bold; color: #166534; text-transform: uppercase;'>Votre passe d'accès officiel</div>
+                <div style='font-size: 13px; font-weight: bold; color: #166534; text-transform: uppercase;'>Votre passe d'accès officiel ({placesTexte})</div>
                 <div class='ticket-code'>{passCode}</div>
                 <p style='margin: 6px 0 0 0; font-size: 13px; color: #475569;'>Présentez ce billet sur votre téléphone ou imprimé lors de votre arrivée sur place.</p>
                 <div style='margin-top: 14px;'>

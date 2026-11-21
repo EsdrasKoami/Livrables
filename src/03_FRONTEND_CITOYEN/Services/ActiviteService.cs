@@ -329,13 +329,23 @@ public class ActiviteService
                 try
                 {
                     var lienValidation = $"{baseUrl}/validation/{hold.ReservationToken}";
-                    _ = Task.Run(() => _emailService.EnvoyerValidationCourrielAsync(
-                        citoyen.Courriel,
-                        citoyen.Prenom,
-                        citoyen.Nom,
-                        activite.Titre,
-                        lienValidation,
-                        20));
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await _emailService.EnvoyerValidationCourrielAsync(
+                                citoyen.Courriel,
+                                citoyen.Prenom,
+                                citoyen.Nom,
+                                activite.Titre,
+                                lienValidation,
+                                20,
+                                hold.NombrePlaces);
+                        }
+                        catch
+                        {
+                        }
+                    });
                 }
                 catch
                 {
@@ -363,6 +373,7 @@ public class ActiviteService
 
         var inscription = _context.Inscriptions
             .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
             .Include(i => i.Citoyen)
             .FirstOrDefault(i => i.ReservationToken == token.Trim());
 
@@ -394,12 +405,22 @@ public class ActiviteService
             try
             {
                 var lienAnnulation = $"http://localhost:5229/desinscription/{inscription.JetonAnnulation}";
-                _ = Task.Run(() => _emailService.EnvoyerConfirmationInscriptionAsync(
-                    inscription.Citoyen.Courriel,
-                    inscription.Citoyen.Prenom,
-                    inscription.Citoyen.Nom,
-                    inscription.Activite.Titre,
-                    lienAnnulation));
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailService.EnvoyerConfirmationInscriptionAsync(
+                            inscription.Citoyen.Courriel,
+                            inscription.Citoyen.Prenom,
+                            inscription.Citoyen.Nom,
+                            inscription.Activite.Titre,
+                            lienAnnulation,
+                            inscription.NombrePlaces);
+                    }
+                    catch
+                    {
+                    }
+                });
             }
             catch
             {
@@ -574,6 +595,7 @@ public class ActiviteService
         return await _context.Inscriptions
             .AsNoTracking()
             .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
             .Include(i => i.Citoyen)
             .FirstOrDefaultAsync(i => i.ReservationToken == token.Trim());
     }

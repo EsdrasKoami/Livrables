@@ -679,6 +679,10 @@
                 <p style="color: #334155;">
                     @(SessionState.EstAnglais ? $"A confirmation email with your validation link has been sent to {_formModel.Courriel}. Please click on it within 20 minutes to confirm your registration." : $"Un courriel de confirmation avec votre lien de validation a été envoyé à {_formModel.Courriel}. Veuillez cliquer sur ce lien d'ici 20 minutes pour confirmer définitivement votre place. Passé ce délai, elle sera automatiquement libérée.")
                 </p>
+                <p style="font-size: 0.88rem; color: #64748b; margin-top: -6px; margin-bottom: 16px;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    @(SessionState.EstAnglais ? "Check your Spam or Promotions folder if the message does not appear in your primary inbox." : "Vérifiez vos dossiers Pourriels / Spams ou l'onglet Promotions si le message n'apparaît pas dans votre boîte de réception principale.")
+                </p>
 
                 @if (!string.IsNullOrEmpty(_dernierTokenHold))
                 {

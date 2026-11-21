@@ -12,6 +12,7 @@
 @inject EngagementCitoyen.Backend.Services.IEmailService EmailService
 @inject SessionStateService SessionState
 @inject IJSRuntime JSRuntime
+@inject ActiviteService ServiceActivite
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -118,7 +119,7 @@
                 <div class="portal-section-header">
                     <h2 id="titre-inscriptions-actives" class="portal-section-title">
                         <i class="bi bi-check-circle-fill text-success"></i>
-                        <span>Inscriptions confirmées (@_donnees.InscriptionsActives.Count)</span>
+                        <span>Inscriptions actives & billets (@_donnees.InscriptionsActives.Count)</span>
                     </h2>
                 </div>
 
@@ -134,13 +135,23 @@
                     <div class="portal-grid-activities">
                         @foreach (var item in _donnees.InscriptionsActives)
                         {
-                            <article class="portal-activity-card">
+                            var estConfirmee = item.Statut == "Confirmee";
+                            <article class="portal-activity-card @(estConfirmee ? "" : "card-waitlist")">
                                 <div>
                                     <div class="portal-card-topbar">
                                         <span class="portal-badge-org">@item.OrganisationNom</span>
-                                        <span class="portal-badge-status-ok">
-                                            <i class="bi bi-check-circle-fill me-1"></i>Confirmée
-                                        </span>
+                                        @if (estConfirmee)
+                                        {
+                                            <span class="portal-badge-status-ok">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Confirmée (@item.NombrePlaces place@(item.NombrePlaces > 1 ? "s" : ""))
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="portal-badge-status-wait" style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;">
+                                                <i class="bi bi-clock-history me-1"></i>En attente de validation (@item.NombrePlaces place@(item.NombrePlaces > 1 ? "s" : ""))
+                                            </span>
+                                        }
                                     </div>
 
                                     <h3 class="portal-activity-titre">@item.TitreActivite</h3>
@@ -154,7 +165,25 @@
                                             <i class="bi bi-geo-alt-fill text-primary"></i>
                                             <span>@item.Lieu</span>
                                         </div>
+                                        <div class="portal-meta-item">
+                                            <i class="bi bi-people-fill text-primary"></i>
+                                            <span><strong>@item.NombrePlaces place@(item.NombrePlaces > 1 ? "s" : "")</strong> réservée@(item.NombrePlaces > 1 ? "s" : "")</span>
+                                        </div>
                                     </div>
+
+                                    @if (!estConfirmee && !string.IsNullOrWhiteSpace(item.ReservationToken))
+                                    {
+                                        <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.85rem; color: #92400e;">
+                                            <div style="font-weight: 700; margin-bottom: 4px;">Place gardée temporairement</div>
+                                            <div>Votre place est réservée. Confirmez-la ci-dessous pour activer immédiatement votre billet officiel :</div>
+                                            <div style="margin-top: 10px;">
+                                                <button type="button" class="btn btn-sm" style="background: #16a34a; color: white; font-weight: 700; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" @onclick="() => ValiderInscriptionDirecte(item)">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    <span>Confirmer ma place maintenant</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
 
                                 <div class="portal-actions-duo">
@@ -279,15 +308,19 @@
                                         <td>
                                             @if (item.Statut == "Annulee")
                                             {
-                                                <span style="color: #64748b; font-weight: 600;">Annulée</span>
+                                                <span style="color: #64748b; font-weight: 600;"><i class="bi bi-x-circle me-1"></i>Annulée</span>
+                                            }
+                                            else if (item.Statut == "Expiree")
+                                            {
+                                                <span style="color: #dc2626; font-weight: 600;"><i class="bi bi-clock-history me-1"></i>Expirée</span>
                                             }
                                             else
                                             {
-                                                <span style="color: #16a34a; font-weight: 600;">Complétée</span>
+                                                <span style="color: #16a34a; font-weight: 600;"><i class="bi bi-check-circle-fill me-1"></i>Complétée</span>
                                             }
                                         </td>
                                         <td style="text-align: right;">
-                                            @if (item.Statut != "Annulee")
+                                            @if (item.Statut == "Confirmee" || item.Statut == "Completee")
                                             {
                                                 @if (_evaluationsEffectuees.Contains(item.InscriptionId))
                                                 {
@@ -338,9 +371,10 @@
                      data-lieu="@_billetSelectionne.Lieu"
                      data-titulaire="@(_donnees?.NomComplet ?? "Citoyen")"
                      data-code="PASS-@(_billetSelectionne.JetonAnnulation.Length >= 8 ? _billetSelectionne.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK")"
+                     data-places="@_billetSelectionne.NombrePlaces"
                      data-org="@_billetSelectionne.OrganisationNom">
                     <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;">
-                        Inscription confirmée & valide
+                        @(_billetSelectionne.Statut == "Confirmee" ? "Inscription confirmée & valide" : "Place réservée (En attente de validation)")
                     </div>
                     <h4 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 4px 0; color: #0f172a;">@_billetSelectionne.TitreActivite</h4>
                     <p style="color: #64748b; font-size: 0.88rem; margin: 0 0 18px 0;">@_billetSelectionne.OrganisationNom</p>
@@ -376,7 +410,8 @@
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: left; font-size: 0.86rem; color: #334155;">
                         <div style="margin-bottom: 4px;"><strong>Titulaire :</strong> @_donnees?.NomComplet</div>
                         <div style="margin-bottom: 4px;"><strong>Date & heure :</strong> @_billetSelectionne.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</div>
-                        <div><strong>Lieu de l'activité :</strong> @_billetSelectionne.Lieu</div>
+                        <div style="margin-bottom: 4px;"><strong>Lieu de l'activité :</strong> @_billetSelectionne.Lieu</div>
+                        <div><strong>Places réservées :</strong> @_billetSelectionne.NombrePlaces place@(_billetSelectionne.NombrePlaces > 1 ? "s" : "") (Valide pour @_billetSelectionne.NombrePlaces participant@(_billetSelectionne.NombrePlaces > 1 ? "s" : ""))</div>
                     </div>
                 </div>
                 <div class="portal-modal-footer">
@@ -635,11 +670,14 @@
                     Lieu = act?.Lieu ?? "",
                     DateHeure = act?.DateHeure ?? DateTime.MinValue,
                     Statut = ins.Statut.ToString(),
+                    NombrePlaces = ins.NombrePlaces > 0 ? ins.NombrePlaces : 1,
+                    ReservationToken = ins.ReservationToken ?? "",
+                    DateExpiration = ins.DateExpiration,
                     JetonAnnulation = ins.JetonAnnulation ?? "",
                     CalendrierIcsUrl = $"/api/activites/{ins.ActiviteId}/calendrier.ics"
                 };
 
-                if (ins.Statut == StatutInscription.Confirmee && act != null && act.DateFin >= maintenant)
+                if ((ins.Statut == StatutInscription.Confirmee || (ins.Statut == StatutInscription.EnAttente && ins.DateExpiration > maintenant)) && act != null && act.DateFin >= maintenant)
                 {
                     dto.InscriptionsActives.Add(item);
                 }
@@ -668,6 +706,28 @@
         finally
         {
             _estEnChargement = false;
+        }
+    }
+
+    private async Task ValiderInscriptionDirecte(InscriptionItemDto item)
+    {
+        if (string.IsNullOrWhiteSpace(item.ReservationToken)) return;
+        try
+        {
+            var res = ServiceActivite.ValiderCourriel(item.ReservationToken);
+            if (res.Succes)
+            {
+                _messageSucces = "Votre inscription est maintenant officiellement confirmée ! Vous pouvez afficher ou télécharger votre billet.";
+                await ChargerInscriptions();
+            }
+            else
+            {
+                _messageErreur = res.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            _messageErreur = ex.Message;
         }
     }
 

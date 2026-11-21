@@ -18,6 +18,12 @@ public interface IEmailService
     Task EnvoyerConfirmationInscriptionAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
 
     /// <summary>
+    /// Envoie une confirmation d'inscription avec le nombre de places réservées.
+    /// </summary>
+    Task EnvoyerConfirmationInscriptionAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation, int nombrePlaces) =>
+        EnvoyerConfirmationInscriptionAsync(courriel, prenom, nom, nomActivite, lienAnnulation);
+
+    /// <summary>
     /// Envoie une notification lorsqu'un citoyen est promu de la liste d'attente à une inscription confirmée.
     /// </summary>
     Task EnvoyerNotificationPromotionListeAttenteAsync(string courriel, string prenom, string nom, string nomActivite, string? lienAnnulation = null);
@@ -31,4 +37,10 @@ public interface IEmailService
     /// Envoie un courriel de validation pour confirmer l'adresse courriel et finaliser la réservation temporaire de 20 minutes.
     /// </summary>
     Task EnvoyerValidationCourrielAsync(string courriel, string prenom, string nom, string nomActivite, string lienValidation, int minutesExpiration = 20) => Task.CompletedTask;
+
+    /// <summary>
+    /// Envoie un courriel de validation pour confirmer l'adresse courriel avec le nombre de places réservées.
+    /// </summary>
+    Task EnvoyerValidationCourrielAsync(string courriel, string prenom, string nom, string nomActivite, string lienValidation, int minutesExpiration, int nombrePlaces) =>
+        EnvoyerValidationCourrielAsync(courriel, prenom, nom, nomActivite, lienValidation, minutesExpiration);
 }

@@ -896,7 +896,7 @@ window.telechargerBilletImage = function (elementId, nomFichier) {
     try {
         var canvas = document.createElement('canvas');
         canvas.width = 650;
-        canvas.height = 780;
+        canvas.height = 820;
         var ctx = canvas.getContext('2d');
         if (!ctx) { window.print(); return; }
 
@@ -928,6 +928,7 @@ window.telechargerBilletImage = function (elementId, nomFichier) {
         var lieu = elem.getAttribute('data-lieu') || "Trois-Rivières";
         var titulaire = elem.getAttribute('data-titulaire') || "Citoyen";
         var code = elem.getAttribute('data-code') || "PASS-V3R";
+        var places = elem.getAttribute('data-places') || "1";
         var org = elem.getAttribute('data-org') || "Ville de Trois-Rivières";
 
         // Titre activité
@@ -990,7 +991,7 @@ window.telechargerBilletImage = function (elementId, nomFichier) {
         ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(40, 490, canvas.width - 80, 185, 10);
+        ctx.roundRect(40, 490, canvas.width - 80, 220, 10);
         ctx.fill();
         ctx.stroke();
 
@@ -1012,17 +1013,23 @@ window.telechargerBilletImage = function (elementId, nomFichier) {
         if (lieu.length > 50) lieu = lieu.substring(0, 48) + "...";
         ctx.fillText(lieu, 110, 605);
 
+        var nbPlaces = parseInt(places) || 1;
         ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        ctx.fillText("Consignes :", 60, 645);
+        ctx.fillText("Places réservées :", 60, 645);
+        ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(nbPlaces + (nbPlaces > 1 ? " places (Valide pour " + nbPlaces + " participants)" : " place"), 190, 645);
+
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("Consignes :", 60, 685);
         ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.fillStyle = '#475569';
-        ctx.fillText("Présentez ce billet (écran ou imprimé) au kiosque d'accueil à votre arrivée.", 150, 645);
+        ctx.fillText("Présentez ce billet (écran ou imprimé) au kiosque d'accueil à votre arrivée.", 150, 685);
 
         // Mention Loi 25
         ctx.fillStyle = '#64748b';
         ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText("Conforme à la Loi 25 québécoise sur la protection des données personnelles • Ville de Trois-Rivières", canvas.width / 2, 735);
+        ctx.fillText("Conforme à la Loi 25 québécoise sur la protection des données personnelles • Ville de Trois-Rivières", canvas.width / 2, 785);
 
         // Téléchargement
         var link = document.createElement('a');
