@@ -234,6 +234,7 @@
     private bool _estOuvert = false;
     private bool _estEnTrainDeReflechir = false;
     private string _messageEnCours = string.Empty;
+    private bool _doitDefilerBas = false;
 
     public class MessageChatItem
     {
@@ -251,6 +252,15 @@
         InitialiserMessageAccueil();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_doitDefilerBas)
+        {
+            _doitDefilerBas = false;
+            await DefilerVersLeBasAsync();
+        }
+    }
+
     private void InitialiserMessageAccueil()
     {
         _messages.Clear();
@@ -262,11 +272,13 @@
                 : "Bonjour ! Je suis l'assistant citoyen virtuel de la Ville de Trois-Rivières. Je peux vous faire des suggestions personnalisées, vérifier les places restantes ou vous expliquer les inscriptions. Que recherchez-vous aujourd'hui ?",
             DateEnvoi = DateTime.Now
         });
+        _doitDefilerBas = true;
     }
 
     private async Task OuvrirChat()
     {
         _estOuvert = true;
+        _doitDefilerBas = true;
         StateHasChanged();
         await DefilerVersLeBasAsync();
     }
@@ -326,6 +338,7 @@
         });
 
         _estEnTrainDeReflechir = true;
+        _doitDefilerBas = true;
         StateHasChanged();
         await DefilerVersLeBasAsync();
 
@@ -358,6 +371,7 @@
         }
 
         _estEnTrainDeReflechir = false;
+        _doitDefilerBas = true;
         StateHasChanged();
         await DefilerVersLeBasAsync();
     }
@@ -400,6 +414,16 @@
     private string FormaterTexteEnHtml(string texte)
     {
         if (string.IsNullOrEmpty(texte)) return string.Empty;
-        return texte.Replace("\n", "<br/>");
+        
+        // Remplacer Markdown gras **texte** par <strong>texte</strong>
+        var html = System.Text.RegularExpressions.Regex.Replace(texte, @"\*\*(.+?)\*\*", "<strong>$1</strong>");
+        
+        // Remplacer Markdown italique *texte* par <em>texte</em>
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\*(.+?)\*", "<em>$1</em>");
+        
+        // Remplacer sauts de ligne
+        html = html.Replace("\n", "<br/>");
+        
+        return html;
     }
 }

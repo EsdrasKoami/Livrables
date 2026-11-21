@@ -11,8 +11,16 @@ public class MoteurRechercheVectorielTests
     private List<ActiviteAffichage> CreerJeuDeTest()
     {
         var aujourdhui = DateTime.UtcNow.Date;
-        int daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)aujourdhui.DayOfWeek + 7) % 7;
-        var samedi = aujourdhui.AddDays(daysUntilSaturday);
+        DateTime dateSamedi;
+        if (aujourdhui.DayOfWeek == DayOfWeek.Sunday)
+        {
+            dateSamedi = aujourdhui.AddDays(-1);
+        }
+        else
+        {
+            int deltaSamedi = ((int)DayOfWeek.Saturday - (int)aujourdhui.DayOfWeek + 7) % 7;
+            dateSamedi = aujourdhui.AddDays(deltaSamedi);
+        }
 
         return new List<ActiviteAffichage>
         {
@@ -22,7 +30,7 @@ public class MoteurRechercheVectorielTests
                 Titre = "Atelier de poterie en famille",
                 Description = "Initiation ludique au façonnage de l'argile pour parents et enfants.",
                 Adresse = "Centre culturel de Trois-Rivières",
-                Date = samedi,
+                Date = dateSamedi,
                 CapaciteMax = 20,
                 InscriptionsCount = 5,
                 Tags = new List<string> { "Culture", "Famille", "Gratuit" }
@@ -33,7 +41,7 @@ public class MoteurRechercheVectorielTests
                 Titre = "Tournoi de soccer citoyen",
                 Description = "Matchs amicaux de soccer sur gazon synthétique.",
                 Adresse = "Parc des Pins",
-                Date = aujourdhui.AddDays(1),
+                Date = aujourdhui.AddDays(10),
                 CapaciteMax = 30,
                 InscriptionsCount = 30, // Complet
                 Tags = new List<string> { "Sport", "Plein air" }
@@ -50,6 +58,55 @@ public class MoteurRechercheVectorielTests
                 Tags = new List<string> { "Culture", "Bibliothèque", "Gratuit" }
             }
         };
+    }
+
+    [Fact]
+    public void Rechercher_SalutationPure_RetourneAccueilChaleureuxStyleGemini()
+    {
+        var activites = CreerJeuDeTest();
+        var resFr = MoteurRechercheVectoriel.Rechercher("Bonjour", activites, estAnglais: false);
+
+        Assert.Equal("salutation", resFr.IntentionDetectee);
+        Assert.Contains("Bonjour !", resFr.MessageReponse);
+        Assert.Contains("assistant citoyen", resFr.MessageReponse);
+
+        var resEn = MoteurRechercheVectoriel.Rechercher("Hello! How are you?", activites, estAnglais: true);
+        Assert.Equal("salutation", resEn.IntentionDetectee);
+        Assert.Contains("Hello!", resEn.MessageReponse);
+    }
+
+    [Fact]
+    public void Rechercher_Remerciement_RetourneCourtoisieMunicipale()
+    {
+        var activites = CreerJeuDeTest();
+        var res = MoteurRechercheVectoriel.Rechercher("Merci beaucoup !", activites, estAnglais: false);
+
+        Assert.Equal("remerciement", res.IntentionDetectee);
+        Assert.Contains("Avec grand plaisir", res.MessageReponse);
+    }
+
+    [Fact]
+    public void Rechercher_WeekendAvecTiret_TrouveActivitesDuWeekend()
+    {
+        var activites = CreerJeuDeTest();
+        // Phrase exacte du citoyen avec le tiret "week-end"
+        var res = MoteurRechercheVectoriel.Rechercher("Quelles sont les activités prévues pour ce week-end ?", activites, estAnglais: false);
+
+        Assert.NotEmpty(res.Activites);
+        Assert.Contains(res.Activites, a => a.Id == 1);
+        Assert.False(res.AucuneActiviteTrouvee);
+        Assert.Contains("activités programmées pour ce week-end", res.MessageReponse);
+    }
+
+    [Fact]
+    public void Rechercher_BonjourAvecQuestion_PrefixeBonjour()
+    {
+        var activites = CreerJeuDeTest();
+        var res = MoteurRechercheVectoriel.Rechercher("Bonjour ! Quelles sont les activités prévues pour ce week-end ?", activites, estAnglais: false);
+
+        Assert.NotEmpty(res.Activites);
+        Assert.StartsWith("Bonjour !", res.MessageReponse);
+        Assert.Contains("activités programmées pour ce week-end", res.MessageReponse);
     }
 
     [Fact]
@@ -85,17 +142,6 @@ public class MoteurRechercheVectorielTests
 
         Assert.Equal("contact", res.IntentionDetectee);
         Assert.Contains("311", res.MessageReponse);
-    }
-
-    [Fact]
-    public void Rechercher_Weekend_RetourneActiviteDuSamedi()
-    {
-        var activites = CreerJeuDeTest();
-        var res = MoteurRechercheVectoriel.Rechercher("quelles activites pour ce weekend ?", activites, estAnglais: false);
-
-        Assert.NotEmpty(res.Activites);
-        Assert.Contains(res.Activites, a => a.Id == 1);
-        Assert.False(res.AucuneActiviteTrouvee);
     }
 
     [Fact]

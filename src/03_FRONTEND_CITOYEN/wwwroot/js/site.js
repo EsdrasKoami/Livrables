@@ -555,18 +555,29 @@ window.defilerHautPage = function () {
     }
 };
 
-// Défilement automatique vers le bas pour le clavardage de l'Assistant Citoyen
+// Défilement automatique fluide vers le bas pour le clavardage de l'Assistant Citoyen
 window.defilerChatBas = function (elementId) {
     try {
         var el = document.getElementById(elementId || 'v3r-chat-messages');
-        if (el) {
-            setTimeout(function () {
+        if (!el) return;
+        var scroller = function () {
+            try {
+                var dernierMessage = el.querySelector('.chat-message-row:last-child');
+                if (dernierMessage && typeof dernierMessage.scrollIntoView === 'function') {
+                    dernierMessage.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                } else {
+                    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+                }
+            } catch (err) {
                 el.scrollTop = el.scrollHeight;
-            }, 50);
-        }
+            }
+        };
+        scroller();
+        requestAnimationFrame(scroller);
+        setTimeout(scroller, 100);
+        setTimeout(scroller, 300);
+        setTimeout(scroller, 600);
     } catch (e) { }
-};
-
 };
 
 

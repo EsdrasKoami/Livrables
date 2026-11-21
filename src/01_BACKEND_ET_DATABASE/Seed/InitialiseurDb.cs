@@ -35,12 +35,66 @@ public static class InitialiseurDb
         AssurerOrganisations(context);
         AssurerUtilisateurs(context);
 
-        // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée), on ne réinsère pas
+        // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée)
         if (context.Activites.Count() >= 16 && 
             context.Activites.Any(a => a.Titre.Contains("FestiVoix")) &&
             context.Activites.Any(a => a.Titre.Contains("passée")) &&
             context.Inscriptions.Count() >= 20)
         {
+            // Garantir que les 2 activités phares du week-end courant sont présentes
+            if (!context.Activites.Any(a => a.Titre.Contains("Marché des saveurs")))
+            {
+                var maintenant = DateTime.UtcNow;
+                DateTime dateSamedi;
+                DateTime dateDimanche;
+                if (maintenant.DayOfWeek == DayOfWeek.Sunday)
+                {
+                    dateSamedi = maintenant.Date.AddDays(-1);
+                    dateDimanche = maintenant.Date;
+                }
+                else
+                {
+                    int deltaSamedi = ((int)DayOfWeek.Saturday - (int)maintenant.DayOfWeek);
+                    dateSamedi = maintenant.Date.AddDays(deltaSamedi);
+                    dateDimanche = dateSamedi.AddDays(1);
+                }
+
+                var actWeekend1 = new Activite
+                {
+                    Titre = "Marché des saveurs et artisans trifluviens",
+                    Description = "Grand marché public du week-end au bord du fleuve avec kiosques de producteurs locaux, dégustations du terroir, animation musicale et ateliers artisanaux pour toute la famille.",
+                    DateDebut = dateSamedi.AddHours(10),
+                    DateFin = dateSamedi.AddHours(16),
+                    Adresse = "Parc Portuaire, Rue du Fleuve, Trois-Rivières",
+                    CapaciteMax = 80,
+                    ImageUrl = "https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=900&q=80",
+                    Tags = "Culture,Famille,Gratuit,Vie communautaire",
+                    Latitude = 46.3420,
+                    Longitude = -72.5380,
+                    OrganisationId = 1,
+                    MaterielRequis = "Sacs réutilisables pour les emplettes locales."
+                };
+
+                var actWeekend2 = new Activite
+                {
+                    Titre = "Randonnée d'automne et plein air à l'Île Saint-Quentin",
+                    Description = "Marche guidée d'observation de la nature et circuit pédestre familial avec animateur naturaliste. Chocolat chaud offert aux participants à l'arrivée.",
+                    DateDebut = dateDimanche.AddHours(13).AddMinutes(30),
+                    DateFin = dateDimanche.AddHours(16),
+                    Adresse = "Parc de l'Île Saint-Quentin, 10 Place de la Piste, Trois-Rivières",
+                    CapaciteMax = 50,
+                    ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                    Tags = "Sport,Plein air,Famille,Gratuit,Environnement",
+                    Latitude = 46.3530,
+                    Longitude = -72.5250,
+                    OrganisationId = 1,
+                    MaterielRequis = "Chaussures de marche confortables et vêtements adaptés à la météo."
+                };
+
+                context.Activites.AddRange(actWeekend1, actWeekend2);
+                context.SaveChanges();
+            }
+
             return;
         }
 

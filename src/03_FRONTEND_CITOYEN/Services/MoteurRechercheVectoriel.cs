@@ -20,7 +20,11 @@ public class MoteurRechercheVectoriel
         "son", "sa", "ses", "notre", "nos", "votre", "vos", "leur", "leurs", "qui", "que", "quoi", "dont",
         "ou", "quand", "comment", "pourquoi", "quel", "quelle", "quels", "quelles", "est", "sont", "a", "ont",
         "fait", "faire", "cherche", "veux", "voudrais", "aimerais", "trouver", "avoir", "etre", "y", "il", "elle",
-        "on", "nous", "vous", "ils", "elles", "au", "aux", "a", "as", "the", "a", "an", "and", "or", "in", "on", "for"
+        "on", "nous", "vous", "ils", "elles", "au", "aux", "as", "the", "an", "and", "in", "for",
+        // Mots de cadrage conversationnel qui ne qualifient pas une activité
+        "activite", "activites", "prevu", "prevus", "prevue", "prevues", "programme", "programmation",
+        "evenement", "evenements", "sortie", "sorties", "disponible", "disponibles", "bonjour", "salut",
+        "allo", "merci", "sil", "te", "plait", "svp", "activity", "activities", "event", "events"
     };
 
     public class DocumentVectorise
@@ -120,11 +124,65 @@ public class MoteurRechercheVectoriel
         var qBrute = (requeteUtilisateur ?? string.Empty).Trim();
         var qNorm = NormaliserTexte(qBrute);
 
-        // 0. Questions administratives ou légales courantes (FAQ)
+        // 0. Détection des salutations et politesses (Style Gemini)
+        bool aSalutation = qNorm.StartsWith("bonjour") || qNorm.StartsWith("salut") || qNorm.StartsWith("allo") ||
+                           qNorm.StartsWith("bonsoir") || qNorm.StartsWith("coucou") || qNorm.StartsWith("hey") ||
+                           qNorm.StartsWith("hello") || qNorm.StartsWith("hi ");
+
+        bool estPureSalutation = qNorm is "bonjour" or "salut" or "allo" or "bonsoir" or "coucou" or "hey" or "hello" or "hi" ||
+                                 (qNorm.StartsWith("bonjour") && qNorm.Length <= 15) ||
+                                 (qNorm.StartsWith("salut") && qNorm.Length <= 12) ||
+                                 (qNorm.StartsWith("hello") && qNorm.Length <= 12) ||
+                                 qNorm.Contains("comment ca va") || qNorm.Contains("comment vas tu") ||
+                                 qNorm.Contains("how are you") || qNorm.Contains("who are you") ||
+                                 qNorm.Contains("qui es tu") || qNorm.Contains("tu es qui") ||
+                                 qNorm.Contains("que peux tu faire") || qNorm.Contains("what can you do") ||
+                                 qNorm.Contains("aide moi") || qNorm == "aide" || qNorm == "help";
+
+        if (estPureSalutation)
+        {
+            resultat.IntentionDetectee = "salutation";
+            resultat.MessageReponse = estAnglais
+                ? "<strong>Hello!</strong> It is a pleasure to assist you. I am the City of Trois-Rivières Virtual Citizen Assistant.<br/><br/>" +
+                  "How can I help you today? Feel free to ask me:<br/>" +
+                  "• <strong>Activities scheduled for this weekend</strong> or this week<br/>" +
+                  "• <strong>Free events</strong> or activities for the whole <strong>family</strong><br/>" +
+                  "• How to <strong>register</strong> for an activity<br/>" +
+                  "• How your personal data is protected (<strong>Quebec Law 25</strong>)<br/><br/>" +
+                  "What would you like to explore?"
+                : "<strong>Bonjour !</strong> C'est un réel plaisir de vous accompagner. Je suis l'assistant citoyen virtuel de la Ville de Trois-Rivières.<br/><br/>" +
+                  "Que souhaitez-vous découvrir aujourd'hui ? Vous pouvez par exemple me demander :<br/>" +
+                  "• Les <strong>activités prévues pour ce week-end</strong> ou cette semaine<br/>" +
+                  "• Les événements <strong>100% gratuits</strong> ou pour toute la <strong>famille</strong><br/>" +
+                  "• Comment <strong>s'inscrire</strong> ou vérifier les places disponibles<br/>" +
+                  "• Notre politique de protection des données (<strong>Loi 25 québécoise</strong>)<br/><br/>" +
+                  "Que recherchez-vous aujourd'hui ?";
+            return resultat;
+        }
+
+        // Remerciements / Politesse
+        bool estRemerciement = qNorm == "merci" || qNorm.StartsWith("merci ") || qNorm.Contains("merci beaucoup") ||
+                               qNorm.Contains("merci bien") || qNorm == "super" || qNorm == "parfait" ||
+                               qNorm.Contains("super merci") || qNorm.Contains("parfait merci") ||
+                               qNorm == "thanks" || qNorm.StartsWith("thank you") ||
+                               qNorm == "au revoir" || qNorm == "bonne journee" || qNorm == "a bientot";
+
+        if (estRemerciement)
+        {
+            resultat.IntentionDetectee = "remerciement";
+            resultat.MessageReponse = estAnglais
+                ? "<strong>You are very welcome!</strong> Don't hesitate to reach out if you have any questions regarding municipal activities or registrations. Have a wonderful day in Trois-Rivières!"
+                : "<strong>Avec grand plaisir !</strong> N'hésitez pas si vous avez d'autres questions sur la programmation ou vos inscriptions. Excellente journée à Trois-Rivières !";
+            return resultat;
+        }
+
+        string salutationPrefix = aSalutation ? (estAnglais ? "Hello! " : "Bonjour ! ") : "";
+
+        // 1. Questions administratives ou légales courantes (FAQ)
         if (qNorm.Contains("loi 25") || qNorm.Contains("confidentialite") || qNorm.Contains("donnees") || qNorm.Contains("privacy"))
         {
             resultat.IntentionDetectee = "loi25";
-            resultat.MessageReponse = estAnglais
+            resultat.MessageReponse = salutationPrefix + (estAnglais
                 ? "The City of Trois-Rivières rigorously complies with <strong>Quebec Law 25</strong>:<br/>" +
                   "• Explicit citizen consent is required before any collection.<br/>" +
                   "• Data is strictly stored for municipal event logistics.<br/>" +
@@ -134,14 +192,14 @@ public class MoteurRechercheVectoriel
                   "• Consentement explicite obligatoire lors de l'inscription.<br/>" +
                   "• Hébergement local sécurisé pour la gestion citoyenne.<br/>" +
                   "• Anonymisation automatique après 30 jours pour toute donnée expirée.<br/>" +
-                  "• Zéro revente ni transfert commercial de vos données.";
+                  "• Zéro revente ni transfert commercial de vos données.");
             return resultat;
         }
 
         if (qNorm.Contains("comment s inscrire") || qNorm.Contains("comment inscrire") || qNorm.Contains("procedure") || qNorm.Contains("how to register"))
         {
             resultat.IntentionDetectee = "aide_inscription";
-            resultat.MessageReponse = estAnglais
+            resultat.MessageReponse = salutationPrefix + (estAnglais
                 ? "Here is how to register for a City of Trois-Rivières activity:<br/>" +
                   "1. Click the <strong>Register</strong> button on the activity card below or in the calendar.<br/>" +
                   "2. Enter your Name, Email, Phone, and number of spots (up to 4).<br/>" +
@@ -151,14 +209,14 @@ public class MoteurRechercheVectoriel
                   "1. Cliquez sur le bouton <strong>« S'inscrire »</strong> sur la carte de l'activité souhaitée.<br/>" +
                   "2. Remplissez le formulaire en 1 minute (Nom, Courriel, Téléphone, nombre de places jusqu'à 4).<br/>" +
                   "3. Spécifiez vos besoins particuliers ou d'accessibilité (PMR, LSQ) au besoin.<br/>" +
-                  "4. Vous recevez immédiatement votre confirmation par courriel avec votre billet numérique.";
+                  "4. Vous recevez immédiatement votre confirmation par courriel avec votre billet numérique.");
             return resultat;
         }
 
         if (qNorm.Contains("311") || qNorm.Contains("contact") || qNorm.Contains("hotel de ville") || qNorm.Contains("telephone") || qNorm.Contains("city hall"))
         {
             resultat.IntentionDetectee = "contact";
-            resultat.MessageReponse = estAnglais
+            resultat.MessageReponse = salutationPrefix + (estAnglais
                 ? "Municipal Citizen Services of Trois-Rivières:<br/>" +
                   "• Citizen phone: <strong>311</strong> (or 819 374-2002).<br/>" +
                   "• City Hall: 1325, place de l'Hôtel-de-Ville, Trois-Rivières.<br/>" +
@@ -166,25 +224,28 @@ public class MoteurRechercheVectoriel
                 : "Pour joindre la Ville de Trois-Rivières :<br/>" +
                   "• Ligne citoyenne : composez le <strong>311</strong> (ou 819 374-2002).<br/>" +
                   "• Hôtel de Ville : 1325, place de l'Hôtel-de-Ville, Trois-Rivières.<br/>" +
-                  "• Horaires : Du lundi au vendredi de 8 h 30 à 16 h 30.";
+                  "• Horaires : Du lundi au vendredi de 8 h 30 à 16 h 30.");
             return resultat;
         }
 
-        // 1. Vectorisation de la base d'activités
+        // 2. Vectorisation de la base d'activités
         var docs = VectoriserActivites(toutesActivites);
         if (!docs.Any())
         {
             resultat.AucuneActiviteTrouvee = true;
-            resultat.MessageReponse = estAnglais
+            resultat.MessageReponse = salutationPrefix + (estAnglais
                 ? "No activities are currently scheduled in the system."
-                : "Aucune activité n'est actuellement répertoriée dans le système.";
+                : "Aucune activité n'est actuellement répertoriée dans le système.");
             return resultat;
         }
 
-        // 2. Détection d'intentions de filtrage strict (Dates, Gratuité, etc.)
+        // 3. Détection d'intentions de filtrage strict (Dates, Gratuité, Famille, Sports, etc.)
         bool filtreWeekend = qNorm.Contains("weekend") || qNorm.Contains("week end") || qNorm.Contains("fin de semaine") || qNorm.Contains("samedi") || qNorm.Contains("dimanche");
-        bool filtreAujourdhui = qNorm.Contains("aujourdhui") || qNorm.Contains("ce soir") || qNorm.Contains("today");
-        bool filtreSemaine = qNorm.Contains("cette semaine") || qNorm.Contains("this week");
+        bool filtreAujourdhui = qNorm.Contains("aujourdhui") || qNorm.Contains("aujourd hui") || qNorm.Contains("ce soir") || qNorm.Contains("cet apres midi") || qNorm.Contains("today");
+        bool filtreDemain = qNorm.Contains("demain") || qNorm.Contains("tomorrow");
+        bool filtreSemaine = qNorm.Contains("cette semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours");
+        bool filtreMois = qNorm.Contains("ce mois") || qNorm.Contains("this month");
+
         bool filtreGratuit = qNorm.Contains("gratuit") || qNorm.Contains("libre") || qNorm.Contains("sans frais") || qNorm.Contains("free");
         bool filtreFamille = qNorm.Contains("famille") || qNorm.Contains("enfant") || qNorm.Contains("jeunesse") || qNorm.Contains("kid");
         bool filtreSport = qNorm.Contains("sport") || qNorm.Contains("velo") || qNorm.Contains("marche") || qNorm.Contains("course") || qNorm.Contains("plein air");
@@ -218,13 +279,23 @@ public class MoteurRechercheVectoriel
             dateDebutFiltre = now;
             dateFinFiltre = now;
         }
+        else if (filtreDemain)
+        {
+            dateDebutFiltre = now.AddDays(1);
+            dateFinFiltre = now.AddDays(1);
+        }
         else if (filtreSemaine)
         {
             dateDebutFiltre = now;
             dateFinFiltre = now.AddDays(7);
         }
+        else if (filtreMois)
+        {
+            dateDebutFiltre = now;
+            dateFinFiltre = now.AddDays(30);
+        }
 
-        // 3. Vectorisation de la requête citoyenne
+        // 4. Vectorisation de la requête citoyenne
         var termesRequete = ExtraireTermes(qBrute);
         var vecteurRequete = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var terme in termesRequete)
@@ -234,7 +305,7 @@ public class MoteurRechercheVectoriel
 
         double normeRequete = Math.Sqrt(vecteurRequete.Values.Sum(v => v * v));
 
-        // 4. Calcul de similarité cosinus avec bonus sémantique
+        // 5. Calcul de similarité cosinus avec bonus sémantique
         var scores = new List<(DocumentVectorise Doc, double Score)>();
 
         foreach (var doc in docs)
@@ -282,7 +353,7 @@ public class MoteurRechercheVectoriel
             scores.Add((doc, similariteCosinus));
         }
 
-        // 5. Sélection des meilleurs résultats
+        // 6. Sélection des meilleurs résultats
         var meilleurs = scores
             .Where(s => s.Score > 0.08 || (dateDebutFiltre.HasValue && s.Score > 0))
             .OrderByDescending(s => s.Score)
@@ -290,33 +361,33 @@ public class MoteurRechercheVectoriel
             .Select(s => s.Doc.Activite)
             .ToList();
 
-        // 6. Construction de la réponse humaine
+        // 7. Construction de la réponse humaine
         if (meilleurs.Any())
         {
             resultat.Activites = meilleurs;
             if (filtreWeekend)
             {
-                resultat.MessageReponse = estAnglais
+                resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? $"Here are the activities scheduled for this weekend in Trois-Rivières ({meilleurs.Count} found):"
-                    : $"Voici les activités programmées pour ce week-end à Trois-Rivières ({meilleurs.Count} trouvée(s)) :";
+                    : $"Voici les activités programmées pour ce week-end à Trois-Rivières ({meilleurs.Count} trouvée(s)) :");
             }
             else if (filtreGratuit)
             {
-                resultat.MessageReponse = estAnglais
-                    ? $"Here are free activities available for you to attend:"
-                    : $"Voici les activités gratuites et accessibles à Trois-Rivières :";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? "Here are free activities available for you to attend:"
+                    : "Voici les activités gratuites et accessibles à Trois-Rivières :");
             }
             else if (filtreFamille)
             {
-                resultat.MessageReponse = estAnglais
-                    ? $"Here are the top family-friendly activities for kids and parents:"
-                    : $"Voici les activités idéales pour toute la famille et les enfants :";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? "Here are the top family-friendly activities for kids and parents:"
+                    : "Voici les activités idéales pour toute la famille et les enfants :");
             }
             else
             {
-                resultat.MessageReponse = estAnglais
+                resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? $"Based on your inquiry, here are the most relevant activities ({meilleurs.Count} matched):"
-                    : $"D'après votre demande, voici les activités les plus pertinentes ({meilleurs.Count} trouvée(s)) :";
+                    : $"D'après votre demande, voici les activités les plus pertinentes ({meilleurs.Count} trouvée(s)) :");
             }
         }
         else
@@ -326,23 +397,23 @@ public class MoteurRechercheVectoriel
 
             if (filtreWeekend)
             {
-                resultat.MessageReponse = estAnglais
-                    ? "<strong>No activities are scheduled for this weekend</strong> in the municipal calendar. However, here are other upcoming events you might enjoy:"
-                    : "<strong>Aucune activité n'est programmée pour ce week-end</strong> dans le calendrier municipal. Voici toutefois les prochains événements à venir cette semaine :";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? "<strong>No activities are scheduled for this weekend</strong> in the municipal calendar. However, here are other upcoming events in the coming days:"
+                    : "<strong>Aucune activité n'est programmée pour ce week-end</strong> dans le calendrier municipal. Voici toutefois les prochains événements à venir très prochainement :");
                 resultat.Activites = docs.OrderBy(d => d.DateDebut).Take(3).Select(d => d.Activite).ToList();
             }
             else if (filtreGratuit)
             {
-                resultat.MessageReponse = estAnglais
+                resultat.MessageReponse = salutationPrefix + (estAnglais
                     ? "No free activities strictly matching your keywords were found. Here are upcoming community activities:"
-                    : "Aucune activité gratuite ne correspond exactement à vos mots-clés. Voici nos activités recommandées à l'affiche :";
+                    : "Aucune activité gratuite ne correspond exactement à vos mots-clés. Voici nos activités recommandées à l'affiche :");
                 resultat.Activites = docs.Take(3).Select(d => d.Activite).ToList();
             }
             else
             {
-                resultat.MessageReponse = estAnglais
-                    ? $"<strong>No activities matched your search</strong> for « <em>{qBrute}</em> ». Try searching by general themes (e.g. *Culture*, *Sports*, *Family*) or check out our most popular events below:"
-                    : $"<strong>Aucune activité ne correspond à votre recherche</strong> pour « <em>{qBrute}</em> ». Essayez avec des thèmes généraux (*Culture*, *Sports*, *Famille*, *Bibliothèque*) ou découvrez nos activités les plus populaires :";
+                resultat.MessageReponse = salutationPrefix + (estAnglais
+                    ? $"<strong>No activities matched your search</strong> for « <em>{qBrute}</em> ». Try searching by general themes (<strong>Culture</strong>, <strong>Sports</strong>, <strong>Family</strong>, <strong>Library</strong>) or explore our most popular events below:"
+                    : $"<strong>Aucune activité ne correspond à votre recherche</strong> pour « <em>{qBrute}</em> ». Essayez avec des thèmes généraux (<strong>Culture</strong>, <strong>Sports</strong>, <strong>Famille</strong>, <strong>Bibliothèque</strong>) ou découvrez nos activités les plus populaires :");
                 resultat.Activites = docs.OrderByDescending(d => d.Activite.InscriptionsCount).Take(3).Select(d => d.Activite).ToList();
             }
         }
@@ -370,7 +441,7 @@ public class MoteurRechercheVectoriel
                    .ToList();
     }
 
-    private static string NormaliserTexte(string texte)
+    public static string NormaliserTexte(string texte)
     {
         if (string.IsNullOrWhiteSpace(texte)) return string.Empty;
         string decomposed = texte.Normalize(NormalizationForm.FormD);
@@ -379,9 +450,18 @@ public class MoteurRechercheVectoriel
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             {
-                sb.Append(char.ToLowerInvariant(c));
+                // Remplacer tirets, apostrophes et ponctuation par un espace pour unifier "week-end" -> "week end", "s'inscrire" -> "s inscrire"
+                if (c is '-' or '\'' or '’' or '_' or '/' or '`' or '.' or '?' or '!' or ',')
+                {
+                    sb.Append(' ');
+                }
+                else
+                {
+                    sb.Append(char.ToLowerInvariant(c));
+                }
             }
         }
-        return sb.ToString().Normalize(NormalizationForm.FormC);
+        var brut = sb.ToString().Normalize(NormalizationForm.FormC);
+        return string.Join(' ', brut.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
     }
 }
