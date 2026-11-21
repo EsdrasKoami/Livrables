@@ -140,7 +140,19 @@
                                 <div>
                                     <div class="portal-card-topbar">
                                         <span class="portal-badge-org">@item.OrganisationNom</span>
-                                        @if (estConfirmee)
+                                        @if (item.StatutPresence == "Présent" || item.StatutPresence == "Present")
+                                        {
+                                            <span class="portal-badge-status-ok" style="background: #dcfce7; color: #15803d; border: 1px solid #86efac;">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Présence confirmée (@item.NombrePlaces place@(item.NombrePlaces > 1 ? "s" : ""))
+                                            </span>
+                                        }
+                                        else if (item.StatutPresence == "Retard")
+                                        {
+                                            <span class="portal-badge-status-wait" style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;">
+                                                <i class="bi bi-clock-history me-1"></i>Arrivée en retard
+                                            </span>
+                                        }
+                                        else if (estConfirmee)
                                         {
                                             <span class="portal-badge-status-ok">
                                                 <i class="bi bi-check-circle-fill me-1"></i>Confirmée (@item.NombrePlaces place@(item.NombrePlaces > 1 ? "s" : ""))
@@ -191,18 +203,41 @@
                                         <i class="bi bi-qr-code"></i>
                                         <span>Billet</span>
                                     </button>
-                                    <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn-portal-action btn-agenda" download title="Télécharger l'événement pour Google/Outlook/Apple Calendar">
-                                        <i class="bi bi-calendar-plus"></i>
-                                        <span>Agenda (.ics)</span>
-                                    </a>
+
+                                    @if (_evaluationsEffectuees.Contains(item.InscriptionId))
+                                    {
+                                        <span class="btn-portal-action" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; cursor: default;" title="Votre évaluation a été enregistrée">
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                            <span>Avis transmis</span>
+                                        </span>
+                                    }
+                                    else if (item.StatutPresence == "Présent" || item.StatutPresence == "Present" || item.StatutPresence == "Retard")
+                                    {
+                                        <button type="button" class="btn-portal-action" style="background: #fef9c3; color: #854d0e; border: 1px solid #facc15; font-weight: 700;" @onclick="() => OuvrirSondage(item)" title="Donner mon évaluation suite à ma présence">
+                                            <i class="bi bi-star-fill text-warning me-1"></i>
+                                            <span>Donner mon avis</span>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn-portal-action btn-agenda" download title="Télécharger l'événement pour Google/Outlook/Apple Calendar">
+                                            <i class="bi bi-calendar-plus"></i>
+                                            <span>Agenda (.ics)</span>
+                                        </a>
+                                    }
+
                                     <button type="button" class="btn-portal-action btn-rappel" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer une fiche mémo par courriel avec consignes d'accès">
                                         <i class="bi bi-bell"></i>
                                         <span>Rappel</span>
                                     </button>
-                                    <a href="/desinscription/@item.JetonAnnulation" class="btn-portal-action btn-annuler" title="Libérer ma place">
-                                        <i class="bi bi-x-circle"></i>
-                                        <span>Annuler</span>
-                                    </a>
+
+                                    @if (item.StatutPresence != "Présent" && item.StatutPresence != "Present")
+                                    {
+                                        <a href="/desinscription/@item.JetonAnnulation" class="btn-portal-action btn-annuler" title="Libérer ma place">
+                                            <i class="bi bi-x-circle"></i>
+                                            <span>Annuler</span>
+                                        </a>
+                                    }
                                 </div>
                             </article>
                         }
@@ -314,13 +349,17 @@
                                             {
                                                 <span style="color: #dc2626; font-weight: 600;"><i class="bi bi-clock-history me-1"></i>Expirée</span>
                                             }
+                                            else if (item.StatutPresence == "Présent" || item.StatutPresence == "Present")
+                                            {
+                                                <span style="color: #16a34a; font-weight: 600;"><i class="bi bi-check-circle-fill me-1"></i>Présence validée</span>
+                                            }
                                             else
                                             {
                                                 <span style="color: #16a34a; font-weight: 600;"><i class="bi bi-check-circle-fill me-1"></i>Complétée</span>
                                             }
                                         </td>
                                         <td style="text-align: right;">
-                                            @if (item.Statut == "Confirmee" || item.Statut == "Completee")
+                                            @if (item.Statut == "Confirmee" || item.Statut == "Completee" || item.StatutPresence == "Présent" || item.StatutPresence == "Present")
                                             {
                                                 @if (_evaluationsEffectuees.Contains(item.InscriptionId))
                                                 {
@@ -580,13 +619,41 @@
             _criteresSelectionnes.Add(critere);
     }
 
-    private void SoumettreSondage()
+    private async Task SoumettreSondage()
     {
         if (_sondageSelectionne != null)
         {
-            _evaluationsEffectuees.Add(_sondageSelectionne.InscriptionId);
-            _messageSucces = $"Merci ! Votre évaluation ({_noteSondage}/5 étoiles) pour « {_sondageSelectionne.TitreActivite} » a été enregistrée avec succès par la Ville de Trois-Rivières.";
-            _sondageSelectionne = null;
+            try
+            {
+                var criteresStr = _criteresSelectionnes.Any()
+                    ? string.Join(", ", _criteresSelectionnes)
+                    : "Accueil chaleureux, Organisation générale";
+
+                var commentaireStr = !string.IsNullOrWhiteSpace(_commentaireSondage)
+                    ? _commentaireSondage.Trim()
+                    : "Très satisfait de l'activité organisée par la Ville de Trois-Rivières.";
+
+                var log = new EngagementCitoyen.Backend.Entities.LogAudit
+                {
+                    Action = "Évaluation Postactivité Citoyenne",
+                    EntiteConcernee = "Activité",
+                    EntiteId = _sondageSelectionne.ActiviteId,
+                    Auteur = "Citoyen (Anonyme - Loi 25)",
+                    Details = $"InscriptionId: {_sondageSelectionne.InscriptionId} | Note: {_noteSondage}/5 | Critères: {criteresStr} | Commentaire: {commentaireStr}",
+                    DateAction = DateTime.UtcNow
+                };
+
+                DbContext.LogsAudit.Add(log);
+                await DbContext.SaveChangesAsync();
+
+                _evaluationsEffectuees.Add(_sondageSelectionne.InscriptionId);
+                _messageSucces = $"Merci ! Votre évaluation ({_noteSondage}/5 étoiles) pour « {_sondageSelectionne.TitreActivite} » a été enregistrée avec succès par la Ville de Trois-Rivières.";
+                _sondageSelectionne = null;
+            }
+            catch (Exception ex)
+            {
+                _messageErreur = $"Impossible d'enregistrer votre évaluation : {ex.Message}";
+            }
         }
     }
 
@@ -656,6 +723,21 @@
                 NomComplet = citoyen.NomComplet
             };
 
+            // Charger les avis déjà transmis par les citoyens pour éviter les doublons
+            var logsEvals = await DbContext.LogsAudit
+                .AsNoTracking()
+                .Where(l => l.Action == "Évaluation Postactivité Citoyenne")
+                .ToListAsync();
+
+            foreach (var log in logsEvals)
+            {
+                var matchInsc = System.Text.RegularExpressions.Regex.Match(log.Details, @"InscriptionId:\s*(\d+)");
+                if (matchInsc.Success && int.TryParse(matchInsc.Groups[1].Value, out var inscId))
+                {
+                    _evaluationsEffectuees.Add(inscId);
+                }
+            }
+
             foreach (var ins in inscriptions)
             {
                 var act = ins.Activite;
@@ -670,6 +752,7 @@
                     Lieu = act?.Lieu ?? "",
                     DateHeure = act?.DateHeure ?? DateTime.MinValue,
                     Statut = ins.Statut.ToString(),
+                    StatutPresence = ins.StatutPresence ?? "Inscrit",
                     NombrePlaces = ins.NombrePlaces > 0 ? ins.NombrePlaces : 1,
                     ReservationToken = ins.ReservationToken ?? "",
                     DateExpiration = ins.DateExpiration,

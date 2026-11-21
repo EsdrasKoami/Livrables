@@ -914,6 +914,10 @@ else
         {
             await RechercherBilletsGuichetAsync();
         }
+        else if (onglet == "sondages")
+        {
+            await ChargerStatistiquesAvanceesAsync();
+        }
     }
 
     private async Task ChargerStatistiquesAvanceesAsync()
