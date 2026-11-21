@@ -322,62 +322,109 @@ public class ServiceAdminActivites
     }
 
     /// <summary>
+    /// Recherche avancée des billets pour le contrôle d'accès par Nom, Prénom, PASS ou Courriel (Ajout No 30).
+    /// </summary>
+    public async Task<List<BilletValidationResultDto>> RechercherBilletsAsync(string? recherche = null, int? activiteId = null, string? statutPresence = null)
+    {
+        var query = _context.Inscriptions
+            .Include(i => i.Activite)
+                .ThenInclude(a => a.Organisation)
+            .Include(i => i.Citoyen)
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (activiteId.HasValue && activiteId.Value > 0)
+        {
+            query = query.Where(i => i.ActiviteId == activiteId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(statutPresence) && statutPresence != "Tous")
+        {
+            if (statutPresence == "Inscrit")
+            {
+                query = query.Where(i => string.IsNullOrEmpty(i.StatutPresence) || i.StatutPresence == "Inscrit");
+            }
+            else
+            {
+                query = query.Where(i => i.StatutPresence == statutPresence);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(recherche))
+        {
+            var terme = recherche.Trim();
+            var codeNettoye = terme.Replace("PASS-", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+
+            query = query.Where(i =>
+                (i.JetonAnnulation != null && i.JetonAnnulation.ToUpper().StartsWith(codeNettoye)) ||
+                (i.ReservationToken != null && i.ReservationToken.ToUpper().StartsWith(codeNettoye)) ||
+                (i.Citoyen != null && (
+                    EF.Functions.Like(i.Citoyen.Nom, $"%{terme}%") ||
+                    EF.Functions.Like(i.Citoyen.Prenom, $"%{terme}%") ||
+                    EF.Functions.Like(i.Citoyen.Courriel, $"%{terme}%") ||
+                    (i.Citoyen.Prenom + " " + i.Citoyen.Nom).Contains(terme) ||
+                    (i.Citoyen.Nom + " " + i.Citoyen.Prenom).Contains(terme)
+                )));
+        }
+
+        var inscriptions = await query
+            .OrderByDescending(i => i.DateInscription)
+            .Take(50)
+            .ToListAsync();
+
+        return inscriptions.Select(inscription =>
+        {
+            var act = inscription.Activite;
+            var cit = inscription.Citoyen;
+            var codePass = "PASS-" + (inscription.JetonAnnulation?.Length >= 8 ? inscription.JetonAnnulation[..8].ToUpper() : "V3R-OK");
+
+            bool estValide = inscription.Statut == StatutInscription.Confirmee;
+            string message = estValide
+                ? "Billet officiel valide et authentifié."
+                : inscription.Statut == StatutInscription.ListeAttente
+                    ? "Attention : ce citoyen est actuellement sur la liste d'attente (non confirmé)."
+                    : inscription.Statut == StatutInscription.EnAttente
+                        ? "Réservation temporaire en attente de confirmation de courriel."
+                        : "Attention : cette inscription est annulée ou expirée.";
+
+            return new BilletValidationResultDto
+            {
+                InscriptionId = inscription.Id,
+                ActiviteId = inscription.ActiviteId,
+                CitoyenNomComplet = cit?.NomComplet ?? "Citoyen",
+                CitoyenCourriel = cit?.Courriel ?? "",
+                ActiviteTitre = act?.Titre ?? "Activité",
+                OrganisationNom = act?.Organisation?.Nom ?? "Ville de Trois-Rivières",
+                DateHeure = act?.DateHeure ?? DateTime.MinValue,
+                DateInscription = inscription.DateInscription,
+                Lieu = act?.Lieu ?? "",
+                NombrePlaces = inscription.NombrePlaces > 0 ? inscription.NombrePlaces : 1,
+                StatutInscription = inscription.Statut.ToString(),
+                StatutPresence = string.IsNullOrWhiteSpace(inscription.StatutPresence) ? "Inscrit" : inscription.StatutPresence,
+                CodePass = codePass,
+                EstValide = estValide,
+                MessageValidation = message
+            };
+        }).ToList();
+    }
+
+    /// <summary>
     /// Recherche et valide un billet pour le contrôle d'accès terrain à l'entrée (Ajout No 30).
     /// </summary>
     public async Task<BilletValidationResultDto?> ValiderBilletParCodeAsync(string codeOuJeton)
     {
         if (string.IsNullOrWhiteSpace(codeOuJeton)) return null;
 
-        var codeNettoye = codeOuJeton.Trim().Replace("PASS-", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
-
-        var query = _context.Inscriptions
-            .Include(i => i.Activite)
-                .ThenInclude(a => a.Organisation)
-            .Include(i => i.Citoyen)
-            .AsNoTracking();
-
-        var inscription = await query.FirstOrDefaultAsync(i =>
-            (i.JetonAnnulation != null && i.JetonAnnulation.ToUpper().StartsWith(codeNettoye)) ||
-            (i.ReservationToken != null && i.ReservationToken.ToUpper().StartsWith(codeNettoye)) ||
-            (i.Citoyen != null && i.Citoyen.Courriel.ToUpper() == codeNettoye));
-
-        if (inscription == null)
+        var resultats = await RechercherBilletsAsync(codeOuJeton);
+        if (resultats.Count > 0)
         {
-            return new BilletValidationResultDto
-            {
-                EstValide = false,
-                MessageValidation = $"Aucun billet municipal ne correspond à la référence '{codeOuJeton}'."
-            };
+            return resultats[0];
         }
-
-        var act = inscription.Activite;
-        var cit = inscription.Citoyen;
-        var codePass = "PASS-" + (inscription.JetonAnnulation?.Length >= 8 ? inscription.JetonAnnulation[..8].ToUpper() : "V3R-OK");
-
-        bool estValide = inscription.Statut == StatutInscription.Confirmee;
-        string message = estValide
-            ? "Billet officiel valide et authentifié."
-            : inscription.Statut == StatutInscription.ListeAttente
-                ? "Attention : ce citoyen est actuellement sur la liste d'attente (non confirmé)."
-                : inscription.Statut == StatutInscription.EnAttente
-                    ? "Réservation temporaire en attente de confirmation de courriel."
-                    : "Attention : cette inscription est annulée ou expirée.";
 
         return new BilletValidationResultDto
         {
-            InscriptionId = inscription.Id,
-            CitoyenNomComplet = cit?.NomComplet ?? "Citoyen",
-            CitoyenCourriel = cit?.Courriel ?? "",
-            ActiviteTitre = act?.Titre ?? "Activité",
-            OrganisationNom = act?.Organisation?.Nom ?? "Ville de Trois-Rivières",
-            DateHeure = act?.DateHeure ?? DateTime.MinValue,
-            Lieu = act?.Lieu ?? "",
-            NombrePlaces = inscription.NombrePlaces > 0 ? inscription.NombrePlaces : 1,
-            StatutInscription = inscription.Statut.ToString(),
-            StatutPresence = string.IsNullOrWhiteSpace(inscription.StatutPresence) ? "Inscrit" : inscription.StatutPresence,
-            CodePass = codePass,
-            EstValide = estValide,
-            MessageValidation = message
+            EstValide = false,
+            MessageValidation = $"Aucun billet municipal ne correspond à la référence '{codeOuJeton}'."
         };
     }
 

@@ -3,11 +3,13 @@ namespace EngagementCitoyen.Web.Admin.Models;
 public class BilletValidationResultDto
 {
     public int InscriptionId { get; set; }
+    public int ActiviteId { get; set; }
     public string CitoyenNomComplet { get; set; } = string.Empty;
     public string CitoyenCourriel { get; set; } = string.Empty;
     public string ActiviteTitre { get; set; } = string.Empty;
     public string OrganisationNom { get; set; } = string.Empty;
     public DateTime DateHeure { get; set; }
+    public DateTime DateInscription { get; set; }
     public string Lieu { get; set; } = string.Empty;
     public int NombrePlaces { get; set; } = 1;
     public string StatutInscription { get; set; } = string.Empty;

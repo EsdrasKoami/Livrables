@@ -242,4 +242,25 @@ public class AdminServicesTests
         Assert.Single(recap.DerniersAvis);
         Assert.Equal("Superbe atelier municipal.", recap.DerniersAvis[0].Commentaire);
     }
+
+    [Fact]
+    public async Task RechercherBilletsAsync_RechercheParNomCitoyen_RetourneBilletsCorrespondants()
+    {
+        var db = CreerContexte(nameof(RechercherBilletsAsync_RechercheParNomCitoyen_RetourneBilletsCorrespondants));
+        var adminService = new ServiceAdminActivites(db);
+
+        // Recherche par nom de famille "Gagnon"
+        var billetsParNom = await adminService.RechercherBilletsAsync("Gagnon");
+        Assert.Single(billetsParNom);
+        Assert.Equal("Marc Gagnon", billetsParNom[0].CitoyenNomComplet);
+
+        // Recherche par prénom "Marc"
+        var billetsParPrenom = await adminService.RechercherBilletsAsync("Marc");
+        Assert.Single(billetsParPrenom);
+        Assert.Equal(201, billetsParPrenom[0].InscriptionId);
+
+        // Recherche par filtre d'activité
+        var billetsActivite10 = await adminService.RechercherBilletsAsync(recherche: null, activiteId: 10);
+        Assert.Equal(2, billetsActivite10.Count); // 1 confirmée + 1 annulée
+    }
 }

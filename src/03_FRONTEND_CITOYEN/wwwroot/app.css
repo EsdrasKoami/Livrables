@@ -5807,14 +5807,27 @@ h1, h2, h3, h4, h5, h6,
 
 
 
+.admin-logo-badge {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-logo-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
 .admin-nav-logo {
-
-    height: 40px;
-
+    height: 38px;
     width: auto;
-
-    filter: brightness(0) invert(1);
-
+    display: block;
+    object-fit: contain;
 }
 
 
@@ -5952,8 +5965,216 @@ h1, h2, h3, h4, h5, h6,
 
 
 .btn-deconnexion:hover {
-
     background: #b91c1c;
+}
+
+/* Barre d'onglets de navigation Administrateur */
+.admin-tab-nav {
+    background: #081B33;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.admin-tab-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 8px 0;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.admin-tab-container::-webkit-scrollbar {
+    height: 4px;
+}
+
+.admin-tab-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.admin-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.admin-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-tab-btn.active {
+    color: #ffffff;
+    background: #0076D5;
+    box-shadow: 0 2px 6px rgba(0, 118, 213, 0.35);
+}
+
+.admin-tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.admin-tab-count {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.admin-tab-count.warning {
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.admin-tab-count.success {
+    background: #10b981;
+    color: #ffffff;
+}
+
+/* Styles Guichet & Billetterie terrain */
+.guichet-toolbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.guichet-search-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr auto auto;
+    gap: 12px;
+    align-items: center;
+}
+
+@media (max-width: 900px) {
+    .guichet-search-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.guichet-filter-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.guichet-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.guichet-chip:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.guichet-chip.active {
+    background: #0076D5;
+    color: #ffffff;
+    border-color: #0076D5;
+}
+
+.guichet-billet-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 6px solid #0076D5;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    margin-bottom: 14px;
+}
+
+.guichet-billet-card.statut-present {
+    border-left-color: #22c55e;
+    background: #fcfdfc;
+}
+
+.guichet-billet-card.statut-retard {
+    border-left-color: #f59e0b;
+}
+
+.guichet-billet-card.statut-absent {
+    border-left-color: #ef4444;
+}
+
+.guichet-billet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.guichet-citoyen-nom {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.guichet-billet-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
+.guichet-billet-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f8fafc;
+}
 
 }
 

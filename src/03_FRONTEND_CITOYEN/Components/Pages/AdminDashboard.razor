@@ -14,8 +14,6 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-
-
 <PageTitle>Administration - Ville de Trois-Rivières</PageTitle>
 
 @if (SessionAdminService.EstConnecte)
@@ -25,7 +23,9 @@
         <header class="admin-navbar">
             <div class="admin-navbar-brand">
                 <a href="/" title="Retour au portail citoyen">
-                    <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-nav-logo" />
+                    <div class="admin-logo-badge">
+                        <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-nav-logo" />
+                    </div>
                 </a>
                 <div class="admin-brand-info">
                     <span class="admin-brand-title">Espace Gestionnaire</span>
@@ -43,11 +43,6 @@
                     </span>
                     <span class="user-email">@SessionAdminService.Courriel</span>
                 </span>
-                <a href="/admin/activites"
-                   class="btn-vue-citoyenne"
-                   title="Gérer les activités citoyennes">
-                    Gestion des activités
-                </a>
                 <a href="/" class="btn-vue-citoyenne" title="Consulter la vue citoyenne">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -66,413 +61,584 @@
             </div>
         </header>
 
-        <main class="admin-main-container">
-            <!-- Bannière de bienvenue & Statistiques KPIs clés -->
-            <div class="admin-welcome-section">
-                <div>
-                    <h1 class="admin-page-title">Tableau de bord de participation citoyenne</h1>
-                    <p class="admin-page-subtitle">Suivi en direct des quotas, des réservations et gestion du catalogue municipal.</p>
-                </div>
-            </div>
+        <!-- Barre d'onglets de navigation Administrateur (Multi-onglets élégants) -->
+        <nav class="admin-tab-nav" aria-label="Navigation principale de l'espace gestionnaire">
+            <div class="admin-tab-container">
+                <button type="button"
+                        class="admin-tab-btn @(ongletActif == "dashboard" ? "active" : "")"
+                        @onclick='() => ChangerOnglet("dashboard")'>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Tableau de bord</span>
+                </button>
 
-            <!-- Ajout No 30 : Guichet de contrôle d'accès rapide et émargement des billets -->
-            <section class="admin-stats-box" style="margin-bottom: 24px; border: 2px solid #0076D5; background: #f8fafc;" aria-label="Contrôle d'accès express">
-                <div class="stats-box-header" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
-                    <h2 class="stats-box-title" style="color: #004c8c; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                            <path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"></path>
-                            <path d="M12 7v10"></path>
-                        </svg>
-                        Contrôle d'accès & validation de billet (Scanner express)
-                    </h2>
-                    <span class="stats-box-meta" style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 0.75rem;">
-                        Ajout No 30 - Émargement terrain
-                    </span>
-                </div>
+                <button type="button"
+                        class="admin-tab-btn @(ongletActif == "scanner" ? "active" : "")"
+                        @onclick='() => ChangerOnglet("scanner")'>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"></path>
+                        <path d="M12 7v10"></path>
+                    </svg>
+                    <span>Guichet & Contrôle d'accès</span>
+                    <span class="admin-tab-badge">Billets</span>
+                </button>
 
-                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                    <div style="flex: 1; min-width: 260px; position: relative;">
-                        <input type="text"
-                               class="admin-search-input"
-                               style="width: 100%; padding: 10px 14px; font-size: 1rem; border: 1.5px solid #94a3b8; border-radius: 6px;"
-                               placeholder="Entrez le code billet (ex: PASS-8F4A12B0, jeton ou courriel citoyen)..."
-                               @bind="_codeBilletRecherche"
-                               @onkeydown="TraiterToucheRechercheBillet" />
-                    </div>
-                    <button type="button"
-                            class="btn-primaire"
-                            style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;"
-                            disabled="@_rechercheBilletEnCours"
-                            @onclick="VerifierBilletAsync">
-                        @if (_rechercheBilletEnCours)
-                        {
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <span>Vérification...</span>
-                        }
-                        else
-                        {
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <span>Vérifier le billet</span>
-                        }
-                    </button>
-                    @if (_billetTrouve != null)
+                <a href="/admin/activites"
+                   class="admin-tab-btn"
+                   title="Accéder au catalogue complet et à la gestion des activités">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Catalogue d'activités</span>
+                    <span class="admin-tab-count">@activites.Count</span>
+                </a>
+
+                <button type="button"
+                        class="admin-tab-btn @(ongletActif == "attente" ? "active" : "")"
+                        @onclick='() => ChangerOnglet("attente")'>
+                    <i class="bi bi-clock-history"></i>
+                    <span>Listes d'attente & Présences</span>
+                    @if (TotalEnAttente > 0)
                     {
-                        <button type="button" class="btn-secondaire" @onclick="EffacerRechercheBillet" style="padding: 10px 16px;">
-                            Réinitialiser
-                        </button>
+                        <span class="admin-tab-count warning">@TotalEnAttente</span>
                     }
+                </button>
+
+                <button type="button"
+                        class="admin-tab-btn @(ongletActif == "sondages" ? "active" : "")"
+                        @onclick='() => ChangerOnglet("sondages")'>
+                    <i class="bi bi-star-half"></i>
+                    <span>Sondages & Retours</span>
+                    @if (_recapEvaluations != null && _recapEvaluations.TotalEvaluations > 0)
+                    {
+                        <span class="admin-tab-count success">@_recapEvaluations.NoteMoyenne.ToString("F1") ★</span>
+                    }
+                </button>
+            </div>
+        </nav>
+
+        <main class="admin-main-container">
+            @if (ongletActif == "dashboard")
+            {
+                <!-- 1. VUE D'ENSEMBLE / TABLEAU DE BORD PRINCIPAL -->
+                <div class="admin-welcome-section">
+                    <div>
+                        <h1 class="admin-page-title">Tableau de bord de participation citoyenne</h1>
+                        <p class="admin-page-subtitle">Suivi en direct des quotas, des réservations et gestion du catalogue municipal.</p>
+                    </div>
                 </div>
 
+                <!-- GRILLE DE KPIS PRINCIPAUX -->
+                <section class="admin-kpis-grid" aria-label="Statistiques clés de participation">
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(0, 118, 213, 0.1); color: #0076D5;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@activites.Count</span>
+                            <span class="kpi-label">Activités répertoriées</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(104, 181, 69, 0.1); color: #2e7d32;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@TotalInscriptions</span>
+                            <span class="kpi-label">Inscriptions confirmées</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(147, 51, 234, 0.1); color: #9333ea;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@TotalCapacite</span>
+                            <span class="kpi-label">Capacité citoyenne totale</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(14, 165, 233, 0.1); color: #0284c7;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 14 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@PlacesRestantesGlobales</span>
+                            <span class="kpi-label">Places disponibles</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(13, 148, 136, 0.1); color: #0f766e;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@TauxRemplissageGlobal%</span>
+                            <span class="kpi-label">Taux d'occupation global</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(217, 155, 38, 0.1); color: #b45309;">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@ActivitesCompletesCount</span>
+                            <span class="kpi-label">Activités complètes</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                            <i class="bi bi-clock-history fs-4"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@TotalEnAttente</span>
+                            <span class="kpi-label">En file d'attente</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-kpi-card">
+                        <div class="kpi-icon" style="background: rgba(34, 197, 94, 0.12); color: #16a34a;">
+                            <i class="bi bi-person-check-fill fs-4"></i>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">@TotalPresents</span>
+                            <span class="kpi-label">Présences pointées</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION STATISTIQUES SUR LES INSCRIPTIONS -->
+                <section class="admin-stats-overview" aria-label="Statistiques détaillées des inscriptions citoyennes">
+                    <!-- Jauge Globale de Remplissage -->
+                    <div class="admin-gauge-card">
+                        <div class="gauge-header">
+                            <div>
+                                <h2 class="gauge-title">Taux global de participation citoyenne</h2>
+                                <p class="gauge-subtitle">Occupation générale des capacités d'accueil municipales : <strong>@TotalInscriptions</strong> réservations confirmées sur <strong>@TotalCapacite</strong> places offertes.</p>
+                            </div>
+                            <div class="gauge-badge">
+                                <span class="gauge-pct">@TauxRemplissageGlobal%</span>
+                                <span class="gauge-pct-sub">remplissage</span>
+                            </div>
+                        </div>
+                        <div class="gauge-progress-track" role="progressbar" aria-valuenow="@((int)TauxRemplissageGlobal)" aria-valuemin="0" aria-valuemax="100" aria-label="Taux de remplissage global">
+                            <div class="gauge-progress-bar" style="width: @(Math.Min(100, Math.Max(3, TauxRemplissageGlobal)))%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-stats-two-col">
+                        <!-- Top 5 des Activités les plus demandées -->
+                        <div class="admin-stats-box">
+                            <div class="stats-box-header">
+                                <h3 class="stats-box-title">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                        <polyline points="17 6 23 6 23 12"></polyline>
+                                    </svg>
+                                    Activités les plus populaires
+                                </h3>
+                                <span class="stats-box-meta">Top 5 par taux d'occupation</span>
+                            </div>
+                            <div class="stats-popular-list">
+                                @foreach (var act in TopActivitesPopulaires)
+                                {
+                                    var pct = act.CapaciteMax > 0 ? (int)Math.Round((double)act.InscriptionsCount / act.CapaciteMax * 100) : 0;
+                                    <a class="popular-item"
+                                       href="@($"/admin/activites?modifier={act.Id}")"
+                                       title="Ouvrir l'activité : @act.Titre"
+                                       style="text-decoration: none; color: inherit;">
+                                        <div class="popular-info">
+                                            <div class="popular-title-row">
+                                                <span class="popular-title">@act.Titre</span>
+                                                <span class="popular-count @(act.EstComplete ? "popular-full" : "")">
+                                                    @act.InscriptionsCount / @act.CapaciteMax (@pct%)
+                                                </span>
+                                            </div>
+                                            <div class="popular-bar-track">
+                                                <div class="popular-bar-fill @(act.EstComplete ? "bar-full" : pct >= 75 ? "bar-high" : "bar-normal")"
+                                                     style="width: @(Math.Min(100, Math.Max(3, pct)))%;"></div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Répartition par Thématique / Secteur -->
+                        <div class="admin-stats-box">
+                            <div class="stats-box-header">
+                                <h3 class="stats-box-title">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                                        <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                                    </svg>
+                                    Inscriptions par thématique
+                                </h3>
+                                <span class="stats-box-meta">Répartition sectorielle</span>
+                            </div>
+                            <div class="stats-categories-list">
+                                @foreach (var cat in StatistiquesCategories)
+                                {
+                                    <div class="category-stat-item">
+                                        <div class="category-stat-header">
+                                            <span class="category-name">@cat.Nom</span>
+                                            <span class="category-figures"><strong>@cat.Inscriptions</strong> inscrits (@cat.NombreActivites @(cat.NombreActivites > 1 ? "activités" : "activité"))</span>
+                                        </div>
+                                        <div class="category-bar-track">
+                                            <div class="category-bar-fill" style="width: @(Math.Min(100, Math.Max(4, cat.TauxRemplissage)))%;"></div>
+                                        </div>
+                                        <div class="category-stat-footer">
+                                            <span>Taux d'occupation</span>
+                                            <span class="category-pct">@cat.TauxRemplissage%</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            }
+            else if (ongletActif == "scanner")
+            {
+                <!-- 2. GUICHET DE CONTRÔLE D'ACCÈS & RECHERCHE DES BILLETS PAR NOM/PASS -->
+                <div class="admin-welcome-section">
+                    <div>
+                        <h1 class="admin-page-title">Guichet & Contrôle d'accès des billets</h1>
+                        <p class="admin-page-subtitle">Recherchez un billet par nom citoyen, prénom, code PASS ou courriel pour valider les entrées terrain.</p>
+                    </div>
+                </div>
+
+                <!-- Barre d'outils de recherche du guichet -->
+                <section class="guichet-toolbar" aria-label="Recherche et filtres d'émargement">
+                    <div class="guichet-search-grid">
+                        <div>
+                            <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 4px;">
+                                <i class="bi bi-search me-1"></i> Recherche citoyenne (Nom, prénom, PASS, courriel)
+                            </label>
+                            <input type="text"
+                                   class="admin-search-input"
+                                   style="width: 100%; padding: 11px 14px; font-size: 0.98rem;"
+                                   placeholder="Ex: Gagnon, Sophie, PASS-8F4A12B0, marc@@..."
+                                   @bind="_rechercheBilletTexte"
+                                   @bind:event="oninput"
+                                   @onkeydown="TraiterToucheRechercheBillet" />
+                        </div>
+
+                        <div>
+                            <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 4px;">
+                                <i class="bi bi-calendar-event me-1"></i> Filtrer par activité municipale
+                            </label>
+                            <select class="admin-search-input"
+                                    style="width: 100%; padding: 11px 12px; font-size: 0.92rem;"
+                                    @bind="_filtreActiviteId"
+                                    @bind:after="RechercherBilletsGuichetAsync">
+                                <option value="0">Toutes les activités municipales</option>
+                                @foreach (var act in activites.OrderBy(a => a.Date))
+                                {
+                                    <option value="@act.Id">@act.Titre (@act.Date.ToString("d MMM"))</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div style="display: flex; gap: 8px; align-items: flex-end;">
+                            <button type="button"
+                                    class="btn-primaire"
+                                    style="padding: 11px 20px; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px;"
+                                    disabled="@_rechercheBilletEnCours"
+                                    @onclick="RechercherBilletsGuichetAsync">
+                                @if (_rechercheBilletEnCours)
+                                {
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    <span>Recherche...</span>
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                    <span>Rechercher</span>
+                                }
+                            </button>
+                            <button type="button"
+                                    class="btn-secondaire"
+                                    style="padding: 11px 16px; font-size: 0.92rem;"
+                                    @onclick="ReinitialiserRechercheGuichetAsync">
+                                Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chips de filtrage rapide par état d'émargement -->
+                    <div class="guichet-filter-chips">
+                        <span style="font-size: 0.82rem; font-weight: 700; color: #64748b; margin-right: 4px;">Statut :</span>
+                        <button type="button"
+                                class="guichet-chip @(_filtreStatutPresence == "Tous" ? "active" : "")"
+                                @onclick='() => FiltrerParStatutPresenceAsync("Tous")'>
+                            Tous (@_billetsTrouves.Count)
+                        </button>
+                        <button type="button"
+                                class="guichet-chip @(_filtreStatutPresence == "Inscrit" ? "active" : "")"
+                                @onclick='() => FiltrerParStatutPresenceAsync("Inscrit")'>
+                            Non émargés (@_compteNonPointes)
+                        </button>
+                        <button type="button"
+                                class="guichet-chip @(_filtreStatutPresence == "Présent" ? "active" : "")"
+                                @onclick='() => FiltrerParStatutPresenceAsync("Présent")'>
+                            Présents pointés (@_comptePresents)
+                        </button>
+                        <button type="button"
+                                class="guichet-chip @(_filtreStatutPresence == "Retard" ? "active" : "")"
+                                @onclick='() => FiltrerParStatutPresenceAsync("Retard")'>
+                            Retards (@_compteRetards)
+                        </button>
+                        <button type="button"
+                                class="guichet-chip @(_filtreStatutPresence == "Absent" ? "active" : "")"
+                                @onclick='() => FiltrerParStatutPresenceAsync("Absent")'>
+                            Absents (@_compteAbsents)
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Message de notification d'action -->
                 @if (!string.IsNullOrEmpty(_messagePointage))
                 {
-                    <div style="margin-top: 14px; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; @(_pointageSucces ? "background: #dcfce7; color: #166534; border: 1px solid #86efac;" : "background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;")">
-                        @_messagePointage
-                    </div>
-                }
-
-                @if (_billetTrouve != null)
-                {
-                    <div style="margin-top: 16px; padding: 16px; border-radius: 8px; background: white; border: 1px solid @(_billetTrouve.EstValide ? "#86efac" : "#fca5a5"); box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="font-weight: 800; font-size: 1.15rem; color: #0f172a;">@_billetTrouve.CitoyenNomComplet</span>
-                                    <span style="background: @(_billetTrouve.EstValide ? "#dcfce7" : "#fee2e2"); color: @(_billetTrouve.EstValide ? "#166534" : "#991b1b"); font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">
-                                        @(_billetTrouve.EstValide ? "VALIDE" : "NON VALIDE")
-                                    </span>
-                                    <span style="background: #eff6ff; color: #1e40af; font-weight: 600; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace;">
-                                        @_billetTrouve.CodePass
-                                    </span>
-                                </div>
-                                <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
-                                    Réservation pour <strong>@_billetTrouve.NombrePlaces participant(s)</strong> — Organisation : @_billetTrouve.OrganisationNom
-                                </div>
-                            </div>
-
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <span style="font-size: 0.85rem; color: #64748b; margin-right: 4px;">Émargement actuel :</span>
-                                <span style="font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; @(_billetTrouve.StatutPresence == "Présent" || _billetTrouve.StatutPresence == "Present" ? "background: #22c55e; color: white;" : _billetTrouve.StatutPresence == "Retard" ? "background: #f59e0b; color: white;" : _billetTrouve.StatutPresence == "Absent" ? "background: #ef4444; color: white;" : "background: #e2e8f0; color: #475569;")">
-                                    @_billetTrouve.StatutPresence
-                                </span>
-                            </div>
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.9rem; margin-bottom: 16px;">
-                            <div>
-                                <div style="color: #64748b; font-size: 0.8rem;">Activité</div>
-                                <div style="font-weight: 600; color: #0076D5;">@_billetTrouve.ActiviteTitre</div>
-                            </div>
-                            <div>
-                                <div style="color: #64748b; font-size: 0.8rem;">Date et heure</div>
-                                <div style="font-weight: 600;">@_billetTrouve.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))</div>
-                            </div>
-                            <div>
-                                <div style="color: #64748b; font-size: 0.8rem;">Lieu / Salle</div>
-                                <div style="font-weight: 600;">@_billetTrouve.Lieu</div>
-                            </div>
-                        </div>
-
-                        <div style="background: #f8fafc; border-radius: 6px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                            <span style="font-size: 0.85rem; color: #475569;">
-                                <i class="bi bi-info-circle me-1"></i>
-                                @_billetTrouve.MessageValidation
-                            </span>
-
-                            <div style="display: flex; gap: 8px;">
-                                <button type="button"
-                                        class="btn-primaire"
-                                        style="background: #16a34a; border-color: #16a34a; padding: 8px 16px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;"
-                                        disabled="@_pointageEnCours"
-                                        @onclick='() => PointerPresenceBilletAsync("Présent")'>
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    Pointer Présent
-                                </button>
-                                <button type="button"
-                                        class="btn-secondaire"
-                                        style="border-color: #f59e0b; color: #b45309; padding: 8px 14px; font-size: 0.85rem;"
-                                        disabled="@_pointageEnCours"
-                                        @onclick='() => PointerPresenceBilletAsync("Retard")'>
-                                    Retard
-                                </button>
-                                <button type="button"
-                                        class="btn-secondaire"
-                                        style="border-color: #ef4444; color: #dc2626; padding: 8px 14px; font-size: 0.85rem;"
-                                        disabled="@_pointageEnCours"
-                                        @onclick='() => PointerPresenceBilletAsync("Absent")'>
-                                    Absent
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                }
-            </section>
-
-            <!-- GRILLE DE KPIS PRINCIPAUX -->
-            <section class="admin-kpis-grid" aria-label="Statistiques clés de participation">
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(0, 118, 213, 0.1); color: #0076D5;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@activites.Count</span>
-                        <span class="kpi-label">Activités répertoriées</span>
-                    </div>
-                </div>
-
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(104, 181, 69, 0.1); color: #2e7d32;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@TotalInscriptions</span>
-                        <span class="kpi-label">Inscriptions confirmées</span>
-                    </div>
-                </div>
-
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(147, 51, 234, 0.1); color: #9333ea;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@TotalCapacite</span>
-                        <span class="kpi-label">Capacité citoyenne totale</span>
-                    </div>
-                </div>
-
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(14, 165, 233, 0.1); color: #0284c7;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 14 14"></polyline>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@PlacesRestantesGlobales</span>
-                        <span class="kpi-label">Places disponibles</span>
-                    </div>
-                </div>
-
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(13, 148, 136, 0.1); color: #0f766e;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@TauxRemplissageGlobal%</span>
-                        <span class="kpi-label">Taux d'occupation global</span>
-                    </div>
-                </div>
-
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(217, 155, 38, 0.1); color: #b45309;">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@ActivitesCompletesCount</span>
-                        <span class="kpi-label">Activités complètes</span>
-                    </div>
-                </div>
-
-                <!-- Ajout No 16 & No 55 : Indicateur Liste d'attente -->
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
-                        <i class="bi bi-clock-history fs-4"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@TotalEnAttente</span>
-                        <span class="kpi-label">En file d'attente</span>
-                    </div>
-                </div>
-
-                <!-- Ajout No 30 & No 55 : Pointage terrain -->
-                <div class="admin-kpi-card">
-                    <div class="kpi-icon" style="background: rgba(34, 197, 94, 0.12); color: #16a34a;">
-                        <i class="bi bi-person-check-fill fs-4"></i>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-value">@TotalPresents</span>
-                        <span class="kpi-label">Présences pointées</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECTION STATISTIQUES SIMPLES SUR LES INSCRIPTIONS (BONUS ÉVALUATION) -->
-            <section class="admin-stats-overview" aria-label="Statistiques détaillées des inscriptions citoyennes">
-                <!-- 1. Jauge Globale de Remplissage -->
-                <div class="admin-gauge-card">
-                    <div class="gauge-header">
+                    <div style="margin-bottom: 20px; padding: 12px 18px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; @(_pointageSucces ? "background: #dcfce7; color: #166534; border: 1px solid #86efac;" : "background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;")">
                         <div>
-                            <h2 class="gauge-title">Taux global de participation citoyenne</h2>
-                            <p class="gauge-subtitle">Occupation générale des capacités d'accueil municipales : <strong>@TotalInscriptions</strong> réservations confirmées sur <strong>@TotalCapacite</strong> places offertes.</p>
+                            <i class="bi @(_pointageSucces ? "bi-check-circle-fill me-2" : "bi-exclamation-triangle-fill me-2")"></i>
+                            @_messagePointage
                         </div>
-                        <div class="gauge-badge">
-                            <span class="gauge-pct">@TauxRemplissageGlobal%</span>
-                            <span class="gauge-pct-sub">remplissage</span>
-                        </div>
+                        <button type="button" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: inherit;" @onclick='() => _messagePointage = null'>×</button>
                     </div>
-                    <div class="gauge-progress-track" role="progressbar" aria-valuenow="@((int)TauxRemplissageGlobal)" aria-valuemin="0" aria-valuemax="100" aria-label="Taux de remplissage global">
-                        <div class="gauge-progress-bar" style="width: @(Math.Min(100, Math.Max(3, TauxRemplissageGlobal)))%;"></div>
+                }
+
+                <!-- Liste des billets et fiches d'émargement -->
+                @if (_billetsTrouves.Count == 0 && !_rechercheBilletEnCours)
+                {
+                    <div class="admin-empty-state" style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 48px 24px; text-align: center;">
+                        <div style="font-size: 2.5rem; color: #94a3b8; margin-bottom: 12px;">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 6px;">Aucun billet municipal trouvé</h3>
+                        <p style="font-size: 0.9rem; color: #64748b; max-width: 500px; margin: 0 auto 18px auto;">
+                            Entrez le nom ou le prénom du citoyen, son code PASS (ex: PASS-D9C1CF84) ou choisissez une activité pour afficher ses inscrits.
+                        </p>
+                        <button type="button" class="btn-secondaire" @onclick="AfficherTousBilletsAsync">
+                            Afficher les 50 dernières réservations
+                        </button>
                     </div>
-                </div>
-
-                <div class="admin-stats-two-col">
-                    <!-- 2. Top 5 des Activités les plus demandées -->
-                    <div class="admin-stats-box">
-                        <div class="stats-box-header">
-                            <h3 class="stats-box-title">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                                    <polyline points="17 6 23 6 23 12"></polyline>
-                                </svg>
-                                Activités les plus populaires
-                            </h3>
-                            <span class="stats-box-meta">Top 5 par taux d'occupation</span>
-                        </div>
-                        <div class="stats-popular-list">
-                            @foreach (var act in TopActivitesPopulaires)
-                            {
-                                var pct = act.CapaciteMax > 0 ? (int)Math.Round((double)act.InscriptionsCount / act.CapaciteMax * 100) : 0;
-                                
-                                <a class="popular-item"
-                                   href="@($"/admin/activites?modifier={act.Id}")"
-                                   title="Ouvrir l'activité : @act.Titre"
-                                   style="text-decoration: none; color: inherit;">
-
-                                    <div class="popular-info">
-                                        <div class="popular-title-row">
-                                            <span class="popular-title">@act.Titre</span>
-                                            <span class="popular-count @(act.EstComplete ? "popular-full" : "")">
-                                                @act.InscriptionsCount / @act.CapaciteMax (@pct%)
-                                            </span>
-                                        </div>
-                                        <div class="popular-bar-track">
-                                            <div class="popular-bar-fill @(act.EstComplete ? "bar-full" : pct >= 75 ? "bar-high" : "bar-normal")"
-                                                 style="width: @(Math.Min(100, Math.Max(3, pct)))%;"></div>
-                                        </div>
-                                    </div
-                                </a>
-                            }
-                        </div>
+                }
+                else
+                {
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <span style="font-size: 0.92rem; font-weight: 700; color: #334155;">
+                            @_billetsTrouves.Count billet(s) trouvé(s)
+                        </span>
+                        <small style="color: #64748b;">Cliquez sur un bouton pour pointer ou modifier le statut en temps réel.</small>
                     </div>
 
-                    <!-- 3. Répartition par Thématique / Secteur -->
-                    <div class="admin-stats-box">
-                        <div class="stats-box-header">
-                            <h3 class="stats-box-title">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
-                                    <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
-                                </svg>
-                                Inscriptions par thématique
-                            </h3>
-                            <span class="stats-box-meta">Répartition sectorielle</span>
-                        </div>
-                        <div class="stats-categories-list">
-                            @foreach (var cat in StatistiquesCategories)
-                            {
-                                <div class="category-stat-item">
-                                    <div class="category-stat-header">
-                                        <span class="category-name">@cat.Nom</span>
-                                        <span class="category-figures"><strong>@cat.Inscriptions</strong> inscrits (@cat.NombreActivites @(cat.NombreActivites > 1 ? "activités" : "activité"))</span>
+                    @foreach (var billet in _billetsTrouves)
+                    {
+                        var classeStatut = billet.StatutPresence == "Présent" || billet.StatutPresence == "Present"
+                            ? "statut-present"
+                            : billet.StatutPresence == "Retard"
+                                ? "statut-retard"
+                                : billet.StatutPresence == "Absent"
+                                    ? "statut-absent"
+                                    : "";
+
+                        <div class="guichet-billet-card @classeStatut">
+                            <div class="guichet-billet-header">
+                                <div>
+                                    <div class="guichet-citoyen-nom">
+                                        <i class="bi bi-person-circle text-primary"></i>
+                                        <span>@billet.CitoyenNomComplet</span>
+                                        <span style="background: @(billet.EstValide ? "#dcfce7" : "#fee2e2"); color: @(billet.EstValide ? "#166534" : "#991b1b"); font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 0.78rem;">
+                                            @(billet.EstValide ? "CONFIRMÉ" : "EN ATTENTE")
+                                        </span>
+                                        <span style="background: #eff6ff; color: #1e40af; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace;">
+                                            @billet.CodePass
+                                        </span>
                                     </div>
-                                    <div class="category-bar-track">
-                                        <div class="category-bar-fill" style="width: @(Math.Min(100, Math.Max(4, cat.TauxRemplissage)))%;"></div>
-                                    </div>
-                                    <div class="category-stat-footer">
-                                        <span>Taux d'occupation</span>
-                                        <span class="category-pct">@cat.TauxRemplissage%</span>
+                                    <div style="font-size: 0.84rem; color: #64748b; margin-top: 4px;">
+                                        Réservation pour <strong>@billet.NombrePlaces place(s)</strong> — Organisation : @billet.OrganisationNom
                                     </div>
                                 </div>
-                            }
+
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <span style="font-size: 0.85rem; color: #64748b;">Statut terrain :</span>
+                                    <span style="font-weight: 700; padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; @(billet.StatutPresence == "Présent" || billet.StatutPresence == "Present" ? "background: #22c55e; color: white;" : billet.StatutPresence == "Retard" ? "background: #f59e0b; color: white;" : billet.StatutPresence == "Absent" ? "background: #ef4444; color: white;" : "background: #e2e8f0; color: #475569;")">
+                                        @billet.StatutPresence
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="guichet-billet-details">
+                                <div>
+                                    <div style="color: #64748b; font-size: 0.78rem; text-transform: uppercase;">Activité</div>
+                                    <div style="font-weight: 700; color: #0076D5;">@billet.ActiviteTitre</div>
+                                </div>
+                                <div>
+                                    <div style="color: #64748b; font-size: 0.78rem; text-transform: uppercase;">Horaire</div>
+                                    <div style="font-weight: 600;">@billet.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm", new System.Globalization.CultureInfo("fr-CA"))</div>
+                                </div>
+                                <div>
+                                    <div style="color: #64748b; font-size: 0.78rem; text-transform: uppercase;">Lieu / Salle</div>
+                                    <div style="font-weight: 600;">@billet.Lieu</div>
+                                </div>
+                            </div>
+
+                            <div class="guichet-billet-actions">
+                                <span style="font-size: 0.82rem; color: #64748b;">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    @billet.MessageValidation
+                                </span>
+
+                                <div style="display: flex; gap: 8px;">
+                                    <button type="button"
+                                            class="btn-primaire"
+                                            style="background: #16a34a; border-color: #16a34a; padding: 8px 16px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;"
+                                            disabled="@_pointageEnCours"
+                                            @onclick='() => PointerPresenceBilletAsync(billet, "Présent")'>
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Pointer Présent
+                                    </button>
+                                    <button type="button"
+                                            class="btn-secondaire"
+                                            style="border-color: #f59e0b; color: #b45309; padding: 8px 14px; font-size: 0.88rem;"
+                                            disabled="@_pointageEnCours"
+                                            @onclick='() => PointerPresenceBilletAsync(billet, "Retard")'>
+                                        Retard
+                                    </button>
+                                    <button type="button"
+                                            class="btn-secondaire"
+                                            style="border-color: #ef4444; color: #dc2626; padding: 8px 14px; font-size: 0.88rem;"
+                                            disabled="@_pointageEnCours"
+                                            @onclick='() => PointerPresenceBilletAsync(billet, "Absent")'>
+                                        Absent
+                                    </button>
+                                </div>
+                            </div>
                         </div>
+                    }
+                }
+            }
+            else if (ongletActif == "attente")
+            {
+                <!-- 3. SUIVI DES LISTES D'ATTENTE & ÉMARGEMENT TERRAIN -->
+                <div class="admin-welcome-section">
+                    <div>
+                        <h1 class="admin-page-title">Listes d'attente & Présences terrain</h1>
+                        <p class="admin-page-subtitle">Suivi en direct des files d'attente FIFO, des désistements et de l'assiduité citoyenne.</p>
                     </div>
                 </div>
 
-                <!-- 3. Bilan paramétrable des Files d'attente & Pointage terrain (Ajouts No 16, 30 & 55) -->
-                <div class="admin-stats-box" style="margin-top: 24px;">
+                <div class="admin-stats-box" style="margin-top: 10px;">
                     <div class="stats-box-header">
                         <h3 class="stats-box-title">
                             <i class="bi bi-clock-history me-2 text-warning"></i>
-                            Suivi des listes d'attente & émargement terrain
+                            Indicateurs terrain en direct
                         </h3>
                         <span class="stats-box-meta">Temps réel</span>
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px;">
-                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px;">
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 18px;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; text-transform: uppercase;">File d'attente globale</div>
-                            <div style="font-size: 1.6rem; font-weight: 800; color: #d97706; margin: 4px 0;">@TotalEnAttente</div>
-                            <div style="font-size: 0.8rem; color: #78350f;">Citoyens en attente d'une place libérée (FIFO)</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: #d97706; margin: 4px 0;">@TotalEnAttente</div>
+                            <div style="font-size: 0.82rem; color: #78350f;">Citoyens en attente d'une place libérée (FIFO)</div>
                         </div>
 
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px;">
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 18px;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #15803d; text-transform: uppercase;">Participants pointés présents</div>
-                            <div style="font-size: 1.6rem; font-weight: 800; color: #16a34a; margin: 4px 0;">@TotalPresents</div>
-                            <div style="font-size: 0.8rem; color: #14532d;">Émargés à l'accueil des activités</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: #16a34a; margin: 4px 0;">@TotalPresents</div>
+                            <div style="font-size: 0.82rem; color: #14532d;">Émargés à l'accueil des activités</div>
                         </div>
 
-                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px;">
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; text-transform: uppercase;">Absences constatées</div>
-                            <div style="font-size: 1.6rem; font-weight: 800; color: #dc2626; margin: 4px 0;">@TotalAbsents</div>
-                            <div style="font-size: 0.8rem; color: #7f1d1d;">Places non honorées sans annulation préalable</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: #dc2626; margin: 4px 0;">@TotalAbsents</div>
+                            <div style="font-size: 0.82rem; color: #7f1d1d;">Places non honorées sans annulation préalable</div>
                         </div>
 
-                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px;">
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #1d4ed8; text-transform: uppercase;">Arrivées en retard</div>
-                            <div style="font-size: 1.6rem; font-weight: 800; color: #2563eb; margin: 4px 0;">@TotalRetards</div>
-                            <div style="font-size: 0.8rem; color: #1e3a8a;">Pointages après le début de la séance</div>
+                            <div style="font-size: 2rem; font-weight: 800; color: #2563eb; margin: 4px 0;">@TotalRetards</div>
+                            <div style="font-size: 0.82rem; color: #1e3a8a;">Pointages après le début de la séance</div>
                         </div>
                     </div>
 
-                    <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
-                        <a href="/admin/activites" class="btn-secondaire" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                    <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                        <button type="button" class="btn-secondaire" @onclick='() => ChangerOnglet("scanner")'>
+                            <i class="bi bi-qr-code-scan me-1"></i> Ouvrir le guichet de scan
+                        </button>
+                        <a href="/admin/activites" class="btn-primaire" style="font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="bi bi-people-fill"></i>
-                            Gérer les participants et listes d'attente
+                            Gérer les participants par activité
                         </a>
                     </div>
                 </div>
+            }
+            else if (ongletActif == "sondages")
+            {
+                <!-- 4. SONDAGES & SATISFACTION CITOYENNE -->
+                <div class="admin-welcome-section">
+                    <div>
+                        <h1 class="admin-page-title">Sondages & Satisfaction citoyenne</h1>
+                        <p class="admin-page-subtitle">Consultation des avis postactivité, des notes moyennes et des retours d'expérience anonymisés.</p>
+                    </div>
+                </div>
 
-                <!-- 4. Retours citoyens & Sondages postactivité (Ajout No 39) -->
-                <div class="admin-stats-box" style="margin-top: 24px;">
+                <div class="admin-stats-box" style="margin-top: 10px;">
                     <div class="stats-box-header">
                         <h3 class="stats-box-title">
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
                             </svg>
-                            Satisfaction citoyenne & Sondages postactivité (Ajout No 39)
+                            Indicateurs de satisfaction postactivité (Ajout No 39)
                         </h3>
-                        <span class="stats-box-meta">Indice de satisfaction globale</span>
+                        <span class="stats-box-meta">Transparence & Loi 25</span>
                     </div>
 
                     @if (_recapEvaluations != null)
                     {
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-top: 16px; align-items: start;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 18px; align-items: start;">
                             <!-- Score moyen -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center;">
-                                <div style="font-size: 3rem; font-weight: 800; color: #0076D5; line-height: 1;">@_recapEvaluations.NoteMoyenne.ToString("F1")</div>
-                                <div style="color: #f59e0b; font-size: 1.3rem; margin: 8px 0;">
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; text-align: center;">
+                                <div style="font-size: 3.5rem; font-weight: 800; color: #0076D5; line-height: 1;">@_recapEvaluations.NoteMoyenne.ToString("F1")</div>
+                                <div style="color: #f59e0b; font-size: 1.4rem; margin: 8px 0;">
                                     @for (int s = 1; s <= 5; s++)
                                     {
                                         if (s <= Math.Round(_recapEvaluations.NoteMoyenne))
@@ -485,47 +651,47 @@
                                         }
                                     }
                                 </div>
-                                <div style="font-size: 0.85rem; color: #64748b;">
+                                <div style="font-size: 0.9rem; color: #64748b;">
                                     Basé sur <strong>@_recapEvaluations.TotalEvaluations</strong> évaluations citoyennes
                                 </div>
 
-                                <div style="margin-top: 16px; text-align: left; font-size: 0.82rem; color: #475569;">
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                        <span>5 étoiles</span>
+                                <div style="margin-top: 20px; text-align: left; font-size: 0.85rem; color: #475569;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                        <span>5 étoiles (Excellent)</span>
                                         <span style="font-weight: 700;">@_recapEvaluations.Etoiles5</span>
                                     </div>
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                        <span>4 étoiles</span>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                        <span>4 étoiles (Très bon)</span>
                                         <span style="font-weight: 700;">@_recapEvaluations.Etoiles4</span>
                                     </div>
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                        <span>3 étoiles</span>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                        <span>3 étoiles (Moyen)</span>
                                         <span style="font-weight: 700;">@_recapEvaluations.Etoiles3</span>
                                     </div>
                                     <div style="display: flex; justify-content: space-between;">
-                                        <span>1-2 étoiles</span>
+                                        <span>1-2 étoiles (À améliorer)</span>
                                         <span style="font-weight: 700;">@(_recapEvaluations.Etoiles2 + _recapEvaluations.Etoiles1)</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Derniers avis citoyens reçus -->
+                            <!-- Derniers avis reçus -->
                             <div>
-                                <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 12px;">Derniers avis et commentaires anonymes reçus</h4>
-                                <div style="display: flex; flex-direction: column; gap: 10px;">
-                                    @foreach (var avis in _recapEvaluations.DerniersAvis.Take(4))
+                                <h4 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 14px;">Derniers avis et commentaires anonymes des participants</h4>
+                                <div style="display: flex; flex-direction: column; gap: 12px;">
+                                    @foreach (var avis in _recapEvaluations.DerniersAvis)
                                     {
-                                        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 16px;">
+                                        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
                                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                                <span style="font-weight: 700; font-size: 0.88rem; color: #0076D5;">@avis.ActiviteTitre</span>
-                                                <span style="color: #f59e0b; font-size: 0.85rem;">
+                                                <span style="font-weight: 700; font-size: 0.92rem; color: #0076D5;">@avis.ActiviteTitre</span>
+                                                <span style="color: #f59e0b; font-size: 0.88rem;">
                                                     @for (int s = 1; s <= avis.Note; s++) { <i class="bi bi-star-fill"></i> }
                                                 </span>
                                             </div>
-                                            <p style="font-size: 0.85rem; color: #334155; margin: 0 0 4px 0; font-style: italic;">
+                                            <p style="font-size: 0.88rem; color: #334155; margin: 0 0 6px 0; font-style: italic;">
                                                 « @avis.Commentaire »
                                             </p>
-                                            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8;">
+                                            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8;">
                                                 <span>Points forts : @avis.Criteres</span>
                                                 <span>@avis.DateAction.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("fr-CA"))</span>
                                             </div>
@@ -536,7 +702,7 @@
                         </div>
                     }
                 </div>
-            </section>
+            }
         </main>
     </div>
 }
@@ -545,7 +711,9 @@ else
     <div class="admin-auth-shell" style="min-height: 80vh;">
         <div class="admin-auth-card" style="text-align: center; margin: auto;">
             <div class="admin-logo-wrapper" style="margin-bottom: 16px;">
-                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-auth-logo" />
+                <div class="admin-logo-badge" style="padding: 8px 16px;">
+                    <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-auth-logo" />
+                </div>
             </div>
             <h1 class="admin-auth-title">Espace Gestionnaire</h1>
             <p class="admin-auth-subtitle">Accès réservé aux administrateurs municipaux.</p>
@@ -563,8 +731,12 @@ else
     </div>
 }
 
-
 @code {
+    [SupplyParameterFromQuery(Name = "tab")]
+    public string? TabParam { get; set; }
+
+    private string ongletActif = "dashboard";
+
     // Données utilisées pour les statistiques
     private List<ActiviteAffichage> activites = new();
     private int TotalEnAttente = 0;
@@ -572,13 +744,20 @@ else
     private int TotalAbsents = 0;
     private int TotalRetards = 0;
 
-    // Contrôle d'accès express & Scanner (Ajout No 30)
-    private string _codeBilletRecherche = string.Empty;
+    // Recherche et Guichet de contrôle d'accès (Ajout No 30)
+    private string _rechercheBilletTexte = string.Empty;
+    private int _filtreActiviteId = 0;
+    private string _filtreStatutPresence = "Tous";
     private bool _rechercheBilletEnCours = false;
-    private BilletValidationResultDto? _billetTrouve;
+    private List<BilletValidationResultDto> _billetsTrouves = new();
     private string? _messagePointage;
     private bool _pointageSucces;
     private bool _pointageEnCours;
+
+    private int _compteNonPointes => _billetsTrouves.Count(b => b.StatutPresence == "Inscrit" || string.IsNullOrEmpty(b.StatutPresence));
+    private int _comptePresents => _billetsTrouves.Count(b => b.StatutPresence == "Présent" || b.StatutPresence == "Present");
+    private int _compteRetards => _billetsTrouves.Count(b => b.StatutPresence == "Retard");
+    private int _compteAbsents => _billetsTrouves.Count(b => b.StatutPresence == "Absent");
 
     // Synthèse des évaluations (Ajout No 39)
     private EvaluationRecapDto? _recapEvaluations;
@@ -670,14 +849,39 @@ else
         }
     }
 
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(TabParam))
+        {
+            var tabLower = TabParam.ToLowerInvariant();
+            if (tabLower is "scanner" or "attente" or "sondages" or "dashboard")
+            {
+                ongletActif = tabLower;
+            }
+        }
+    }
+
     // Chargement des statistiques
     protected override async Task OnInitializedAsync()
     {
         if (SessionAdminService.EstConnecte)
         {
-            activites = await ServiceAdminActivites
-                .ObtenirToutesLesActivitesAsync();
+            activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
             await ChargerStatistiquesAvanceesAsync();
+            if (ongletActif == "scanner")
+            {
+                await RechercherBilletsGuichetAsync();
+            }
+        }
+    }
+
+    private async Task ChangerOnglet(string onglet)
+    {
+        ongletActif = onglet;
+        Navigation.NavigateTo($"/admin?tab={onglet}", replace: true);
+        if (onglet == "scanner" && _billetsTrouves.Count == 0)
+        {
+            await RechercherBilletsGuichetAsync();
         }
     }
 
@@ -698,28 +902,25 @@ else
     {
         if (e.Key == "Enter")
         {
-            await VerifierBilletAsync();
+            await RechercherBilletsGuichetAsync();
         }
     }
 
-    private async Task VerifierBilletAsync()
+    private async Task RechercherBilletsGuichetAsync()
     {
-        if (string.IsNullOrWhiteSpace(_codeBilletRecherche)) return;
-
         _rechercheBilletEnCours = true;
         _messagePointage = null;
         try
         {
-            _billetTrouve = await ServiceAdminActivites.ValiderBilletParCodeAsync(_codeBilletRecherche);
-            if (_billetTrouve != null && !_billetTrouve.EstValide)
-            {
-                _messagePointage = _billetTrouve.MessageValidation;
-                _pointageSucces = false;
-            }
+            int? actId = _filtreActiviteId > 0 ? _filtreActiviteId : null;
+            _billetsTrouves = await ServiceAdminActivites.RechercherBilletsAsync(
+                _rechercheBilletTexte,
+                actId,
+                _filtreStatutPresence != "Tous" ? _filtreStatutPresence : null);
         }
         catch (Exception ex)
         {
-            _messagePointage = $"Erreur lors de la vérification : {ex.Message}";
+            _messagePointage = $"Erreur lors de la recherche : {ex.Message}";
             _pointageSucces = false;
         }
         finally
@@ -728,29 +929,43 @@ else
         }
     }
 
-    private void EffacerRechercheBillet()
+    private async Task FiltrerParStatutPresenceAsync(string statut)
     {
-        _codeBilletRecherche = string.Empty;
-        _billetTrouve = null;
-        _messagePointage = null;
+        _filtreStatutPresence = statut;
+        await RechercherBilletsGuichetAsync();
     }
 
-    private async Task PointerPresenceBilletAsync(string statut)
+    private async Task ReinitialiserRechercheGuichetAsync()
     {
-        if (_billetTrouve == null) return;
+        _rechercheBilletTexte = string.Empty;
+        _filtreActiviteId = 0;
+        _filtreStatutPresence = "Tous";
+        _messagePointage = null;
+        await RechercherBilletsGuichetAsync();
+    }
 
+    private async Task AfficherTousBilletsAsync()
+    {
+        _rechercheBilletTexte = string.Empty;
+        _filtreActiviteId = 0;
+        _filtreStatutPresence = "Tous";
+        await RechercherBilletsGuichetAsync();
+    }
+
+    private async Task PointerPresenceBilletAsync(BilletValidationResultDto billet, string statut)
+    {
         _pointageEnCours = true;
         try
         {
             var res = await ServiceAdminActivites.MettreAJourPresenceAsync(
-                _billetTrouve.InscriptionId,
+                billet.InscriptionId,
                 statut,
                 SessionAdminService.Courriel ?? "Gestionnaire Guichet");
 
             if (res.Succes)
             {
-                _billetTrouve.StatutPresence = statut;
-                _messagePointage = $"Pointage confirmé : Le participant a été marqué '{statut}'.";
+                billet.StatutPresence = statut;
+                _messagePointage = $"Pointage confirmé pour {billet.CitoyenNomComplet} : marqué '{statut}'.";
                 _pointageSucces = true;
                 await ChargerStatistiquesAvanceesAsync();
             }
@@ -785,9 +1000,12 @@ else
                 {
                     SessionAdminService.OuvrirSession(saved);
 
-                    activites = await ServiceAdminActivites
-                        .ObtenirToutesLesActivitesAsync();
+                    activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
                     await ChargerStatistiquesAvanceesAsync();
+                    if (ongletActif == "scanner")
+                    {
+                        await RechercherBilletsGuichetAsync();
+                    }
 
                     StateHasChanged();
                     return;
