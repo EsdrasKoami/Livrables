@@ -12375,25 +12375,76 @@ html[data-text-size="extra-grand"],
     gap: 6px;
 }
 
-.btn-chat-action-primaire {
+.chat-carte-actions-duo {
+    display: flex;
+    gap: 6px;
     width: 100%;
+}
+
+.btn-chat-inscrire {
+    flex: 1;
     background: #0076D5;
     color: #ffffff;
     border: none;
     border-radius: 6px;
-    padding: 6px 12px;
+    padding: 6px 10px;
     font-size: 0.80rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     transition: background 0.15s ease;
 }
 
-.btn-chat-action-primaire:hover {
+.btn-chat-inscrire:hover {
     background: #005fad;
+}
+
+.btn-chat-details {
+    flex: 1;
+    background: #ffffff;
+    color: #1e3a8a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.80rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+}
+
+.btn-chat-details:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.dark-theme .btn-chat-details {
+    background: #1e293b;
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+.dark-theme .btn-chat-details:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+.high-contrast-theme .btn-chat-inscrire {
+    background: #ffff00 !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+}
+
+.high-contrast-theme .btn-chat-details {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border: 1px solid #ffffff !important;
 }
 
 /* Animation de réflexion / typing */
