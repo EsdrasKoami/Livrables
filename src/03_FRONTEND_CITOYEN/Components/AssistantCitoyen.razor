@@ -151,15 +151,18 @@
 
                 @if (_estEnTrainDeReflechir)
                 {
-                    <div class="chat-message-row msg-assistant">
+                    <div class="chat-message-row msg-assistant" role="status" aria-live="polite">
                         <div class="msg-avatar" aria-hidden="true">
-                            <i class="bi bi-shield-check"></i>
+                            <i class="bi bi-robot"></i>
                         </div>
                         <div class="msg-bulle-container">
                             <div class="msg-bulle bulle-chargement">
-                                <span class="typing-dot"></span>
-                                <span class="typing-dot"></span>
-                                <span class="typing-dot"></span>
+                                <span class="typing-dots-wrap">
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                </span>
+                                <span class="typing-label">@(SessionState.EstAnglais ? "Assistant is thinking..." : "L'assistant analyse votre demande...")</span>
                             </div>
                         </div>
                     </div>
@@ -342,8 +345,10 @@
         StateHasChanged();
         await DefilerVersLeBasAsync();
 
-        // Analyse sémantique vectorielle locale ultra-rapide
-        await Task.Delay(150);
+        // Délai organique réaliste (style Gemini / IA conversationnelle)
+        // Permet à l'utilisateur de percevoir la réflexion et la composition de la réponse
+        int delaiOrganique = texte.Length < 15 ? 600 : 850;
+        await Task.Delay(delaiOrganique);
 
         try
         {

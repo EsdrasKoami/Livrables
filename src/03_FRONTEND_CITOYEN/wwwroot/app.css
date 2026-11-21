@@ -12447,28 +12447,70 @@ html[data-text-size="extra-grand"],
     border: 1px solid #ffffff !important;
 }
 
-/* Animation de réflexion / typing */
+/* Animation de réflexion / typing moderne style Gemini */
+.chat-message-row {
+    animation: chatMessageGlissement 0.22s ease-out forwards;
+}
+
+@keyframes chatMessageGlissement {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .bulle-chargement {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 10px;
     padding: 10px 14px;
+    background: #f1f5f9;
+    border-radius: 14px 14px 14px 4px;
+}
+
+.typing-dots-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .typing-dot {
     width: 6px;
     height: 6px;
-    background-color: #64748b;
+    background-color: #0076D5;
     border-radius: 50%;
     animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.typing-label {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.dark-theme .bulle-chargement {
+    background: #1e293b;
+}
+
+.dark-theme .typing-label {
+    color: #94a3b8;
+}
+
+.dark-theme .typing-dot {
+    background-color: #38bdf8;
 }
 
 .typing-dot:nth-child(1) { animation-delay: -0.32s; }
 .typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
 @keyframes typingBounce {
-    0%, 80%, 100% { transform: scale(0); }
-    40% { transform: scale(1); }
+    0%, 80%, 100% { transform: scale(0.2); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
 }
 
 /* Suggestions rapides */
