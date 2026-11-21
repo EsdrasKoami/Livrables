@@ -166,4 +166,43 @@ public class ListeAttenteTests
         // Assert
         Assert.IsType<ConflictObjectResult>(result);
     }
+
+    [Fact]
+    public void ServiceActivite_RejoindreListeAttente_AssigneRangFifoEtBesoinsParticuliers()
+    {
+        using var context = CreerContexte(nameof(ServiceActivite_RejoindreListeAttente_AssigneRangFifoEtBesoinsParticuliers));
+        var emailService = new ConsoleEmailService(NullLogger<ConsoleEmailService>.Instance);
+        var service = new EngagementCitoyen.Web.Services.ActiviteService(context, emailService);
+
+        var (position1, ins1) = service.RejoindreListeAttente(10, "Tremblay Marie", "marie.tremblay@test.ca", "819-555-1111", 2, "Accès fauteuil roulant");
+        var (position2, ins2) = service.RejoindreListeAttente(10, "Gagnon Luc", "luc.gagnon@test.ca", "819-555-2222", 1, null);
+
+        Assert.Equal(1, position1);
+        Assert.Equal(2, position2);
+        Assert.Equal(StatutInscription.ListeAttente, ins1.Statut);
+        Assert.Equal(2, ins1.NombrePlaces);
+        Assert.Equal("Accès fauteuil roulant", ins1.BesoinsParticuliers);
+        Assert.Equal(StatutInscription.ListeAttente, ins2.Statut);
+    }
+
+    [Fact]
+    public async Task ServiceAdminActivites_ObtenirListeAttenteAsync_RetourneCitoyensEnAttenteDansLOrdre()
+    {
+        using var context = CreerContexte(nameof(ServiceAdminActivites_ObtenirListeAttenteAsync_RetourneCitoyensEnAttenteDansLOrdre));
+        var adminService = new EngagementCitoyen.Web.Admin.Services.ServiceAdminActivites(context);
+        var emailService = new ConsoleEmailService(NullLogger<ConsoleEmailService>.Instance);
+        var activiteService = new EngagementCitoyen.Web.Services.ActiviteService(context, emailService);
+
+        activiteService.RejoindreListeAttente(10, "Sophie Bélanger", "sophie@test.ca", null, 1, "Interprète LSQ");
+        activiteService.RejoindreListeAttente(10, "Denis Roy", "denis@test.ca", null, 3, null);
+
+        var fileAttente = await adminService.ObtenirListeAttenteAsync(10);
+
+        Assert.Equal(2, fileAttente.Count);
+        Assert.Equal("Bélanger", fileAttente[0].Nom);
+        Assert.Equal("Sophie", fileAttente[0].Prenom);
+        Assert.Equal("Sophie Bélanger", fileAttente[0].NomComplet);
+        Assert.Equal("Interprète LSQ", fileAttente[0].BesoinsParticuliers);
+        Assert.Equal(3, fileAttente[1].NombrePlaces);
+    }
 }

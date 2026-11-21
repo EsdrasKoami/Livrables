@@ -416,7 +416,9 @@ public class ActiviteService
         int activiteId,
         string? nomComplet,
         string? courriel,
-        string? telephone)
+        string? telephone,
+        int nombrePlaces = 1,
+        string? besoinsParticuliers = null)
     {
         var maintenant = DateTime.UtcNow;
         var activite = _context.Activites.Find(activiteId);
@@ -467,6 +469,7 @@ public class ActiviteService
 
         int nbAttente = _context.Inscriptions.Count(i => i.ActiviteId == activiteId && i.Statut == StatutInscription.ListeAttente);
         int position = nbAttente + 1;
+        int demandees = nombrePlaces > 0 ? nombrePlaces : 1;
 
         var inscription = new EngagementCitoyen.Backend.Entities.Inscription
         {
@@ -476,7 +479,9 @@ public class ActiviteService
             DateExpiration = maintenant,
             Statut = StatutInscription.ListeAttente,
             ReservationToken = Guid.NewGuid().ToString("N"),
-            JetonAnnulation = Guid.NewGuid().ToString("N")
+            JetonAnnulation = Guid.NewGuid().ToString("N"),
+            NombrePlaces = demandees,
+            BesoinsParticuliers = besoinsParticuliers
         };
 
         _context.Inscriptions.Add(inscription);

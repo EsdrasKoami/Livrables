@@ -106,6 +106,9 @@
                                         <i class="bi bi-geo-alt me-1"></i>@item.Lieu
                                     </p>
                                     <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                                        <button type="button" class="btn btn-sm btn-primary" @onclick="() => OuvrirBillet(item)">
+                                            <i class="bi bi-qr-code me-1"></i>Billet
+                                        </button>
                                         <a href="/api/activites/@item.ActiviteId/calendrier.ics" class="btn btn-sm btn-outline-primary flex-grow-1" download>
                                             <i class="bi bi-calendar-plus me-1"></i>Agenda (.ics)
                                         </a>
@@ -152,12 +155,18 @@
                                         <i class="bi bi-calendar-event me-1"></i>@item.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")<br />
                                         <i class="bi bi-geo-alt me-1"></i>@item.Lieu
                                     </p>
-                                    <div class="alert alert-info py-2 px-3 small mb-2">
-                                        <strong>Position #@item.PositionFileAttente</strong> sur la liste d'attente.
+                                    <div class="p-3 mb-3 rounded" style="background: #fffbeb; border: 1.5px solid #f59e0b;">
+                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                            <span class="text-uppercase fw-bold text-muted small" style="letter-spacing: 0.5px;">Votre position actuelle</span>
+                                            <span class="badge bg-warning text-dark px-2 py-1 fs-6 fw-bolder">Rang #@item.PositionFileAttente</span>
+                                        </div>
+                                        <div class="small text-secondary">
+                                            <i class="bi bi-info-circle me-1"></i>Dès qu'une place se libère, vous serez automatiquement promu(e) et avisé(e) par courriel.
+                                        </div>
                                     </div>
                                     <div class="d-flex gap-2 mt-2">
                                         <a href="/desinscription/@item.JetonAnnulation" class="btn btn-sm btn-outline-secondary w-100">
-                                            Se retirer de la liste d'attente
+                                            <i class="bi bi-x-circle me-1"></i>Se retirer de la liste d'attente
                                         </a>
                                     </div>
                                 </div>
@@ -210,13 +219,101 @@
             </div>
         }
     }
+
+    @if (_billetSelectionne != null)
+    {
+        <!-- MODALE BILLET NUMÉRIQUE SÉCURISÉ (AJOUT NO 29) -->
+        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.6); z-index: 9999;" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+                    <div class="modal-header bg-primary text-white border-0 py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-ticket-perforated fs-4"></i>
+                            <h5 class="modal-title h6 mb-0">Billet d'accès officiel — Ville de Trois-Rivières</h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" aria-label="Fermer" @onclick="FermerBillet"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <div class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 mb-3 rounded-pill fw-semibold">
+                            Inscription confirmée & valide
+                        </div>
+                        <h4 class="fw-bold mb-2 text-dark">@_billetSelectionne.TitreActivite</h4>
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-building me-1"></i>@_billetSelectionne.OrganisationNom
+                        </p>
+
+                        <!-- Code de contrôle / QR SVG sans exposition de données sensibles (Loi 25) -->
+                        <div class="p-3 bg-light rounded-3 d-inline-block border mb-3">
+                            <svg width="150" height="150" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Code de contrôle d'accès">
+                                <rect width="100" height="100" fill="white"/>
+                                <rect x="5" y="5" width="25" height="25" fill="#003366"/>
+                                <rect x="10" y="10" width="15" height="15" fill="white"/>
+                                <rect x="13" y="13" width="9" height="9" fill="#003366"/>
+                                <rect x="70" y="5" width="25" height="25" fill="#003366"/>
+                                <rect x="75" y="10" width="15" height="15" fill="white"/>
+                                <rect x="78" y="13" width="9" height="9" fill="#003366"/>
+                                <rect x="5" y="70" width="25" height="25" fill="#003366"/>
+                                <rect x="10" y="75" width="15" height="15" fill="white"/>
+                                <rect x="13" y="78" width="9" height="9" fill="#003366"/>
+                                <rect x="35" y="10" width="10" height="10" fill="#003366"/>
+                                <rect x="50" y="20" width="12" height="8" fill="#003366"/>
+                                <rect x="35" y="35" width="30" height="30" fill="#003366"/>
+                                <rect x="42" y="42" width="16" height="16" fill="white"/>
+                                <rect x="46" y="46" width="8" height="8" fill="#003366"/>
+                                <rect x="70" y="40" width="8" height="15" fill="#003366"/>
+                                <rect x="80" y="60" width="15" height="15" fill="#003366"/>
+                                <rect x="35" y="75" width="15" height="10" fill="#003366"/>
+                                <rect x="55" y="70" width="18" height="12" fill="#003366"/>
+                            </svg>
+                            <div class="mt-2 text-monospace small fw-bold text-secondary">
+                                PASS-@(_billetSelectionne.JetonAnnulation.Length >= 8 ? _billetSelectionne.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK")
+                            </div>
+                        </div>
+
+                        <div class="text-start bg-light p-3 rounded-3 small">
+                            <div class="mb-1"><strong><i class="bi bi-person me-1"></i>Titulaire :</strong> @_donnees?.NomComplet</div>
+                            <div class="mb-1"><strong><i class="bi bi-calendar-check me-1"></i>Séance :</strong> @_billetSelectionne.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")</div>
+                            <div class="mb-0"><strong><i class="bi bi-geo-alt me-1"></i>Lieu :</strong> @_billetSelectionne.Lieu</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light py-2 px-4 justify-content-between">
+                        <small class="text-muted"><i class="bi bi-shield-check me-1"></i>Contrôle sécurisé sans profilage (Loi 25)</small>
+                        <button type="button" class="btn btn-secondary btn-sm" @onclick="FermerBillet">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "courriel")]
+    public string? CourrielQuery { get; set; }
+
     private string _courrielSaisi = "";
     private bool _estEnChargement = false;
     private string? _messageErreur;
     private MesInscriptionsDto? _donnees;
+    private InscriptionItemDto? _billetSelectionne;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(CourrielQuery))
+        {
+            _courrielSaisi = CourrielQuery.Trim();
+            await ChargerInscriptions();
+        }
+    }
+
+    private void OuvrirBillet(InscriptionItemDto item)
+    {
+        _billetSelectionne = item;
+    }
+
+    private void FermerBillet()
+    {
+        _billetSelectionne = null;
+    }
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {

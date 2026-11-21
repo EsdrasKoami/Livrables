@@ -582,60 +582,38 @@
 
 
 
-        else if (_activite.EstComplete)
-
-        {
-
-            <div class="error-banner" role="alert" style="display: flex; align-items: center; gap: 12px; padding: 18px 20px; font-weight: 700; margin-bottom: 24px; border-radius: 12px;">
-
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;">
-
-                    <circle cx="12" cy="12" r="10"></circle>
-
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-
-                </svg>
-
-                <span>@(SessionState.EstAnglais ? "This activity is full. All spots have been reserved." : "Cette activité est complète. Toutes les places disponibles ont été réservées.")</span>
-
-            </div>
-
-            <button type="button" class="btn-secondaire" @onclick='() => Navigation.NavigateTo("/")' style="width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
-
-                <span>←</span>
-
-                <span>@(SessionState.EstAnglais ? "Return to Calendar" : "Retourner au calendrier des activités")</span>
-
-            </button>
-
-        }
-
-
-
         else if (_inscritSurListeAttente)
         {
-            <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin: 20px 0; border: 2px solid #22c55e; background: #f0fdf4; border-radius: 12px; padding: 24px; text-align: center;">
-                <div style="width: 60px; height: 60px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 2rem; font-weight: bold;">
-                    ✓
+            <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin: 20px 0; border: 2px solid #f59e0b; background: #fffbeb; border-radius: 12px; padding: 24px; text-align: center;">
+                <div style="width: 60px; height: 60px; background: #fef3c7; color: #d97706; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.8rem;">
+                    <i class="bi bi-clock-history"></i>
                 </div>
-                <h2 style="color: #15803d; margin: 0 0 10px 0; font-weight: 800;">
+                <h2 style="color: #92400e; margin: 0 0 10px 0; font-weight: 800;">
                     @(SessionState.EstAnglais ? "You're on the waitlist!" : "Vous êtes sur la liste d'attente !")
                 </h2>
-                <p style="color: #166534; font-size: 1.05rem; margin-bottom: 8px;">
+                <div class="waitlist-rank-highlight">
+                    <span class="waitlist-rank-label">@(SessionState.EstAnglais ? "Your current queue position:" : "Votre rang dans la file :")</span>
+                    <span class="waitlist-rank-number">#@_positionListeAttente</span>
+                </div>
+                <p style="color: #78350f; font-size: 1.05rem; margin-bottom: 8px;">
                     @(SessionState.EstAnglais 
-                        ? $"You are in position #{_positionListeAttente} on the waitlist for '{_activite.ObtenirTitre(true)}'." 
-                        : $"Vous êtes en position #{_positionListeAttente} sur la liste d'attente pour '{_activite.ObtenirTitre(false)}'.")
+                        ? $"You are in position #{_positionListeAttente} on the official waitlist for '{_activite.ObtenirTitre(true)}'." 
+                        : $"Vous êtes à la position #{_positionListeAttente} sur la liste d'attente officielle pour '{_activite.ObtenirTitre(false)}'.")
                 </p>
-                <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px; line-height: 1.5;">
                     @(SessionState.EstAnglais 
-                        ? "If a spot becomes available (for example if a reservation is not validated within 20 minutes or someone cancels), you will automatically receive a confirmation email!" 
-                        : "Dès qu'une place se libère (par exemple si une réservation n'est pas validée d'ici 20 minutes ou lors d'un désistement), vous recevrez automatiquement votre confirmation d'inscription !")
+                        ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in FIFO order and notified at {_formModel.Courriel}." 
+                        : $"Dès qu'une place se libère (annulation ou délai de validation expiré), notre système vous attribuera automatiquement la place selon l'ordre chronologique d'arrivée et vous transmettra une confirmation à {_formModel.Courriel}.")
                 </p>
-                <button type="button" class="btn-primaire" @onclick='() => Navigation.NavigateTo("/")' style="font-weight: 700; padding: 10px 32px; border-radius: 8px;">
-                    OK
-                </button>
+                <div class="waitlist-actions-group">
+                    <a href="/mon-espace?courriel=@Uri.EscapeDataString(_formModel.Courriel)" class="btn-suivi-espace" title="Consulter mon dossier citoyen">
+                        <i class="bi bi-person-circle"></i>
+                        @(SessionState.EstAnglais ? "View live position in My Space" : "Suivre ma position dans Mon Espace")
+                    </a>
+                    <button type="button" class="btn-primaire" @onclick='() => Navigation.NavigateTo("/")' style="font-weight: 700; padding: 10px 24px; border-radius: 8px;">
+                        OK
+                    </button>
+                </div>
             </div>
         }
         else if (_proposerListeAttente)
@@ -904,9 +882,22 @@
 
             <div class="inscription-card">
 
+                @if (_activite.EstComplete)
+                {
+                    <div class="waitlist-intro-banner" role="status">
+                        <div class="waitlist-intro-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="waitlist-intro-text">
+                            <h4>@(SessionState.EstAnglais ? "Activity Full — Join the Official Waitlist" : "Activité complète — Rejoindre la liste d'attente officielle")</h4>
+                            <p>@(SessionState.EstAnglais 
+                                ? "This activity has reached maximum capacity. Register below to be placed on the waitlist. As soon as a spot opens (cancellation or expired hold), you will immediately be offered the spot by email!" 
+                                : "Cette activité a atteint sa capacité maximale de places. Inscrivez-vous ci-dessous pour rejoindre la liste d'attente officielle de la Ville de Trois-Rivières. Dès qu'une place se libère (annulation ou délai expiré), notre système vous l'attribuera automatiquement et vous transmettra votre confirmation par courriel !")</p>
+                        </div>
+                    </div>
+                }
 
-
-                <span class="hero-tag" style="color: #005596;">@(SessionState.EstAnglais ? "Official Registration Form" : "Formulaire officiel d'inscription")</span>
+                <span class="hero-tag" style="color: #005596;">@(_activite.EstComplete ? (SessionState.EstAnglais ? "Official Waitlist Form" : "Formulaire officiel de file d'attente") : (SessionState.EstAnglais ? "Official Registration Form" : "Formulaire officiel d'inscription"))</span>
 
 
 
@@ -1167,15 +1158,17 @@
 
                     <div class="form-actions-stack">
 
+                        <button type="submit" class="btn-primaire btn-submit-mobile @(_activite.EstComplete ? "btn-waitlist-carte" : "")">
 
-
-                        <button type="submit" class="btn-primaire btn-submit-mobile">
-
-
-
-                            @(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")
-
-
+                            @if (_activite.EstComplete)
+                            {
+                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                                <span>@(SessionState.EstAnglais ? "Join the Waitlist" : "Rejoindre la liste d'attente")</span>
+                            }
+                            else
+                            {
+                                <span>@(SessionState.EstAnglais ? "Confirm My Registration (1 click)" : "Confirmer mon inscription")</span>
+                            }
 
                         </button>
 
@@ -1512,27 +1505,31 @@
 
 
             var prenomPropre = _formModel.Prenom.Trim();
-
-
-
             var nomPropre = _formModel.Nom.Trim();
-
-
-
             var courrielPropre = _formModel.Courriel.Trim();
+            var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
 
-
-
-
-
-
+            if (_activite != null && _activite.EstComplete)
+            {
+                var (pos, _) = ServiceActivite.RejoindreListeAttente(
+                    ActiviteId, 
+                    $"{prenomPropre} {nomPropre}", 
+                    courrielPropre, 
+                    telPropre,
+                    _formModel.NombrePlaces,
+                    _formModel.BesoinsParticuliers);
+                _positionListeAttente = pos;
+                _proposerListeAttente = false;
+                _inscritSurListeAttente = true;
+                return;
+            }
 
             var baseUrl = Navigation.BaseUri.TrimEnd('/');
             var hold = ServiceActivite.ReserverPlaceAvecVerificationCourriel(
                 ActiviteId,
                 $"{prenomPropre} {nomPropre}",
                 courrielPropre,
-                string.Empty,
+                telPropre,
                 baseUrl,
                 _formModel.NombrePlaces,
                 _formModel.BesoinsParticuliers);
@@ -1558,8 +1555,15 @@
             var prenomPropre = _formModel.Prenom.Trim();
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
+            var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
 
-            var (position, _) = ServiceActivite.RejoindreListeAttente(ActiviteId, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            var (position, _) = ServiceActivite.RejoindreListeAttente(
+                ActiviteId, 
+                $"{prenomPropre} {nomPropre}", 
+                courrielPropre, 
+                telPropre,
+                _formModel.NombrePlaces,
+                _formModel.BesoinsParticuliers);
             _positionListeAttente = position;
             _proposerListeAttente = false;
             _inscritSurListeAttente = true;

@@ -476,10 +476,10 @@
                 @if (_activiteDetail.EstComplete)
                 {
                     <button type="button"
-                            class="btn-primaire btn-submit-mobile btn-disabled"
-                            disabled
-                            aria-disabled="true">
-                        @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                            class="btn-primaire btn-submit-mobile btn-waitlist-carte"
+                            @onclick="() => DemarrerInscription(_activiteDetail)">
+                        <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                        @(SessionState.EstAnglais ? "Join Waitlist" : "Rejoindre la liste d'attente")
                     </button>
                 }
                 else
@@ -742,10 +742,10 @@
                             @if (_activiteDetail.EstComplete)
                             {
                                 <button type="button"
-                                        class="btn-primaire btn-submit-mobile btn-disabled"
-                                        disabled
-                                        aria-disabled="true">
-                                    @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                                        class="btn-primaire btn-submit-mobile btn-waitlist-carte"
+                                        @onclick="() => DemarrerInscription(_activiteDetail)">
+                                    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                                    @(SessionState.EstAnglais ? "Join Waitlist" : "Rejoindre la liste d'attente")
                                 </button>
                             }
                             else
@@ -818,26 +818,39 @@
                         <div class="inline-inscription-wrapper" id="formulaire-inscription">
                             @if (_inscritSurListeAttente)
                             {
-                                <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin-top: 18px; border: 2px solid #22c55e; background: #f0fdf4; border-radius: 12px; padding: 24px; text-align: center;">
-                                    <div style="width: 60px; height: 60px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 2rem; font-weight: bold;">
-                                        ✓
+                                <div class="confirmation-card-waitlist" role="status" aria-live="polite" style="margin-top: 18px; border: 2px solid #f59e0b; background: #fffbeb; border-radius: 12px; padding: 24px; text-align: center;">
+                                    <div style="width: 60px; height: 60px; background: #fef3c7; color: #d97706; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.8rem;">
+                                        <i class="bi bi-clock-history"></i>
                                     </div>
-                                    <h3 style="color: #15803d; margin: 0 0 10px 0; font-weight: 800;">
+                                    <h3 style="color: #92400e; margin: 0 0 10px 0; font-weight: 800;">
                                         @(SessionState.EstAnglais ? "You're on the waitlist!" : "Vous êtes sur la liste d'attente !")
                                     </h3>
-                                    <p style="color: #166534; font-size: 1.05rem; margin-bottom: 8px;">
+                                    
+                                    <div class="waitlist-rank-highlight">
+                                        <span class="waitlist-rank-label">@(SessionState.EstAnglais ? "Your current queue position:" : "Votre rang dans la file :")</span>
+                                        <span class="waitlist-rank-number">#@_positionListeAttente</span>
+                                    </div>
+
+                                    <p style="color: #78350f; font-size: 1.05rem; margin-bottom: 8px;">
                                         @(SessionState.EstAnglais 
-                                            ? $"You are in position #{_positionListeAttente} on the waitlist for '{_activiteDetail.ObtenirTitre(true)}'." 
-                                            : $"Vous êtes en position #{_positionListeAttente} sur la liste d'attente pour '{_activiteDetail.ObtenirTitre(false)}'.")
+                                            ? $"You are in position #{_positionListeAttente} on the official waitlist for '{_activiteDetail.ObtenirTitre(true)}'." 
+                                            : $"Vous êtes à la position #{_positionListeAttente} sur la liste d'attente officielle pour '{_activiteDetail.ObtenirTitre(false)}'.")
                                     </p>
-                                    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px;">
+                                    <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px; line-height: 1.5;">
                                         @(SessionState.EstAnglais 
-                                            ? "If a spot becomes available (for example if a reservation is not validated within 20 minutes or someone cancels), you will automatically receive a confirmation email!" 
-                                            : "Dès qu'une place se libère (par exemple si une réservation n'est pas validée d'ici 20 minutes ou lors d'un désistement), vous recevrez automatiquement votre confirmation d'inscription !")
+                                            ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in FIFO order and notified at {_formModel.Courriel}." 
+                                            : $"Dès qu'une place se libère (annulation ou délai de validation expiré), notre système vous attribuera automatiquement la place selon l'ordre chronologique d'arrivée et vous transmettra une confirmation à {_formModel.Courriel}.")
                                     </p>
-                                    <button type="button" class="btn-primaire" @onclick="RecommencerInscription" style="font-weight: 700; padding: 10px 32px; border-radius: 8px;">
-                                        OK
-                                    </button>
+
+                                    <div class="waitlist-actions-group">
+                                        <a href="/mon-espace?courriel=@Uri.EscapeDataString(_formModel.Courriel)" class="btn-suivi-espace" title="Consulter mon dossier citoyen">
+                                            <i class="bi bi-person-circle"></i>
+                                            @(SessionState.EstAnglais ? "View live position in My Space" : "Suivre ma position dans Mon Espace")
+                                        </a>
+                                        <button type="button" class="btn-primaire" @onclick="RecommencerInscription" style="font-weight: 700; padding: 10px 24px; border-radius: 8px;">
+                                            OK
+                                        </button>
+                                    </div>
                                 </div>
                             }
                             else if (_proposerListeAttente)
@@ -890,20 +903,24 @@
                                     </button>
                                 </div>
                             }
-                            else if (_activiteDetail.EstComplete)
-                            {
-                                <div class="error-banner" role="alert" style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
-                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                    </svg>
-                                    <strong>@(SessionState.EstAnglais ? "This activity is full. All spots are reserved." : "Cette activité est complète. Toutes les places disponibles ont été réservées.")</strong>
-                                </div>
-                            }
                             else
                             {
                                 <div class="detail-form-card">
+                                    @if (_activiteDetail.EstComplete)
+                                    {
+                                        <div class="waitlist-intro-banner" role="status">
+                                            <div class="waitlist-intro-icon">
+                                                <i class="bi bi-clock-history"></i>
+                                            </div>
+                                            <div class="waitlist-intro-text">
+                                                <h4>@(SessionState.EstAnglais ? "Activity Full — Join the Official Waitlist" : "Activité complète — Rejoindre la liste d'attente officielle")</h4>
+                                                <p>@(SessionState.EstAnglais 
+                                                    ? "This activity has reached maximum capacity. Register below to be placed on the waitlist. As soon as a spot opens (cancellation or expired hold), you will immediately be offered the spot by email!" 
+                                                    : "Cette activité a atteint sa capacité maximale. Inscrivez-vous ci-dessous pour rejoindre la liste d'attente officielle de la Ville de Trois-Rivières. Dès qu'une place se libère (annulation ou délai expiré), notre système vous l'attribuera automatiquement et vous transmettra votre confirmation par courriel !")</p>
+                                            </div>
+                                        </div>
+                                    }
+
                                     <div class="detail-form-header">
                                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -912,10 +929,16 @@
                                             <line x1="23" y1="11" x2="17" y2="11"></line>
                                         </svg>
                                         <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #003366;">
-                                            @(SessionState.EstAnglais ? "Registration Form" : "Formulaire d'inscription")
+                                            @(_activiteDetail.EstComplete 
+                                                ? (SessionState.EstAnglais ? "Waitlist Registration" : "Inscription sur la liste d'attente") 
+                                                : (SessionState.EstAnglais ? "Registration Form" : "Formulaire d'inscription"))
                                         </h3>
                                     </div>
-                                    <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 16px 0;">@(SessionState.EstAnglais ? "Reserve your spot. A 20-minute reservation will be held while you confirm your email. Required fields are marked with *" : "Réservez votre place. Elle sera gardée pendant 20 minutes le temps de valider votre courriel. Les champs avec un astérisque (*) sont obligatoires.")</p>
+                                    <p style="color: #64748b; font-size: 0.9rem; margin: 4px 0 16px 0;">
+                                        @(_activiteDetail.EstComplete
+                                            ? (SessionState.EstAnglais ? "Fill in your details to secure your rank in the queue. You will be notified automatically if a place becomes available." : "Renseignez vos coordonnées pour réserver votre rang dans la file. Vous serez notifié(e) automatiquement dès qu'une place se libère.")
+                                            : (SessionState.EstAnglais ? "Reserve your spot. A 20-minute reservation will be held while you confirm your email. Required fields are marked with *" : "Réservez votre place. Elle sera gardée pendant 20 minutes le temps de valider votre courriel. Les champs avec un astérisque (*) sont obligatoires."))
+                                    </p>
 
                                     @if (!string.IsNullOrEmpty(_erreurInscription))
                                     {
@@ -943,6 +966,29 @@
                                             <ValidationMessage For="@(() => _formModel.Courriel)" class="validation-msg" />
                                         </div>
 
+                                        <div class="form-group">
+                                            <label for="detail-telephone-input">@(SessionState.EstAnglais ? "Phone number (optional)" : "Numéro de téléphone (optionnel)")</label>
+                                            <InputText id="detail-telephone-input" class="form-control" type="tel" @bind-Value="_formModel.Telephone" placeholder="819-555-1234" />
+                                            <ValidationMessage For="@(() => _formModel.Telephone)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="detail-places-input">@(SessionState.EstAnglais ? "Number of participants" : "Nombre de participants")</label>
+                                            <InputSelect id="detail-places-input" class="form-control" @bind-Value="_formModel.NombrePlaces">
+                                                <option value="1">@(SessionState.EstAnglais ? "1 participant (Individual)" : "1 participant (Individuel)")</option>
+                                                <option value="2">@(SessionState.EstAnglais ? "2 participants (Duo / Couple)" : "2 participants (Duo / Couple)")</option>
+                                                <option value="3">@(SessionState.EstAnglais ? "3 participants (Family / Small group)" : "3 participants (Famille / Petit groupe)")</option>
+                                                <option value="4">@(SessionState.EstAnglais ? "4 participants (Family / Group)" : "4 participants (Famille / Groupe)")</option>
+                                            </InputSelect>
+                                            <ValidationMessage For="@(() => _formModel.NombrePlaces)" class="validation-msg" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="detail-besoins-input">@(SessionState.EstAnglais ? "Special needs or accessibility (optional)" : "Besoins particuliers ou accessibilité (optionnel)")</label>
+                                            <InputText id="detail-besoins-input" class="form-control" @bind-Value="_formModel.BesoinsParticuliers" placeholder='@(SessionState.EstAnglais ? "Ex: Wheelchair access, allergies..." : "Ex: Accès fauteuil roulant, allergies, accompagnateur...")' />
+                                            <ValidationMessage For="@(() => _formModel.BesoinsParticuliers)" class="validation-msg" />
+                                        </div>
+
                                         <div class="form-group checkbox-group" style="margin-top: 15px; margin-bottom: 20px;">
                                             <label class="checkbox-label" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
                                                 <InputCheckbox @bind-Value="_formModel.AcceptePolitique" style="margin-top: 4px;" />
@@ -961,8 +1007,16 @@
                                         </div>
 
                                         <div class="form-actions-stack">
-                                            <button type="submit" class="btn-primaire btn-submit-mobile">
-                                                @(SessionState.EstAnglais ? "Confirm My Registration" : "Confirmer mon inscription")
+                                            <button type="submit" class="btn-primaire btn-submit-mobile @(_activiteDetail.EstComplete ? "btn-waitlist-carte" : "")">
+                                                @if (_activiteDetail.EstComplete)
+                                                {
+                                                    <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                                                    <span>@(SessionState.EstAnglais ? "Join the Waitlist" : "Rejoindre la liste d'attente")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@(SessionState.EstAnglais ? "Confirm My Registration" : "Confirmer mon inscription")</span>
+                                                }
                                             </button>
                                         </div>
                                     </EditForm>
@@ -2521,7 +2575,7 @@
 
     private async Task DemarrerInscription(ActiviteAffichage act)
     {
-        if (act == null || act.EstComplete)
+        if (act == null || act.EstPassee)
         {
             return;
         }
@@ -2569,11 +2623,35 @@
             var prenomPropre = _formModel.Prenom.Trim();
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
+            var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
+
+            if (_activiteDetail.EstComplete)
+            {
+                var (position, _) = ServiceActivite.RejoindreListeAttente(
+                    _activiteDetail.Id, 
+                    $"{prenomPropre} {nomPropre}", 
+                    courrielPropre, 
+                    telPropre,
+                    _formModel.NombrePlaces,
+                    _formModel.BesoinsParticuliers);
+                _positionListeAttente = position;
+                _proposerListeAttente = false;
+                _inscritSurListeAttente = true;
+                _cacheInvalide = true;
+                return;
+            }
 
             var baseUrl = Navigation.BaseUri.TrimEnd('/');
-            var hold = ServiceActivite.ReserverPlaceAvecVerificationCourriel(_activiteDetail.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty, baseUrl);
+            var hold = ServiceActivite.ReserverPlaceAvecVerificationCourriel(
+                _activiteDetail.Id, 
+                $"{prenomPropre} {nomPropre}", 
+                courrielPropre, 
+                telPropre, 
+                baseUrl,
+                _formModel.NombrePlaces,
+                _formModel.BesoinsParticuliers);
             _dernierTokenHold = hold.ReservationToken;
-            _activiteDetail.InscriptionsCount++;
+            _activiteDetail.InscriptionsCount += _formModel.NombrePlaces;
             _cacheInvalide = true;
             _inscriptionReussie = true;
         }
@@ -2598,8 +2676,15 @@
             var prenomPropre = _formModel.Prenom.Trim();
             var nomPropre = _formModel.Nom.Trim();
             var courrielPropre = _formModel.Courriel.Trim();
+            var telPropre = _formModel.Telephone?.Trim() ?? string.Empty;
 
-            var (position, _) = ServiceActivite.RejoindreListeAttente(_activiteDetail.Id, $"{prenomPropre} {nomPropre}", courrielPropre, string.Empty);
+            var (position, _) = ServiceActivite.RejoindreListeAttente(
+                _activiteDetail.Id, 
+                $"{prenomPropre} {nomPropre}", 
+                courrielPropre, 
+                telPropre,
+                _formModel.NombrePlaces,
+                _formModel.BesoinsParticuliers);
             _positionListeAttente = position;
             _proposerListeAttente = false;
             _inscritSurListeAttente = true;

@@ -257,6 +257,28 @@ public class ServiceAdminActivites
             .ToListAsync();
     }
 
+    public async Task<List<ParticipantAdmin>> ObtenirListeAttenteAsync(int activiteId)
+    {
+        return await _context.Inscriptions
+            .AsNoTracking()
+            .Where(i => i.ActiviteId == activiteId
+                && i.Statut == StatutInscription.ListeAttente
+                && i.CitoyenId != null)
+            .OrderBy(i => i.DateInscription)
+            .Select(i => new ParticipantAdmin
+            {
+                InscriptionId = i.Id,
+                Prenom = i.Citoyen!.Prenom,
+                Nom = i.Citoyen!.Nom,
+                Courriel = i.Citoyen!.Courriel,
+                DateInscription = i.DateInscription,
+                NombrePlaces = i.NombrePlaces > 0 ? i.NombrePlaces : 1,
+                BesoinsParticuliers = i.BesoinsParticuliers,
+                StatutPresence = "En attente"
+            })
+            .ToListAsync();
+    }
+
     /// <summary>
     /// Pointage de présence terrain en temps réel par les organisateurs (Ajout No 30).
     /// </summary>

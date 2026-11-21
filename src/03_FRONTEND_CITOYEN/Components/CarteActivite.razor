@@ -51,9 +51,12 @@
             <div class="places-col-carte">
                 @if (Activite.EstComplete)
                 {
-                    <span class="places-compteur" role="status" aria-label="@(SessionState.EstAnglais ? $"Activity full ({Activite.CapaciteMax}/{Activite.CapaciteMax})" : $"Activité complète ({Activite.CapaciteMax}/{Activite.CapaciteMax})")">
+                    <span class="places-compteur" role="status" aria-label="@(SessionState.EstAnglais ? $"Activity full ({Activite.CapaciteMax}/{Activite.CapaciteMax}) - Waitlist available" : $"Activité complète ({Activite.CapaciteMax}/{Activite.CapaciteMax}) - Liste d'attente ouverte")">
                         <span class="dispo complet" aria-hidden="true">@Activite.CapaciteMax</span>
                         <span class="total" aria-hidden="true">/ @Activite.CapaciteMax</span>
+                        <span class="waitlist-badge-chip" title="@(SessionState.EstAnglais ? "Smart waitlist open" : "Liste d'attente intelligente ouverte")">
+                            <i class="bi bi-clock-history"></i> @(SessionState.EstAnglais ? "Waitlist" : "En attente")
+                        </span>
                     </span>
                 }
                 else
@@ -129,11 +132,11 @@
             else if (Activite.EstComplete)
             {
                 <button type="button"
-                        class="btn-primaire btn-disabled"
-                        disabled
-                        aria-disabled="true"
-                        aria-label="@(SessionState.EstAnglais ? $"Registration closed (full) for {Activite.ObtenirTitre(true)}" : $"Activité complète pour {Activite.ObtenirTitre(false)}")">
-                    @(SessionState.EstAnglais ? "Register" : "S'inscrire")
+                        class="btn-primaire btn-waitlist-carte"
+                        aria-label="@(SessionState.EstAnglais ? $"Join waitlist for {Activite.ObtenirTitre(true)}" : $"Rejoindre la liste d'attente pour {Activite.ObtenirTitre(false)}")"
+                        @onclick="() => OnInscription.InvokeAsync(Activite)">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>@(SessionState.EstAnglais ? "Waitlist" : "Liste d'attente")</span>
                 </button>
             }
             else
