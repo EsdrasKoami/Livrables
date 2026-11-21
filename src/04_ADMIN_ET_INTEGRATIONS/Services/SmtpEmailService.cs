@@ -104,7 +104,9 @@ public class SmtpEmailService : IEmailService
         _logger.LogInformation("=================================================");
 
         var lienAnnulFinal = string.IsNullOrWhiteSpace(lienAnnulation) ? null : ObtenirUrlPubliqueOuLocale(lienAnnulation);
-        var sujet = $"Confirmation de votre inscription - '{nomActivite}'";
+        var urlEspaceCitoyen = ObtenirUrlPubliqueOuLocale($"http://localhost:5229/mon-espace?courriel={WebUtility.UrlEncode(courriel)}");
+        var passCode = "PASS-" + (lienAnnulation != null && lienAnnulation.Length >= 8 ? lienAnnulation.Substring(lienAnnulation.Length - 8).ToUpper() : "V3R-CONFIRME");
+        var sujet = $"Confirmation de votre inscription & Billet d'accès - '{nomActivite}'";
         var sectionAnnulation = string.IsNullOrWhiteSpace(lienAnnulFinal)
             ? ""
             : $@"
@@ -121,9 +123,12 @@ public class SmtpEmailService : IEmailService
     <meta charset='utf-8'>
     <style>
         body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; }}
-        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; }}
+        .card {{ background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; max-width: 600px; margin: 0 auto; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }}
         .header {{ background-color: #059669; color: #ffffff; padding: 24px; text-align: center; }}
         .content {{ padding: 28px; line-height: 1.6; font-size: 15px; }}
+        .ticket-box {{ background-color: #f0fdf4; border: 2px dashed #16a34a; border-radius: 10px; padding: 20px; text-align: center; margin: 20px 0; }}
+        .ticket-code {{ font-family: monospace; font-size: 20px; font-weight: bold; color: #15803d; letter-spacing: 2px; margin: 8px 0; }}
+        .btn {{ display: inline-block; background-color: #005596; color: #ffffff !important; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 8px; margin: 16px 0; font-size: 15px; }}
         .footer {{ background-color: #f1f5f9; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }}
     </style>
 </head>
@@ -131,19 +136,28 @@ public class SmtpEmailService : IEmailService
     <div class='card'>
         <div class='header'>
             <h1 style='margin: 0; font-size: 20px;'>Ville de Trois-Rivières</h1>
-            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Inscription Confirmée 🎉</p>
+            <p style='margin: 4px 0 0 0; opacity: 0.9; font-size: 13px;'>Billet d'Accès Officiel • Inscription Confirmée</p>
         </div>
         <div class='content'>
             <p>Bonjour <strong>{prenom} {nom}</strong>,</p>
             <p>Félicitations ! Votre inscription pour l'activité suivante est officiellement <strong>confirmée</strong> :</p>
             <p style='font-size: 18px; font-weight: bold; color: #005596;'>📍 {nomActivite}</p>
             
-            <p>Nous nous réjouissons de vous y accueillir. Pensez à apporter tout matériel nécessaire mentionné sur la fiche descriptive.</p>
+            <div class='ticket-box'>
+                <div style='font-size: 13px; font-weight: bold; color: #166534; text-transform: uppercase;'>Votre passe d'accès officiel</div>
+                <div class='ticket-code'>{passCode}</div>
+                <p style='margin: 6px 0 0 0; font-size: 13px; color: #475569;'>Présentez ce billet sur votre téléphone ou imprimé lors de votre arrivée sur place.</p>
+                <div style='margin-top: 14px;'>
+                    <a href='{urlEspaceCitoyen}' class='btn'>Accéder à mon billet numérique & télécharger</a>
+                </div>
+            </div>
+
+            <p style='font-size: 13px; color: #64748b;'>Vous pouvez également retrouver tous vos billets et vos démarches à tout moment dans <a href='{urlEspaceCitoyen}' style='color: #005596; font-weight: bold;'>Mon Espace Citoyen</a>.</p>
 
             {sectionAnnulation}
         </div>
         <div class='footer'>
-            Ville de Trois-Rivières &bull; Service aux citoyens
+            Ville de Trois-Rivières &bull; Direction des loisirs et de la vie communautaire &bull; Loi 25 conforme
         </div>
     </div>
 </body>
@@ -327,7 +341,19 @@ public class SmtpEmailService : IEmailService
                 .Replace("http://127.0.0.1:5229", $"https://{_cachedPublicHostname}");
         }
 
-        // 2. Interrogation de l'endpoint Cloudflare Quicktunnel avec réessai
+        // 2. Interrogation rapide de l'endpoint Cloudflare Quicktunnel (seulement si le processus est actif)
+        try
+        {
+            if (System.Diagnostics.Process.GetProcessesByName("cloudflared").Length == 0)
+            {
+                return urlOriginale;
+            }
+        }
+        catch
+        {
+            return urlOriginale;
+        }
+
         for (int tentative = 0; tentative < 2; tentative++)
         {
             try

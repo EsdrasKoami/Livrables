@@ -13573,3 +13573,33 @@ html[data-text-size="extra-grand"],
     border: 2px solid #ffffff !important;
 }
 
+/* =========================================================================
+   STYLE D'IMPRESSION OFFICIEL ET EXPORT PDF DES BILLETS NUMÉRIQUES (AJOUT NO 29)
+   ========================================================================= */
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+    .portal-modal-window, .portal-modal-window *,
+    .billet-imprimable, .billet-imprimable * {
+        visibility: visible !important;
+    }
+    .portal-modal-window, .billet-imprimable {
+        position: fixed !important;
+        left: 50% !important;
+        top: 20px !important;
+        transform: translateX(-50%) !important;
+        width: 100% !important;
+        max-width: 600px !important;
+        box-shadow: none !important;
+        border: 2px solid #003366 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 20px !important;
+    }
+    .portal-modal-footer, .portal-modal-close, .no-print, nav, header {
+        display: none !important;
+    }
+}
+
+

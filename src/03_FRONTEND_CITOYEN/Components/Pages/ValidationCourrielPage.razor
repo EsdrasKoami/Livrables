@@ -9,6 +9,7 @@
 @inject ActiviteService ServiceActivite
 @inject SessionStateService SessionState
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Validation de votre inscription - Ville de Trois-Rivières</PageTitle>
 
@@ -211,6 +212,17 @@
         {
             _chargement = false;
         }
+    }
+
+    private async Task TelechargerImageBillet()
+    {
+        var code = _inscription?.JetonAnnulation?.Length >= 8 ? _inscription.JetonAnnulation[..8].ToUpper() : "V3R";
+        await JSRuntime.InvokeVoidAsync("telechargerBilletImage", "billet-confirmation-card", $"Billet-V3R-{code}");
+    }
+
+    private async Task ImprimerBillet()
+    {
+        await JSRuntime.InvokeVoidAsync("imprimerBillet");
     }
 }
 

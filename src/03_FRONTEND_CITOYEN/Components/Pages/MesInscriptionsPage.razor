@@ -11,6 +11,7 @@
 @inject NavigationManager Navigation
 @inject EngagementCitoyen.Backend.Services.IEmailService EmailService
 @inject SessionStateService SessionState
+@inject IJSRuntime JSRuntime
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -329,7 +330,15 @@
                     </h3>
                     <button type="button" class="portal-modal-close" @onclick="FermerBillet" aria-label="Fermer">✕</button>
                 </div>
-                <div class="portal-modal-body" style="text-align: center;">
+                <div id="billet-modal-card" 
+                     class="portal-modal-body billet-imprimable" 
+                     style="text-align: center;"
+                     data-titre="@_billetSelectionne.TitreActivite"
+                     data-date="@_billetSelectionne.DateHeure.ToString("dddd d MMMM yyyy à HH'h'mm")"
+                     data-lieu="@_billetSelectionne.Lieu"
+                     data-titulaire="@(_donnees?.NomComplet ?? "Citoyen")"
+                     data-code="PASS-@(_billetSelectionne.JetonAnnulation.Length >= 8 ? _billetSelectionne.JetonAnnulation.Substring(0, 8).ToUpper() : "V3R-OK")"
+                     data-org="@_billetSelectionne.OrganisationNom">
                     <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;">
                         Inscription confirmée & valide
                     </div>
@@ -374,6 +383,14 @@
                     <span style="font-size: 0.78rem; color: #64748b; margin-right: auto;">
                         <i class="bi bi-shield-lock-fill me-1"></i>Sans géolocalisation ni profilage (Loi 25)
                     </span>
+                    <button type="button" class="btn btn-sm btn-primary" style="background: #0076D5; border: none; padding: 8px 16px; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: white;" @onclick="TelechargerImageBillet">
+                        <i class="bi bi-file-earmark-image"></i>
+                        <span>Télécharger (PNG)</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" style="border: 1.5px solid #cbd5e1; background: white; padding: 8px 16px; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #334155;" @onclick="ImprimerBillet">
+                        <i class="bi bi-printer"></i>
+                        <span>Imprimer / PDF</span>
+                    </button>
                     <button type="button" class="portal-btn-primary-action" style="padding: 8px 18px; font-size: 0.85rem;" @onclick="FermerBillet">Fermer</button>
                 </div>
             </div>
@@ -652,5 +669,16 @@
         {
             _estEnChargement = false;
         }
+    }
+
+    private async Task TelechargerImageBillet()
+    {
+        var code = _billetSelectionne?.JetonAnnulation?.Length >= 8 ? _billetSelectionne.JetonAnnulation[..8].ToUpper() : "V3R";
+        await JSRuntime.InvokeVoidAsync("telechargerBilletImage", "billet-modal-card", $"Billet-V3R-{code}");
+    }
+
+    private async Task ImprimerBillet()
+    {
+        await JSRuntime.InvokeVoidAsync("imprimerBillet");
     }
 }

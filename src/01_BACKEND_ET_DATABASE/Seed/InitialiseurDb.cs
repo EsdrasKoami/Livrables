@@ -41,25 +41,25 @@ public static class InitialiseurDb
             context.Activites.Any(a => a.Titre.Contains("passée")) &&
             context.Inscriptions.Count() >= 20)
         {
-            // Garantir que les 2 activités phares du week-end courant sont présentes
-            if (!context.Activites.Any(a => a.Titre.Contains("Marché des saveurs")))
+            var maintenant = DateTime.UtcNow;
+            DateTime dateSamedi;
+            DateTime dateDimanche;
+            if (maintenant.DayOfWeek == DayOfWeek.Sunday)
             {
-                var maintenant = DateTime.UtcNow;
-                DateTime dateSamedi;
-                DateTime dateDimanche;
-                if (maintenant.DayOfWeek == DayOfWeek.Sunday)
-                {
-                    dateSamedi = maintenant.Date.AddDays(-1);
-                    dateDimanche = maintenant.Date;
-                }
-                else
-                {
-                    int deltaSamedi = ((int)DayOfWeek.Saturday - (int)maintenant.DayOfWeek);
-                    dateSamedi = maintenant.Date.AddDays(deltaSamedi);
-                    dateDimanche = dateSamedi.AddDays(1);
-                }
+                dateSamedi = maintenant.Date.AddDays(-1);
+                dateDimanche = maintenant.Date;
+            }
+            else
+            {
+                int deltaSamedi = ((int)DayOfWeek.Saturday - (int)maintenant.DayOfWeek);
+                dateSamedi = maintenant.Date.AddDays(deltaSamedi);
+                dateDimanche = dateSamedi.AddDays(1);
+            }
 
-                var actWeekend1 = new Activite
+            var actWeekend1 = context.Activites.FirstOrDefault(a => a.Titre.Contains("Marché des saveurs"));
+            if (actWeekend1 == null)
+            {
+                actWeekend1 = new Activite
                 {
                     Titre = "Marché des saveurs et artisans trifluviens",
                     Description = "Grand marché public du week-end au bord du fleuve avec kiosques de producteurs locaux, dégustations du terroir, animation musicale et ateliers artisanaux pour toute la famille.",
@@ -74,8 +74,18 @@ public static class InitialiseurDb
                     OrganisationId = 1,
                     MaterielRequis = "Sacs réutilisables pour les emplettes locales."
                 };
+                context.Activites.Add(actWeekend1);
+            }
+            else
+            {
+                actWeekend1.DateDebut = dateSamedi.AddHours(10);
+                actWeekend1.DateFin = dateSamedi.AddHours(16);
+            }
 
-                var actWeekend2 = new Activite
+            var actWeekend2 = context.Activites.FirstOrDefault(a => a.Titre.Contains("Randonnée d'automne"));
+            if (actWeekend2 == null)
+            {
+                actWeekend2 = new Activite
                 {
                     Titre = "Randonnée d'automne et plein air à l'Île Saint-Quentin",
                     Description = "Marche guidée d'observation de la nature et circuit pédestre familial avec animateur naturaliste. Chocolat chaud offert aux participants à l'arrivée.",
@@ -90,11 +100,15 @@ public static class InitialiseurDb
                     OrganisationId = 1,
                     MaterielRequis = "Chaussures de marche confortables et vêtements adaptés à la météo."
                 };
-
-                context.Activites.AddRange(actWeekend1, actWeekend2);
-                context.SaveChanges();
+                context.Activites.Add(actWeekend2);
+            }
+            else
+            {
+                actWeekend2.DateDebut = dateDimanche.AddHours(13).AddMinutes(30);
+                actWeekend2.DateFin = dateDimanche.AddHours(16);
             }
 
+            context.SaveChanges();
             return;
         }
 
@@ -107,9 +121,54 @@ public static class InitialiseurDb
             context.SaveChanges();
         }
 
+        var maintenantUtc = DateTime.UtcNow;
+        DateTime dateSamediMain;
+        DateTime dateDimancheMain;
+        if (maintenantUtc.DayOfWeek == DayOfWeek.Sunday)
+        {
+            dateSamediMain = maintenantUtc.Date.AddDays(-1);
+            dateDimancheMain = maintenantUtc.Date;
+        }
+        else
+        {
+            int deltaSamedi = ((int)DayOfWeek.Saturday - (int)maintenantUtc.DayOfWeek);
+            dateSamediMain = maintenantUtc.Date.AddDays(deltaSamedi);
+            dateDimancheMain = dateSamediMain.AddDays(1);
+        }
+
         // 1. Activités riches et réalistes pour la Ville de Trois-Rivières et la Mauricie
         var activites = new List<Activite>
         {
+            new Activite
+            {
+                Titre = "Marché des saveurs et artisans trifluviens",
+                Description = "Grand marché public du week-end au bord du fleuve avec kiosques de producteurs locaux, dégustations du terroir, animation musicale et ateliers artisanaux pour toute la famille.",
+                DateDebut = dateSamediMain.AddHours(10),
+                DateFin = dateSamediMain.AddHours(16),
+                Adresse = "Parc Portuaire, Rue du Fleuve, Trois-Rivières",
+                CapaciteMax = 80,
+                ImageUrl = "https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=900&q=80",
+                Tags = "Culture,Famille,Gratuit,Vie communautaire",
+                Latitude = 46.3420,
+                Longitude = -72.5380,
+                OrganisationId = 1,
+                MaterielRequis = "Sacs réutilisables pour les emplettes locales."
+            },
+            new Activite
+            {
+                Titre = "Randonnée d'automne et plein air à l'Île Saint-Quentin",
+                Description = "Marche guidée d'observation de la nature et circuit pédestre familial avec animateur naturaliste. Chocolat chaud offert aux participants à l'arrivée.",
+                DateDebut = dateDimancheMain.AddHours(13).AddMinutes(30),
+                DateFin = dateDimancheMain.AddHours(16),
+                Adresse = "Parc de l'Île Saint-Quentin, 10 Place de la Piste, Trois-Rivières",
+                CapaciteMax = 50,
+                ImageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                Tags = "Sport,Plein air,Famille,Gratuit,Environnement",
+                Latitude = 46.3530,
+                Longitude = -72.5250,
+                OrganisationId = 1,
+                MaterielRequis = "Chaussures de marche confortables et vêtements adaptés à la météo."
+            },
             new Activite
             {
                 Titre = "Soirée estivale en musique au bord du fleuve",

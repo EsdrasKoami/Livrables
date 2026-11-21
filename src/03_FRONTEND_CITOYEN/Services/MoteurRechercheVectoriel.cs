@@ -539,15 +539,25 @@ public class MoteurRechercheVectoriel
     {
         var prefixes = new[]
         {
+            "quelles sont les activites prevues pour le ", "quelles sont les activites prevues pour la ", "quelles sont les activites prevues pour les ", "quelles sont les activites prevues pour l ", "quelles sont les activites prevues pour ",
+            "quelles sont les activites prevues ce ", "quelles sont les activites prevues cette ", "quelles sont les activites prevues ",
+            "quelles sont les activites pour le ", "quelles sont les activites pour la ", "quelles sont les activites pour les ", "quelles sont les activites pour l ", "quelles sont les activites pour ",
+            "quelles sont les activites de ", "quelles sont les activites ce ", "quelles sont les activites cette ", "quelles sont les activites ",
+            "quelles activites sont prevues pour ", "quelles activites sont prevues ", "quelles activites pour ", "quelles activites ce ", "quelles activites cette ", "quelles activites ",
+            "qu est ce qui est prevu pour le ", "qu est ce qui est prevu pour ", "qu est ce qui est prevu ce ", "qu est ce qui est prevu cette ", "qu est ce qui est prevu ",
+            "qu est ce qu il y a pour le ", "qu est ce qu il y a pour ", "qu est ce qu il y a ce ", "qu est ce qu il y a cette ", "qu est ce qu il y a en ", "qu est ce qu il y a ",
+            "y a t il des activites pour ", "y a t il des activites ce ", "y a t il des activites cette ", "y a t il des activites en ", "y a t il des activites ",
+            "avez vous des activites pour ", "avez vous des activites ce ", "avez vous des activites cette ", "avez vous des activites ",
             "et pour le ", "et pour la ", "et pour les ", "et pour l ", "et pour ",
             "et de la ", "et du ", "et des ", "et de l ", "et de ",
             "et si pour ", "et concernant ", "et au sujet de ", "et quant a ", "et quant au ",
             "et le ", "et la ", "et les ", "et l ", "et en ",
-            "qu en est il de ", "qu en est il du ", "qu en est il des ", "qu en est il pour ",
-            "qu est ce qu il y a pour ", "qu y a t il pour ", "qu y a t il le ", "qu y a t il en ",
-            "qu avez vous pour ", "avez vous des activites pour ", "y a t il des activites pour ",
-            "dis moi pour ", "dis moi ce qu il y a pour ", "dis moi pour le ", "dis moi ",
-            "parle moi de ", "qu en est il ", "et ", "and for "
+            "qu en est il de ", "qu en est il du ", "qu en est il des ", "qu en est il pour ", "qu en est il ",
+            "dis moi pour ", "dis moi ce qu il y a pour ", "dis moi ce qui est prevu pour ", "dis moi pour le ", "dis moi ",
+            "parle moi de ", "donne moi les activites pour ", "donne moi les activites de ", "donne moi les activites ",
+            "activites pour ", "activites de ", "activites ce ", "activites cette ",
+            "what are the activities scheduled for ", "what are the activities for ", "what activities for ",
+            "what is scheduled for ", "what do you have for ", "and for "
         };
 
         foreach (var p in prefixes)

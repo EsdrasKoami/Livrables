@@ -680,6 +680,32 @@
                     @(SessionState.EstAnglais ? $"A confirmation email with your validation link has been sent to {_formModel.Courriel}. Please click on it within 20 minutes to confirm your registration." : $"Un courriel de confirmation avec votre lien de validation a été envoyé à {_formModel.Courriel}. Veuillez cliquer sur ce lien d'ici 20 minutes pour confirmer définitivement votre place. Passé ce délai, elle sera automatiquement libérée.")
                 </p>
 
+                @if (!string.IsNullOrEmpty(_dernierTokenHold))
+                {
+                    <!-- Boîte de secours et validation directe instantanée (aucun blocage en cas de délai courriel) -->
+                    <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px;">
+                            <i class="bi bi-patch-check-fill" style="color: #16a34a; font-size: 1.4rem;"></i>
+                            <strong style="color: #166534; font-size: 1.1rem;">
+                                @(SessionState.EstAnglais ? "Instant Confirmation & Digital Ticket" : "Confirmation immédiate & Billet d'accès")
+                            </strong>
+                        </div>
+                        <p style="font-size: 0.92rem; color: #15803d; margin-bottom: 14px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.45;">
+                            @(SessionState.EstAnglais 
+                                ? "If your email is delayed, you can immediately validate your reservation and download your digital ticket right now:" 
+                                : "Si votre courriel tarde à arriver ou pour un accès immédiat, validez directement votre place pour obtenir et télécharger votre billet numérique sans attendre :")
+                        </p>
+                        <a href="/validation/@_dernierTokenHold" class="btn-primaire" style="background: #16a34a; border-color: #16a34a; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 12px 28px; border-radius: 8px; font-size: 1rem; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);">
+                            <i class="bi bi-ticket-perforated-fill"></i>
+                            <span>@(SessionState.EstAnglais ? "Confirm My Place & View Digital Ticket" : "Confirmer ma place & Voir mon billet")</span>
+                        </a>
+                        <div style="margin-top: 12px; font-size: 0.82rem; color: #64748b;">
+                            <span>@(SessionState.EstAnglais ? "Direct validation URL:" : "Lien direct :") </span>
+                            <a href="/validation/@_dernierTokenHold" style="color: #16a34a; font-weight: 600; text-decoration: underline;">/validation/@_dernierTokenHold</a>
+                        </div>
+                    </div>
+                }
+
 
 
 

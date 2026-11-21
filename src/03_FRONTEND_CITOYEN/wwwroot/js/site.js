@@ -878,5 +878,164 @@ window.rechercherCoordonneesAdresse = async function (adresse) {
     return coordonnees;
 };
 
+// =========================================================================
+// GESTION DU TÉLÉCHARGEMENT ET IMPRESSION DU BILLET NUMÉRIQUE (AJOUT NO 29)
+// =========================================================================
+
+window.imprimerBillet = function () {
+    window.print();
+};
+
+window.telechargerBilletImage = function (elementId, nomFichier) {
+    var elem = document.getElementById(elementId);
+    if (!elem) {
+        window.print();
+        return;
+    }
+
+    try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 650;
+        canvas.height = 780;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) { window.print(); return; }
+
+        // Fond carte et bordure
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // En-tête bleu institutionnel V3R
+        ctx.fillStyle = '#003366';
+        ctx.fillRect(0, 0, canvas.width, 100);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("VILLE DE TROIS-RIVIÈRES", canvas.width / 2, 45);
+        ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("BILLET NUMÉRIQUE OFFICIEL D'ACCÈS", canvas.width / 2, 75);
+
+        // Badge statut vert
+        ctx.fillStyle = '#dcfce7';
+        ctx.fillRect(185, 120, 280, 32);
+        ctx.fillStyle = '#15803d';
+        ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("INSCRIPTION CONFIRMÉE & VALIDE", canvas.width / 2, 141);
+
+        // Données du billet
+        var titre = elem.getAttribute('data-titre') || "Activité municipale";
+        var date = elem.getAttribute('data-date') || "Séance municipale";
+        var lieu = elem.getAttribute('data-lieu') || "Trois-Rivières";
+        var titulaire = elem.getAttribute('data-titulaire') || "Citoyen";
+        var code = elem.getAttribute('data-code') || "PASS-V3R";
+        var org = elem.getAttribute('data-org') || "Ville de Trois-Rivières";
+
+        // Titre activité
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        if (titre.length > 42) titre = titre.substring(0, 40) + "...";
+        ctx.fillText(titre, canvas.width / 2, 185);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(org, canvas.width / 2, 210);
+
+        // Cadre QR Code
+        var qrSize = 170;
+        var qrX = (canvas.width - qrSize) / 2;
+        var qrY = 230;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(qrX - 15, qrY - 15, qrSize + 30, qrSize + 60, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Repères QR vectoriels
+        ctx.fillStyle = '#003366';
+        ctx.fillRect(qrX + 10, qrY + 10, 42, 42);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX + 17, qrY + 17, 28, 28);
+        ctx.fillStyle = '#003366';
+        ctx.fillRect(qrX + 23, qrY + 23, 16, 16);
+
+        ctx.fillRect(qrX + 118, qrY + 10, 42, 42);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX + 125, qrY + 17, 28, 28);
+        ctx.fillStyle = '#003366';
+        ctx.fillRect(qrX + 131, qrY + 23, 16, 16);
+
+        ctx.fillRect(qrX + 10, qrY + 118, 42, 42);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX + 17, qrY + 125, 28, 28);
+        ctx.fillStyle = '#003366';
+        ctx.fillRect(qrX + 23, qrY + 131, 16, 16);
+
+        ctx.fillRect(qrX + 65, qrY + 20, 25, 15);
+        ctx.fillRect(qrX + 65, qrY + 50, 40, 20);
+        ctx.fillRect(qrX + 115, qrY + 68, 25, 30);
+        ctx.fillRect(qrX + 65, qrY + 90, 30, 25);
+        ctx.fillRect(qrX + 60, qrY + 130, 30, 20);
+        ctx.fillRect(qrX + 110, qrY + 120, 45, 30);
+
+        // Code PASS
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 17px monospace';
+        ctx.fillText(code, canvas.width / 2, qrY + qrSize + 30);
+
+        // Bloc détails
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(40, 490, canvas.width - 80, 185, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("Titulaire :", 60, 525);
+        ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(titulaire, 140, 525);
+
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("Date & Heure :", 60, 565);
+        ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(date, 170, 565);
+
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("Lieu :", 60, 605);
+        ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        if (lieu.length > 50) lieu = lieu.substring(0, 48) + "...";
+        ctx.fillText(lieu, 110, 605);
+
+        ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText("Consignes :", 60, 645);
+        ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText("Présentez ce billet (écran ou imprimé) au kiosque d'accueil à votre arrivée.", 150, 645);
+
+        // Mention Loi 25
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("Conforme à la Loi 25 québécoise sur la protection des données personnelles • Ville de Trois-Rivières", canvas.width / 2, 735);
+
+        // Téléchargement
+        var link = document.createElement('a');
+        link.download = (nomFichier || 'Billet-V3R') + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (e) {
+        console.error('Erreur génération image billet:', e);
+        window.print();
+    }
+};
+
 
 
