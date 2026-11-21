@@ -13880,3 +13880,508 @@ html[data-text-size="extra-grand"],
 }
 
 
+
+/* ==========================================================================
+   THÈME SOMBRE & HARMONISATION VISUELLE DE L'ESPACE GESTIONNAIRE
+   ========================================================================== */
+.admin-shell.dark-theme,
+.dark-theme .admin-shell {
+    background-color: #0b1120 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .admin-page-title {
+    color: #ffffff !important;
+}
+
+.dark-theme .admin-page-subtitle {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .admin-section-title {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .admin-section-desc {
+    color: #94a3b8 !important;
+}
+
+/* Cartes KPIs */
+.dark-theme .admin-kpi-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+.dark-theme .kpi-value {
+    color: #ffffff !important;
+}
+
+.dark-theme .kpi-label {
+    color: #94a3b8 !important;
+}
+
+/* Sections et boîtes statistiques */
+.dark-theme .admin-section-card,
+.dark-theme .admin-stats-box,
+.dark-theme .admin-gauge-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .stats-box-title,
+.dark-theme .gauge-title {
+    color: #ffffff !important;
+}
+
+.dark-theme .stats-box-meta,
+.dark-theme .gauge-subtitle {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .gauge-progress-track {
+    background: #334155 !important;
+}
+
+/* Liste populaire & Répartition */
+.dark-theme .popular-item {
+    background: transparent !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .popular-item:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.dark-theme .popular-title {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .popular-bar-track,
+.dark-theme .category-bar-track {
+    background: #334155 !important;
+}
+
+.dark-theme .category-name {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .category-figures,
+.dark-theme .category-stat-footer {
+    color: #94a3b8 !important;
+}
+
+/* Guichet et contrôle d'accès */
+.dark-theme .guichet-toolbar {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+.dark-theme .guichet-toolbar label {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .guichet-filter-chips {
+    border-top-color: #334155 !important;
+}
+
+.dark-theme .guichet-chip {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .guichet-chip:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme .guichet-chip.active {
+    background: #0076D5 !important;
+    color: #ffffff !important;
+    border-color: #0076D5 !important;
+}
+
+.dark-theme .guichet-billet-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .guichet-billet-card.statut-present {
+    background: #0f2417 !important;
+    border-left-color: #22c55e !important;
+}
+
+.dark-theme .guichet-billet-card.statut-retard {
+    background: #241c0f !important;
+    border-left-color: #f59e0b !important;
+}
+
+.dark-theme .guichet-billet-card.statut-absent {
+    background: #240f0f !important;
+    border-left-color: #ef4444 !important;
+}
+
+.dark-theme .guichet-citoyen-nom {
+    color: #ffffff !important;
+}
+
+.dark-theme .guichet-billet-header {
+    border-bottom-color: #334155 !important;
+}
+
+.dark-theme .guichet-billet-actions {
+    border-top-color: #334155 !important;
+}
+
+.dark-theme .admin-empty-state {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+.dark-theme .admin-empty-state h3 {
+    color: #ffffff !important;
+}
+
+/* Boîtes indicateurs Listes d'attente & Présences */
+.kpi-box-waitlist {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 18px;
+}
+.dark-theme .kpi-box-waitlist {
+    background: #231b0e !important;
+    border-color: #78350f !important;
+}
+
+.kpi-box-present {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 18px;
+}
+.dark-theme .kpi-box-present {
+    background: #0e2315 !important;
+    border-color: #14532d !important;
+}
+
+.kpi-box-absent {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 18px;
+}
+.dark-theme .kpi-box-absent {
+    background: #230e0e !important;
+    border-color: #7f1d1d !important;
+}
+
+.kpi-box-retard {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 18px;
+}
+.dark-theme .kpi-box-retard {
+    background: #0e1723 !important;
+    border-color: #1e3a8a !important;
+}
+
+/* Sondages & Retours */
+.admin-eval-score-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+.dark-theme .admin-eval-score-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+.admin-eval-review-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.dark-theme .admin-eval-review-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+.dark-theme .admin-eval-review-card p {
+    color: #e2e8f0 !important;
+}
+
+/* Champs de formulaires et recherche */
+.dark-theme .admin-search-input {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .admin-search-input::placeholder {
+    color: #64748b !important;
+}
+
+.dark-theme .admin-search-input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* Tableau d'administration des activités */
+.dark-theme .table-admin {
+    color: #f8fafc !important;
+}
+
+.dark-theme .table-admin th {
+    background-color: #0b1329 !important;
+    color: #f8fafc !important;
+    border-bottom: 2px solid #334155 !important;
+}
+
+.dark-theme .table-admin td {
+    border-bottom: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .table-admin tbody tr:hover {
+    background-color: #1e293b !important;
+}
+
+/* Boutons secondaires et actions */
+.dark-theme .btn-secondaire {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+.dark-theme .btn-secondaire:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
+    border-color: #64748b !important;
+}
+
+/* Fenêtres modales d'édition / suppression */
+.dark-theme .modal-admin-dialog {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid #475569 !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6) !important;
+}
+
+.dark-theme .modal-entete {
+    border-bottom-color: #334155 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme .modal-admin-footer {
+    border-top-color: #334155 !important;
+    background: #0f172a !important;
+}
+
+.dark-theme .admin-form-label {
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .admin-form-input,
+.dark-theme .admin-form-textarea,
+.dark-theme .admin-form-select {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .btn-fermer-modal {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .btn-fermer-modal:hover {
+    color: #ffffff !important;
+}
+
+/* Bouton bascule de thème dans la navbar */
+.btn-admin-theme-toggle {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-admin-theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Classes typographiques et indicateurs d'émargement terrain */
+.kpi-box-waitlist-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #b45309;
+    text-transform: uppercase;
+}
+.kpi-box-waitlist-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #d97706;
+    margin: 4px 0;
+    font-family: var(--font-titles);
+    line-height: 1;
+}
+.kpi-box-waitlist-desc {
+    font-size: 0.82rem;
+    color: #78350f;
+}
+
+.kpi-box-present-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #15803d;
+    text-transform: uppercase;
+}
+.kpi-box-present-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #16a34a;
+    margin: 4px 0;
+    font-family: var(--font-titles);
+    line-height: 1;
+}
+.kpi-box-present-desc {
+    font-size: 0.82rem;
+    color: #14532d;
+}
+
+.kpi-box-absent-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #b91c1c;
+    text-transform: uppercase;
+}
+.kpi-box-absent-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #dc2626;
+    margin: 4px 0;
+    font-family: var(--font-titles);
+    line-height: 1;
+}
+.kpi-box-absent-desc {
+    font-size: 0.82rem;
+    color: #7f1d1d;
+}
+
+.kpi-box-retard-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    text-transform: uppercase;
+}
+.kpi-box-retard-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #2563eb;
+    margin: 4px 0;
+    font-family: var(--font-titles);
+    line-height: 1;
+}
+.kpi-box-retard-desc {
+    font-size: 0.82rem;
+    color: #1e3a8a;
+}
+
+/* Surécritures Mode Sombre pour les indicateurs terrain */
+.dark-theme .kpi-box-waitlist-title { color: #fde68a !important; }
+.dark-theme .kpi-box-waitlist-val { color: #fbbf24 !important; }
+.dark-theme .kpi-box-waitlist-desc { color: #fef3c7 !important; }
+
+.dark-theme .kpi-box-present-title { color: #86efac !important; }
+.dark-theme .kpi-box-present-val { color: #4ade80 !important; }
+.dark-theme .kpi-box-present-desc { color: #dcfce7 !important; }
+
+.dark-theme .kpi-box-absent-title { color: #fca5a5 !important; }
+.dark-theme .kpi-box-absent-val { color: #f87171 !important; }
+.dark-theme .kpi-box-absent-desc { color: #fee2e2 !important; }
+
+.dark-theme .kpi-box-retard-title { color: #93c5fd !important; }
+.dark-theme .kpi-box-retard-val { color: #60a5fa !important; }
+.dark-theme .kpi-box-retard-desc { color: #dbeafe !important; }
+
+/* Typographie harmonisée administration (titres Alumni Sans & corps Poppins) */
+.admin-page-title,
+.admin-section-title,
+.stats-box-title,
+.gauge-title,
+.modal-titre,
+.admin-eval-heading {
+    font-family: var(--font-titles) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
+}
+
+.admin-page-subtitle,
+.admin-section-desc,
+.stats-box-meta,
+.gauge-subtitle,
+.admin-eval-subtitle,
+.admin-eval-breakdown,
+.category-stat-item,
+.guichet-toolbar label {
+    font-family: var(--font-body);
+}
+
+.dark-theme .admin-eval-subtitle {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .admin-eval-breakdown {
+    color: #cbd5e1 !important;
+}
+
+.dark-theme .admin-eval-heading {
+    color: #f1f5f9 !important;
+}
+
+/* Auth card gestionnaire en mode sombre */
+.dark-theme .admin-auth-shell {
+    background-color: #0b1120 !important;
+}
+
+.dark-theme .admin-auth-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+.dark-theme .admin-auth-title {
+    color: #ffffff !important;
+    font-family: var(--font-titles) !important;
+}
+
+.dark-theme .admin-auth-subtitle {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .admin-back-link {
+    color: #78C6E0 !important;
+}

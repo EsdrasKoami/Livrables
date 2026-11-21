@@ -18,7 +18,7 @@
 
 @if (SessionAdminService.EstConnecte)
 {
-    <div class="admin-shell">
+    <div class="admin-shell @(_estModeSombre ? "dark-theme" : "")">
         <!-- Barre de navigation supérieure Administrateur -->
         <header class="admin-navbar">
             <div class="admin-navbar-brand">
@@ -34,6 +34,36 @@
             </div>
 
             <div class="admin-navbar-user">
+                <!-- Bouton de bascule Mode Sombre / Mode Clair -->
+                <button type="button"
+                        class="btn-admin-theme-toggle"
+                        @onclick="BasculerModeSombre"
+                        title="@(_estModeSombre ? "Passer en mode clair" : "Passer en mode sombre")"
+                        aria-label="Basculer le thème visuel">
+                    @if (_estModeSombre)
+                    {
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #fbbf24;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <span>Mode clair</span>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #93c5fd;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span>Mode sombre</span>
+                    }
+                </button>
+
                 <span class="admin-user-pill" title="Gestionnaire connecté">
                     <span class="user-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -575,28 +605,28 @@
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px;">
-                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 18px;">
-                            <div style="font-size: 0.82rem; font-weight: 700; color: #b45309; text-transform: uppercase;">File d'attente globale</div>
-                            <div style="font-size: 2rem; font-weight: 800; color: #d97706; margin: 4px 0;">@TotalEnAttente</div>
-                            <div style="font-size: 0.82rem; color: #78350f;">Citoyens en attente d'une place libérée (FIFO)</div>
+                        <div class="kpi-box-waitlist">
+                            <div class="kpi-box-waitlist-title">File d'attente globale</div>
+                            <div class="kpi-box-waitlist-val">@TotalEnAttente</div>
+                            <div class="kpi-box-waitlist-desc">Citoyens en attente d'une place libérée (FIFO)</div>
                         </div>
 
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 18px;">
-                            <div style="font-size: 0.82rem; font-weight: 700; color: #15803d; text-transform: uppercase;">Participants pointés présents</div>
-                            <div style="font-size: 2rem; font-weight: 800; color: #16a34a; margin: 4px 0;">@TotalPresents</div>
-                            <div style="font-size: 0.82rem; color: #14532d;">Émargés à l'accueil des activités</div>
+                        <div class="kpi-box-present">
+                            <div class="kpi-box-present-title">Participants pointés présents</div>
+                            <div class="kpi-box-present-val">@TotalPresents</div>
+                            <div class="kpi-box-present-desc">Émargés à l'accueil des activités</div>
                         </div>
 
-                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px;">
-                            <div style="font-size: 0.82rem; font-weight: 700; color: #b91c1c; text-transform: uppercase;">Absences constatées</div>
-                            <div style="font-size: 2rem; font-weight: 800; color: #dc2626; margin: 4px 0;">@TotalAbsents</div>
-                            <div style="font-size: 0.82rem; color: #7f1d1d;">Places non honorées sans annulation préalable</div>
+                        <div class="kpi-box-absent">
+                            <div class="kpi-box-absent-title">Absences constatées</div>
+                            <div class="kpi-box-absent-val">@TotalAbsents</div>
+                            <div class="kpi-box-absent-desc">Places non honorées sans annulation préalable</div>
                         </div>
 
-                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px;">
-                            <div style="font-size: 0.82rem; font-weight: 700; color: #1d4ed8; text-transform: uppercase;">Arrivées en retard</div>
-                            <div style="font-size: 2rem; font-weight: 800; color: #2563eb; margin: 4px 0;">@TotalRetards</div>
-                            <div style="font-size: 0.82rem; color: #1e3a8a;">Pointages après le début de la séance</div>
+                        <div class="kpi-box-retard">
+                            <div class="kpi-box-retard-title">Arrivées en retard</div>
+                            <div class="kpi-box-retard-val">@TotalRetards</div>
+                            <div class="kpi-box-retard-desc">Pointages après le début de la séance</div>
                         </div>
                     </div>
 
@@ -636,7 +666,7 @@
                     {
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 18px; align-items: start;">
                             <!-- Score moyen -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; text-align: center;">
+                            <div class="admin-eval-score-card">
                                 <div style="font-size: 3.5rem; font-weight: 800; color: #0076D5; line-height: 1;">@_recapEvaluations.NoteMoyenne.ToString("F1")</div>
                                 <div style="color: #f59e0b; font-size: 1.4rem; margin: 8px 0;">
                                     @for (int s = 1; s <= 5; s++)
@@ -651,11 +681,11 @@
                                         }
                                     }
                                 </div>
-                                <div style="font-size: 0.9rem; color: #64748b;">
+                                <div style="font-size: 0.9rem;" class="admin-eval-subtitle">
                                     Basé sur <strong>@_recapEvaluations.TotalEvaluations</strong> évaluations citoyennes
                                 </div>
 
-                                <div style="margin-top: 20px; text-align: left; font-size: 0.85rem; color: #475569;">
+                                <div style="margin-top: 20px; text-align: left; font-size: 0.85rem;" class="admin-eval-breakdown">
                                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                                         <span>5 étoiles (Excellent)</span>
                                         <span style="font-weight: 700;">@_recapEvaluations.Etoiles5</span>
@@ -677,18 +707,18 @@
 
                             <!-- Derniers avis reçus -->
                             <div>
-                                <h4 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 14px;">Derniers avis et commentaires anonymes des participants</h4>
+                                <h4 class="admin-eval-heading" style="font-size: 1rem; margin-bottom: 14px;">Derniers avis et commentaires anonymes des participants</h4>
                                 <div style="display: flex; flex-direction: column; gap: 12px;">
                                     @foreach (var avis in _recapEvaluations.DerniersAvis)
                                     {
-                                        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                                        <div class="admin-eval-review-card">
                                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                                                 <span style="font-weight: 700; font-size: 0.92rem; color: #0076D5;">@avis.ActiviteTitre</span>
                                                 <span style="color: #f59e0b; font-size: 0.88rem;">
                                                     @for (int s = 1; s <= avis.Note; s++) { <i class="bi bi-star-fill"></i> }
                                                 </span>
                                             </div>
-                                            <p style="font-size: 0.88rem; color: #334155; margin: 0 0 6px 0; font-style: italic;">
+                                            <p style="font-size: 0.88rem; margin: 0 0 6px 0; font-style: italic;">
                                                 « @avis.Commentaire »
                                             </p>
                                             <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8;">
@@ -736,6 +766,7 @@ else
     public string? TabParam { get; set; }
 
     private string ongletActif = "dashboard";
+    private bool _estModeSombre = false;
 
     // Données utilisées pour les statistiques
     private List<ActiviteAffichage> activites = new();
@@ -986,8 +1017,32 @@ else
         }
     }
 
+    private async Task BasculerModeSombre()
+    {
+        _estModeSombre = !_estModeSombre;
+        try
+        {
+            await JS.InvokeVoidAsync("sessionStateStorage.set", "v3r_mode_sombre", _estModeSombre.ToString().ToLowerInvariant());
+        }
+        catch { }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            try
+            {
+                var savedTheme = await JS.InvokeAsync<string?>("sessionStateStorage.get", "v3r_mode_sombre");
+                if (savedTheme == "true")
+                {
+                    _estModeSombre = true;
+                    StateHasChanged();
+                }
+            }
+            catch { }
+        }
+
         if (firstRender && !SessionAdminService.EstConnecte)
         {
             try
