@@ -42,6 +42,25 @@ def add_footer_and_header(doc, doc_title):
     frun.font.size = Pt(8.5)
     frun.font.color.rgb = RGBColor(120, 120, 120)
 
+def safe_save_doc(doc, target_path):
+    try:
+        doc.save(target_path)
+        print(f"Enregistre avec succes : {target_path}")
+        return target_path
+    except PermissionError:
+        base, ext = os.path.splitext(target_path)
+        alt1 = f"{base}_MisAJour{ext}"
+        try:
+            doc.save(alt1)
+            print(f"Fichier cible verrouille (ouvert dans Word). Enregistre sous : {alt1}")
+            return alt1
+        except PermissionError:
+            import time
+            alt2 = f"{base}_Final_{int(time.time())}{ext}"
+            doc.save(alt2)
+            print(f"Fichier verrouille. Enregistre sous : {alt2}")
+            return alt2
+
 def convert_md_to_docx(md_path, docx_path, doc_title):
     with open(md_path, 'r', encoding='utf-8') as f:
         content = f.read()
@@ -145,6 +164,37 @@ def convert_md_to_docx(md_path, docx_path, doc_title):
             run = p.add_run('_______________________________________________________________________________')
             run.font.size = Pt(8)
             run.font.color.rgb = RGBColor(200, 200, 200)
+        # Image markdown: ![caption](path)
+        img_match = re.match(r'!\[(.*?)\]\((.*?)\)', line.strip())
+        if img_match:
+            caption = img_match.group(1)
+            img_rel = img_match.group(2)
+            md_dir = os.path.dirname(md_path)
+            img_full = os.path.normpath(os.path.join(md_dir, img_rel))
+            if os.path.exists(img_full):
+                try:
+                    p_img = doc.add_paragraph()
+                    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_img.paragraph_format.space_before = Pt(10)
+                    p_img.paragraph_format.space_after = Pt(2)
+                    run_img = p_img.add_run()
+                    run_img.add_picture(img_full, width=Inches(6.2))
+
+                    if caption:
+                        p_cap = doc.add_paragraph()
+                        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                        p_cap.paragraph_format.space_before = Pt(2)
+                        p_cap.paragraph_format.space_after = Pt(10)
+                        run_cap = p_cap.add_run(f"Figure : {caption}")
+                        run_cap.font.name = 'Calibri'
+                        run_cap.font.size = Pt(8.5)
+                        run_cap.font.italic = True
+                        run_cap.font.color.rgb = RGBColor(100, 116, 139)
+                except Exception as e:
+                    print(f"Erreur insertion image {img_full}: {e}")
+            i += 1
+            continue
+
         elif line.strip().startswith('* ') or line.strip().startswith('- '):
             p = doc.add_paragraph(style='List Bullet')
             p.paragraph_format.space_after = Pt(3)
@@ -173,8 +223,8 @@ def convert_md_to_docx(md_path, docx_path, doc_title):
     if in_table and table_rows:
         process_table(doc, table_rows)
 
-    doc.save(docx_path)
-    print(f"Generated: {docx_path}")
+    saved_path = safe_save_doc(doc, docx_path)
+    return saved_path
 
 def add_formatted_runs(paragraph, text):
     # Regex parser for bold (**text**), italics (*text*), code (`text`)
@@ -248,20 +298,10 @@ def process_table(doc, rows):
 if __name__ == '__main__':
     doc1_md = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum.md'
     doc1_docx = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum.docx'
-    try:
-        convert_md_to_docx(doc1_md, doc1_docx, "Rapport de Génie Logiciel & Scrum")
-        print("Document 1 généré avec succès :", doc1_docx)
-    except PermissionError:
-        alt_path = 'Livrables_Remise/02_Document_Genie_Logiciel/Document_1_Genie_Logiciel_Et_Gestion_Scrum_MisAJour.docx'
-        convert_md_to_docx(doc1_md, alt_path, "Rapport de Génie Logiciel & Scrum")
-        print(f"Document 1 était verrouillé (ouvert dans Word). Fichier mis à jour généré dans : {alt_path}")
+    p1 = convert_md_to_docx(doc1_md, doc1_docx, "Rapport de Génie Logiciel & Scrum")
+    print("Document 1 généré dans :", p1)
 
     doc2_md = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur.md'
     doc2_docx = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur.docx'
-    try:
-        convert_md_to_docx(doc2_md, doc2_docx, "Visuels, Bugs et Guide Utilisateur")
-        print("Document 2 généré avec succès :", doc2_docx)
-    except PermissionError:
-        alt_path2 = 'Livrables_Remise/03_Document_Visuels_Et_Guide/Document_2_Visuels_Bugs_Et_Guide_Utilisateur_MisAJour.docx'
-        convert_md_to_docx(doc2_md, alt_path2, "Visuels, Bugs et Guide Utilisateur")
-        print(f"Document 2 était verrouillé (ouvert dans Word). Fichier mis à jour généré dans : {alt_path2}")
+    p2 = convert_md_to_docx(doc2_md, doc2_docx, "Visuels, Bugs et Guide Utilisateur")
+    print("Document 2 généré dans :", p2)
