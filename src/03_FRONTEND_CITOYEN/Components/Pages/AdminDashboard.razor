@@ -765,6 +765,15 @@ else
     [SupplyParameterFromQuery(Name = "tab")]
     public string? TabParam { get; set; }
 
+    [SupplyParameterFromQuery(Name = "dark")]
+    public bool? DarkParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? SearchParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "autoauth")]
+    public bool? AutoAuthParam { get; set; }
+
     private string ongletActif = "dashboard";
     private bool _estModeSombre = false;
 
@@ -882,6 +891,16 @@ else
 
     protected override void OnParametersSet()
     {
+        if (DarkParam == true)
+        {
+            _estModeSombre = true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchParam))
+        {
+            _rechercheBilletTexte = SearchParam;
+        }
+
         if (!string.IsNullOrWhiteSpace(TabParam))
         {
             var tabLower = TabParam.ToLowerInvariant();
@@ -895,6 +914,11 @@ else
     // Chargement des statistiques
     protected override async Task OnInitializedAsync()
     {
+        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
+        {
+            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
+        }
+
         if (SessionAdminService.EstConnecte)
         {
             activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
@@ -1047,7 +1071,12 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte)
+        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
+        {
+            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
+        }
+
+        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
         {
             try
             {

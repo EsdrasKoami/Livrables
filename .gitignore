@@ -456,6 +456,7 @@ scratch/
 cloudflared.exe
 replace.ps1
 replace_tests.ps1
+captures_fonctionnalites/
 
 
 

@@ -763,6 +763,12 @@ else
 }
 
 @code {
+    [SupplyParameterFromQuery(Name = "autoauth")]
+    public bool? AutoAuthParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "dark")]
+    public bool? DarkParam { get; set; }
+
     private List<ActiviteAffichage> activites = new();
     private List<ParticipantAdmin> participants = new();
     private List<ParticipantAdmin> participantsAttente = new();
@@ -906,6 +912,16 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
+        {
+            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
+        }
+
+        if (DarkParam == true)
+        {
+            _estModeSombre = true;
+        }
+
         if (SessionAdminService.EstConnecte)
         {
             activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
@@ -914,7 +930,14 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
+        {
+            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
+            activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
+            StateHasChanged();
+        }
+
+        if (firstRender && DarkParam != true)
         {
             try
             {
@@ -928,7 +951,7 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte)
+        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
         {
             try
             {

@@ -16,7 +16,7 @@
 
 @implements IDisposable
 
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 
 
 
@@ -1669,13 +1669,15 @@
     </footer>
 
     <!-- Assistant Virtuel Citoyen V3R (Clavardage intelligent) -->
-    <AssistantCitoyen OnSelectionnerActivite="OuvrirDetailsActivite" OnDemarrerInscription="DemarrerInscription" />
+    <AssistantCitoyen EstOuvertInitialement="AssistantQuery == true" OnSelectionnerActivite="OuvrirDetailsActivite" OnDemarrerInscription="DemarrerInscription" />
 
 </div>
 
 
 
 @code {
+    [SupplyParameterFromQuery(Name = "assistant")]
+    public bool? AssistantQuery { get; set; }
 
     private bool _menuMobile = false;
 

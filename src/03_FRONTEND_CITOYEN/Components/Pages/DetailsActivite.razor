@@ -586,6 +586,9 @@
     [Parameter]
     public int Id { get; set; }
 
+    [SupplyParameterFromQuery(Name = "carte")]
+    public bool? CarteQuery { get; set; }
+
     private ActiviteDetailDto? activite;
     private bool chargement = true;
     private bool _afficherGrandeCarte = false;
@@ -601,6 +604,15 @@
     private int _positionListeAttente = 0;
     private string _dernierTokenHold = string.Empty;
     private List<ActiviteAffichage> _activitesSimilaires = new();
+
+    protected override void OnParametersSet()
+    {
+        if (CarteQuery == true)
+        {
+            _afficherGrandeCarte = true;
+            _doitInitGrande = true;
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

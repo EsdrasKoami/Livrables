@@ -14,7 +14,7 @@
 @inject IJSRuntime JSRuntime
 @inject ActiviteService ServiceActivite
 
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 
 <PageTitle>Mon Espace Citoyen — Mes Inscriptions & Billets</PageTitle>
 
@@ -567,6 +567,12 @@
     [SupplyParameterFromQuery(Name = "courriel")]
     public string? CourrielQuery { get; set; }
 
+    [SupplyParameterFromQuery(Name = "billet")]
+    public int? BilletQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sondage")]
+    public int? SondageQuery { get; set; }
+
     private string _courrielSaisi = "";
     private bool _estEnChargement = false;
     private string? _messageErreur;
@@ -781,6 +787,26 @@
             }
 
             _donnees = dto;
+
+            if (BilletQuery.HasValue)
+            {
+                _billetSelectionne = dto.InscriptionsActives.FirstOrDefault(x => x.InscriptionId == BilletQuery.Value)
+                    ?? dto.InscriptionsPassees.FirstOrDefault(x => x.InscriptionId == BilletQuery.Value)
+                    ?? dto.InscriptionsActives.FirstOrDefault();
+            }
+
+            if (SondageQuery.HasValue)
+            {
+                _sondageSelectionne = dto.InscriptionsPassees.FirstOrDefault(x => x.InscriptionId == SondageQuery.Value)
+                    ?? dto.InscriptionsActives.FirstOrDefault(x => x.InscriptionId == SondageQuery.Value)
+                    ?? dto.InscriptionsActives.FirstOrDefault();
+                if (_sondageSelectionne != null)
+                {
+                    _noteSondage = 5;
+                    _criteresSelectionnes = new HashSet<string> { "Organisation", "Lieu", "Recommandation" };
+                    _commentaireSondage = "Activité formidable et organisation irréprochable au bord du fleuve !";
+                }
+            }
         }
         catch (Exception ex)
         {

@@ -480,7 +480,10 @@ public class MoteurRechercheVectoriel
         if (qNorm.Contains("cette semaine") || qNorm.Contains("de cette semaine") || qNorm.Contains("pour cette semaine") ||
             qNorm.Contains("cette semaine ci") || qNorm == "semaine" || qNorm.Contains("durant la semaine") || qNorm.Contains("this week") || qNorm.Contains("prochains jours"))
         {
-            return (true, now, now.AddDays(7), "cette semaine", "this week");
+            int deltaLundi = ((int)now.DayOfWeek == 0 ? -6 : 1 - (int)now.DayOfWeek);
+            var deb = now.AddDays(deltaLundi);
+            var fin = deb.AddDays(6).AddDays(now.DayOfWeek == DayOfWeek.Sunday ? 7 : 0);
+            return (true, deb, fin, "cette semaine", "this week");
         }
 
         // G. Le mois prochain / Next month

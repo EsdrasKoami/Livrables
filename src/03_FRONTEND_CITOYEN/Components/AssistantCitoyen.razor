@@ -233,6 +233,7 @@
 @code {
     [Parameter] public EventCallback<ActiviteAffichage> OnSelectionnerActivite { get; set; }
     [Parameter] public EventCallback<ActiviteAffichage> OnDemarrerInscription { get; set; }
+    [Parameter] public bool EstOuvertInitialement { get; set; } = false;
 
     private bool _estOuvert = false;
     private bool _estEnTrainDeReflechir = false;
@@ -252,6 +253,10 @@
 
     protected override void OnInitialized()
     {
+        if (EstOuvertInitialement)
+        {
+            _estOuvert = true;
+        }
         InitialiserMessageAccueil();
     }
 
