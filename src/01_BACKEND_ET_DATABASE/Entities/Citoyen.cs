@@ -47,6 +47,11 @@ public class Citoyen
 
     public string Telephone { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Empreinte de hachage sécurisée du mot de passe pour la connexion citoyenne
+    /// </summary>
+    public string? MotDePasseHash { get; set; }
+
     public DateTime DateCreation { get; set; } = DateTime.UtcNow;
 
     public ICollection<Inscription> Inscriptions { get; set; } = new List<Inscription>();

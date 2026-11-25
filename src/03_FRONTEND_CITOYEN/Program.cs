@@ -38,6 +38,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ActiviteService>();
 builder.Services.AddScoped<SessionStateService>();
+builder.Services.AddScoped<SessionCitoyenService>();
+builder.Services.AddScoped<ServiceAuthentificationCitoyen>();
 builder.Services.AddScoped<ServiceAuthentificationAdmin>();
 builder.Services.AddScoped<SessionAdminService>();
 builder.Services.AddScoped<ServiceAdminActivites>();

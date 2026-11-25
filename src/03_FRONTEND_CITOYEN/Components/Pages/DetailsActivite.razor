@@ -6,6 +6,8 @@
 @using System.Globalization
 @inject ActiviteApiClient ApiClient
 @inject ActiviteService ServiceActivite
+@inject SessionCitoyenService SessionCitoyen
+@inject EngagementCitoyen.Backend.Data.AppDbContext DbContext
 @inject NavigationManager Navigation
 @inject SessionStateService SessionState
 @inject IJSRuntime JSRuntime
@@ -287,7 +289,7 @@
                     @if (activite.Statut == "Passée" || activite.DateHeure <= DateTime.UtcNow)
                     {
                         <div class="error-banner" style="background: #f1f5f9; border-color: #cbd5e1; color: #475569; margin-bottom: 20px;">
-                            ℹ️ @(SessionState.EstAnglais ? "This activity has already taken place. Registrations are no longer available." : "Cette activité a déjà eu lieu. Les inscriptions ne sont plus disponibles.")
+                            <i class="bi bi-info-circle-fill me-1"></i>@(SessionState.EstAnglais ? "This activity has already taken place. Registrations are no longer available." : "Cette activité a déjà eu lieu. Les inscriptions ne sont plus disponibles.")
                         </div>
                         <button type="button" class="btn-primaire btn-submit-mobile" disabled style="background-color: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important;">
                             @(SessionState.EstAnglais ? "Activity ended" : "Activité terminée")
@@ -471,6 +473,19 @@
                                     <EditForm Model="@_formModel" OnValidSubmit="ConfirmerInscription" class="form-en-longueur">
                                         <DataAnnotationsValidator />
 
+                                        @if (SessionCitoyen.EstConnecte)
+                                        {
+                                            <div style="background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <i class="bi bi-shield-check" style="font-size: 1.2rem; color: #15803d;"></i>
+                                                    <span>@(SessionState.EstAnglais ? "Form pre-filled from your active session. You may adjust these fields." : "Formulaire pré-rempli automatiquement selon votre session active. Vous pouvez ajuster les champs au besoin.")</span>
+                                                </div>
+                                                <span class="badge" style="background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-size: 0.82rem; padding: 5px 10px;">
+                                                    <i class="bi bi-person-check-fill me-1"></i>@SessionCitoyen.NomComplet
+                                                </span>
+                                            </div>
+                                        }
+
                                         <div class="form-group">
                                             <label for="detail-prenom-input">@(SessionState.EstAnglais ? "First Name *" : "Prénom *")</label>
                                             <InputText id="detail-prenom-input" class="form-control" @bind-Value="_formModel.Prenom" placeholder='@(SessionState.EstAnglais ? "Ex: John" : "Ex: Jean")' />
@@ -501,7 +516,7 @@
                                                 <option value="1">@(SessionState.EstAnglais ? "1 participant (Individual)" : "1 participant (Individuel)")</option>
                                                 <option value="2">@(SessionState.EstAnglais ? "2 participants (Duo / Couple)" : "2 participants (Duo / Couple)")</option>
                                                 <option value="3">@(SessionState.EstAnglais ? "3 participants (Family / Small group)" : "3 participants (Famille / Petit groupe)")</option>
-                                                <option value="4">@(SessionState.EstAnglais ? "4 participants (Family / Group)" : "4 participants (Famille / Groupe)")</option>
+                                                <option value="4">@(SessionState.EstAnglais ? "4 participants and more" : "4 personnes et plus")</option>
                                             </InputSelect>
                                             <ValidationMessage For="@(() => _formModel.NombrePlaces)" class="validation-msg" />
                                         </div>
@@ -546,6 +561,83 @@
                             }
                         </div>
                     }
+
+                    <!-- SECTION AVIS ET ÉVALUATIONS CITOYENNES ANONYMISÉES (LOI 25) -->
+                    <section class="avis-citoyens-section" style="margin-top: 28px; background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: #fef9c3; color: #854d0e;">
+                                    <i class="bi bi-star-fill" style="font-size: 1.15rem;"></i>
+                                </span>
+                                <div>
+                                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">
+                                        @(SessionState.EstAnglais ? "Citizen Reviews and Feedback" : "Avis et retours d'expérience citoyens")
+                                    </h3>
+                                    <span style="font-size: 0.8rem; color: #64748b;">
+                                        @(SessionState.EstAnglais ? "Strictly anonymous in accordance with Quebec Law 25" : "Strictement anonymisés conformément à la Loi 25 québécoise")
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="badge" style="background: #f0fdf4; color: #166534; border: 1px solid #86efac; font-size: 0.82rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <span>@(SessionState.EstAnglais ? "Verified & Anonymous (Law 25)" : "Vérifié & Anonymisé (Loi 25)")</span>
+                            </span>
+                        </div>
+
+                        @if (_avisPublics == null || !_avisPublics.Any())
+                        {
+                            <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 18px; text-align: center; color: #64748b; font-size: 0.9rem;">
+                                <i class="bi bi-chat-heart d-block mb-1 fs-4 text-muted"></i>
+                                @(SessionState.EstAnglais 
+                                    ? "No reviews published yet for this activity. Be the first to share your experience after attending!" 
+                                    : "Aucun avis publié pour le moment pour cette activité. Soyez le premier à partager votre expérience après y avoir assisté !")
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                @foreach (var avis in _avisPublics)
+                                {
+                                    <div class="avis-card-item" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <span style="color: #eab308; display: inline-flex; gap: 2px;">
+                                                    @for (int s = 1; s <= 5; s++)
+                                                    {
+                                                        <i class="bi @(s <= avis.Note ? "bi-star-fill" : "bi-star")" style="font-size: 0.95rem;"></i>
+                                                    }
+                                                </span>
+                                                <strong style="color: #0f172a; font-size: 0.9rem;">@avis.Note/5</strong>
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #64748b;">
+                                                <span style="display: inline-flex; align-items: center; gap: 4px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
+                                                    <i class="bi bi-person-fill-lock"></i>
+                                                    @avis.AuteurAnonyme
+                                                </span>
+                                                <span>@avis.DateAction.ToString("d MMMM yyyy")</span>
+                                            </div>
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(avis.Criteres))
+                                        {
+                                            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                                                @foreach (var cr in avis.Criteres.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                                {
+                                                    <span style="background: #e0f2fe; color: #0369a1; border-radius: 12px; font-size: 0.78rem; padding: 2px 8px; font-weight: 500;">
+                                                        <i class="bi bi-check2 me-1"></i>@cr
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+
+                                        <p style="margin: 0; color: #334155; font-size: 0.88rem; line-height: 1.5; font-style: italic;">
+                                            « @avis.Commentaire »
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </section>
 
                     <!-- D'AUTRES ACTIVITÉS SIMILAIRES SUGGÉRÉES EN BAS DE LA DESCRIPTION -->
                     @if (_activitesSimilaires.Any())
@@ -604,6 +696,7 @@
     private int _positionListeAttente = 0;
     private string _dernierTokenHold = string.Empty;
     private List<ActiviteAffichage> _activitesSimilaires = new();
+    private List<AvisCitoyenPublicDto> _avisPublics = new();
 
     protected override void OnParametersSet()
     {
@@ -617,6 +710,7 @@
     protected override async Task OnInitializedAsync()
     {
         SessionState.OnChange += OnSessionStateChanged;
+        SessionCitoyen.OnChange += OnSessionStateChanged;
         await ChargerDonneesAsync();
     }
 
@@ -631,6 +725,20 @@
         _inscriptionReussie = false;
         _erreurInscription = string.Empty;
         _formModel = new Inscription();
+
+        if (SessionCitoyen.EstConnecte)
+        {
+            _formModel.Prenom = SessionCitoyen.Prenom;
+            _formModel.Nom = SessionCitoyen.Nom;
+            _formModel.Courriel = SessionCitoyen.Courriel;
+            _formModel.Telephone = SessionCitoyen.Telephone;
+        }
+
+        try
+        {
+            _avisPublics = await ServiceActivite.ObtenirAvisPublicsAsync(Id);
+        }
+        catch { }
 
         activite = await ApiClient.ObtenirDetailAsync(Id);
         chargement = false;
@@ -775,6 +883,7 @@
     public void Dispose()
     {
         SessionState.OnChange -= OnSessionStateChanged;
+        SessionCitoyen.OnChange -= OnSessionStateChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -782,6 +891,17 @@
         if (firstRender)
         {
             await SessionState.InitialiserAsync(JSRuntime);
+            if (!SessionCitoyen.EstConnecte)
+            {
+                await SessionCitoyen.InitialiserAsync(JSRuntime, DbContext);
+                if (SessionCitoyen.EstConnecte)
+                {
+                    if (string.IsNullOrWhiteSpace(_formModel.Prenom)) _formModel.Prenom = SessionCitoyen.Prenom;
+                    if (string.IsNullOrWhiteSpace(_formModel.Nom)) _formModel.Nom = SessionCitoyen.Nom;
+                    if (string.IsNullOrWhiteSpace(_formModel.Courriel)) _formModel.Courriel = SessionCitoyen.Courriel;
+                    if (string.IsNullOrWhiteSpace(_formModel.Telephone)) _formModel.Telephone = SessionCitoyen.Telephone;
+                }
+            }
             StateHasChanged();
         }
 

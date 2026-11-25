@@ -11,13 +11,9 @@
 
 
 @inject ActiviteService ServiceActivite
-
-
-
 @inject SessionStateService SessionState
-
-
-
+@inject SessionCitoyenService SessionCitoyen
+@inject EngagementCitoyen.Backend.Data.AppDbContext DbContext
 @inject NavigationManager Navigation
 
 
@@ -1031,53 +1027,30 @@
 
 
 
+                    @if (SessionCitoyen.EstConnecte)
+                    {
+                        <div style="background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="bi bi-shield-check" style="font-size: 1.25rem; color: #15803d;"></i>
+                                <span>@(SessionState.EstAnglais ? "Form pre-filled automatically from your active citizen session. You may edit these fields if desired." : "Formulaire pré-rempli automatiquement selon votre session citoyenne active. Vous pouvez ajuster les champs au besoin.")</span>
+                            </div>
+                            <span class="badge" style="background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-size: 0.85rem; padding: 6px 12px;">
+                                <i class="bi bi-person-check-fill me-1"></i>@SessionCitoyen.NomComplet
+                            </span>
+                        </div>
+                    }
+
                     <div class="form-group">
-
-
-
                         <label for="prenom-input">@(SessionState.EstAnglais ? "First Name *" : "Prénom *")</label>
-
-
-
                         <InputText id="prenom-input" class="form-control" @bind-Value="_formModel.Prenom" placeholder='@(SessionState.EstAnglais ? "Ex: John" : "Ex: Jean")' />
-
-
-
                         <ValidationMessage For="@(() => _formModel.Prenom)" class="validation-msg" />
-
-
-
                     </div>
-
-
-
-
-
-
 
                     <div class="form-group">
-
-
-
                         <label for="nom-input">@(SessionState.EstAnglais ? "Last Name *" : "Nom *")</label>
-
-
-
                         <InputText id="nom-input" class="form-control" @bind-Value="_formModel.Nom" placeholder='@(SessionState.EstAnglais ? "Ex: Tremblay" : "Ex: Tremblay")' />
-
-
-
                         <ValidationMessage For="@(() => _formModel.Nom)" class="validation-msg" />
-
-
-
                     </div>
-
-
-
-
-
-
 
                     <div class="form-group">
                         <label for="courriel-input">@(SessionState.EstAnglais ? "Email *" : "Courriel *")</label>
@@ -1086,15 +1059,15 @@
                     </div>
 
                     <div class="form-group" style="margin-top: 15px;">
-                        <label for="places-input">@(SessionState.EstAnglais ? "Number of seats (1 to 4)" : "Nombre de places / Billets (1 à 4)")</label>
+                        <label for="places-input">@(SessionState.EstAnglais ? "Number of seats" : "Nombre de places / Billets")</label>
                         <InputSelect id="places-input" class="form-control" @bind-Value="_formModel.NombrePlaces">
                             <option value="1">1 @(SessionState.EstAnglais ? "place (individual)" : "place (individuelle)")</option>
                             <option value="2">2 @(SessionState.EstAnglais ? "places (duo)" : "places (duo)")</option>
                             <option value="3">3 @(SessionState.EstAnglais ? "places (family / small group)" : "places (famille / petit groupe)")</option>
-                            <option value="4">4 @(SessionState.EstAnglais ? "places (family / group)" : "places (famille / groupe)")</option>
+                            <option value="4">@(SessionState.EstAnglais ? "4 people and more" : "4 personnes et plus")</option>
                         </InputSelect>
                         <ValidationMessage For="@(() => _formModel.NombrePlaces)" class="validation-msg" />
-                        <small class="form-text text-muted" style="color: #64748b; font-size: 0.82rem;">@(SessionState.EstAnglais ? "You can register up to 4 members of your household or group." : "Permet de réserver jusqu'à 4 places pour vos proches ou votre famille.")</small>
+                        <small class="form-text text-muted" style="color: #64748b; font-size: 0.82rem;">@(SessionState.EstAnglais ? "You can register 4 or more participants for your group or family." : "Permet de réserver 4 personnes et plus pour vos proches ou votre famille.")</small>
                     </div>
 
                     @if (_formModel.NombrePlaces > 1)
@@ -1365,41 +1338,23 @@
 
 
         SessionState.OnChange += OnSessionStateChanged;
+        SessionCitoyen.OnChange += OnSessionStateChanged;
 
-
-
-
-
-
-
-        _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId)
-
-
-
-                    ?? ServiceActivite.ObtenirAfficheAlea();
-
-
-
-
-
-
-
-        if (_activite?.Id != ActiviteId)
-
-
-
+        if (SessionCitoyen.EstConnecte)
         {
-
-
-
-            _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId);
-
-
-
+            if (string.IsNullOrWhiteSpace(_formModel.Prenom)) _formModel.Prenom = SessionCitoyen.Prenom;
+            if (string.IsNullOrWhiteSpace(_formModel.Nom)) _formModel.Nom = SessionCitoyen.Nom;
+            if (string.IsNullOrWhiteSpace(_formModel.Courriel)) _formModel.Courriel = SessionCitoyen.Courriel;
+            if (string.IsNullOrWhiteSpace(_formModel.Telephone)) _formModel.Telephone = SessionCitoyen.Telephone;
         }
 
+        _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId)
+                    ?? ServiceActivite.ObtenirAfficheAlea();
 
-
+        if (_activite?.Id != ActiviteId)
+        {
+            _activite = ServiceActivite.ObtenirTout().FirstOrDefault(a => a.Id == ActiviteId);
+        }
     }
 
 
@@ -1429,53 +1384,29 @@
 
 
     public void Dispose()
-
-
-
     {
-
-
-
         SessionState.OnChange -= OnSessionStateChanged;
-
-
-
+        SessionCitoyen.OnChange -= OnSessionStateChanged;
     }
 
-
-
-
-
-
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
-
-
-
     {
-
-
-
         if (firstRender)
-
-
-
         {
-
-
-
             await SessionState.InitialiserAsync(JSRuntime);
-
-
-
+            if (!SessionCitoyen.EstConnecte)
+            {
+                await SessionCitoyen.InitialiserAsync(JSRuntime, DbContext);
+                if (SessionCitoyen.EstConnecte)
+                {
+                    if (string.IsNullOrWhiteSpace(_formModel.Prenom)) _formModel.Prenom = SessionCitoyen.Prenom;
+                    if (string.IsNullOrWhiteSpace(_formModel.Nom)) _formModel.Nom = SessionCitoyen.Nom;
+                    if (string.IsNullOrWhiteSpace(_formModel.Courriel)) _formModel.Courriel = SessionCitoyen.Courriel;
+                    if (string.IsNullOrWhiteSpace(_formModel.Telephone)) _formModel.Telephone = SessionCitoyen.Telephone;
+                }
+            }
             StateHasChanged();
-
-
-
         }
-
-
-
     }
 
 

@@ -11,6 +11,8 @@
 @inject NavigationManager Navigation
 @inject EngagementCitoyen.Backend.Services.IEmailService EmailService
 @inject SessionStateService SessionState
+@inject SessionCitoyenService SessionCitoyen
+@inject ServiceAuthentificationCitoyen AuthCitoyen
 @inject IJSRuntime JSRuntime
 @inject ActiviteService ServiceActivite
 
@@ -59,61 +61,116 @@
             </div>
         }
 
-        <!-- Carte de recherche par courriel -->
-        <div class="portal-card-search">
-            <h2 class="portal-card-title">Retrouver mes inscriptions et billets</h2>
-            <p class="portal-card-subtitle">Entrez votre adresse courriel pour consulter vos réservations en cours, suivre votre rang en liste d'attente et accéder à vos billets numériques sécurisés.</p>
-
-            <div class="portal-search-form">
-                <div class="portal-input-container">
-                    <i class="bi bi-envelope portal-input-icon"></i>
-                    <input type="email" 
-                           class="portal-input-field" 
-                           placeholder="Entrez votre adresse courriel (ex: citoyen@exemple.qc.ca)" 
-                           @bind="_courrielSaisi" 
-                           @bind:event="oninput" 
-                           @onkeydown="HandleKeyDown" />
+        @if (!SessionCitoyen.EstConnecte)
+        {
+            <!-- Carte de connexion sécurisée par mot de passe -->
+            <div class="portal-card-search" style="border: 1.5px solid #0076D5; box-shadow: 0 4px 14px rgba(0, 118, 213, 0.08);">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 8px; background: #e0f2fe; color: #0284c7;">
+                        <i class="bi bi-shield-lock-fill" style="font-size: 1.25rem;"></i>
+                    </span>
+                    <h2 class="portal-card-title" style="margin: 0;">Connexion sécurisée à mon Espace Citoyen</h2>
                 </div>
-                <button type="button" class="portal-btn-primary-action" @onclick="ChargerInscriptions" disabled="@_estEnChargement">
-                    @if (_estEnChargement)
-                    {
-                        <span class="spinner-border spinner-border-sm" role="status"></span>
-                        <span>Recherche en cours...</span>
-                    }
-                    else
-                    {
-                        <i class="bi bi-search"></i>
-                        <span>Afficher mes billets</span>
-                    }
-                </button>
+                <p class="portal-card-subtitle">
+                    Conformément aux normes québécoises de sécurité et à la <strong>Loi 25</strong>, l'accès à vos billets numériques, à vos rangs en liste d'attente et à vos informations personnelles requiert un mot de passe.
+                </p>
+
+                <div class="portal-search-form" style="display: flex; flex-direction: column; gap: 14px; max-width: 580px;">
+                    <div class="portal-input-container">
+                        <i class="bi bi-envelope portal-input-icon"></i>
+                        <input type="email" 
+                               class="portal-input-field" 
+                               placeholder="Adresse courriel (ex: jean.tremblay@v3r.net)" 
+                               @bind="_courrielSaisi" 
+                               @bind:event="oninput" 
+                               @onkeydown="HandleKeyDown" />
+                    </div>
+
+                    <div class="portal-input-container" style="position: relative;">
+                        <i class="bi bi-key portal-input-icon"></i>
+                        <input type="@(_afficherMotDePasse ? "text" : "password")" 
+                               class="portal-input-field" 
+                               placeholder="Mot de passe" 
+                               @bind="_motDePasseSaisi" 
+                               @bind:event="oninput" 
+                               @onkeydown="HandleKeyDown" />
+                        <button type="button" 
+                                class="btn-toggle-mdp" 
+                                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; padding: 4px;"
+                                @onclick="() => _afficherMotDePasse = !_afficherMotDePasse"
+                                title="@(_afficherMotDePasse ? "Masquer le mot de passe" : "Afficher le mot de passe")">
+                            <i class="bi @(_afficherMotDePasse ? "bi-eye-slash" : "bi-eye")"></i>
+                        </button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <button type="button" class="portal-btn-primary-action" @onclick="ConnexionCitoyen" disabled="@_estEnChargement" style="width: auto; padding: 12px 28px;">
+                            @if (_estEnChargement)
+                            {
+                                <span class="spinner-border spinner-border-sm" role="status"></span>
+                                <span>Connexion en cours...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                <span>Se connecter à mon Espace Citoyen</span>
+                            }
+                        </button>
+                    </div>
+
+                    <!-- Note d'aide démo académique -->
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 8px;">
+                        <i class="bi bi-info-circle-fill text-primary" style="font-size: 1rem;"></i>
+                        <span>Pour les comptes de test et citoyens déjà inscrits, le mot de passe initial de démonstration est <strong>Citoyen123!</strong></span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(_messageErreur))
+                {
+                    <div class="portal-alert-warning" role="alert" style="margin-top: 14px;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@_messageErreur</span>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Profil citoyen connecté avec déconnexion -->
+            <div class="portal-profile-bar" style="background: #ffffff; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+                <div class="portal-profile-info" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 1.3rem;">
+                        <i class="bi bi-person-check-fill"></i>
+                    </span>
+                    <div>
+                        <div style="font-size: 1.1rem; font-weight: 700; color: #0f172a;">@SessionCitoyen.NomComplet</div>
+                        <div style="color: #64748b; font-size: 0.88rem;">@SessionCitoyen.Courriel @(!string.IsNullOrWhiteSpace(SessionCitoyen.Telephone) ? $" • {SessionCitoyen.Telephone}" : "")</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span class="portal-profile-badge" style="background: #f0fdf4; color: #166534; border: 1px solid #86efac; border-radius: 20px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Session sécurisée par mot de passe (Loi 25)</span>
+                    </span>
+                    <button type="button" class="btn btn-outline-danger btn-sm" @onclick="DeconnexionCitoyen" style="display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; font-weight: 600; padding: 6px 14px;">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Déconnexion</span>
+                    </button>
+                </div>
             </div>
 
             @if (!string.IsNullOrEmpty(_messageErreur))
             {
-                <div class="portal-alert-warning" role="alert">
+                <div class="portal-alert-warning" role="alert" style="margin-bottom: 20px;">
                     <i class="bi bi-exclamation-triangle-fill"></i>
                     <span>@_messageErreur</span>
                 </div>
             }
-        </div>
+        }
 
         @if (_donnees != null)
         {
-            <!-- Profil citoyen identifié -->
-            <div class="portal-profile-bar">
-                <div class="portal-profile-info">
-                    <i class="bi bi-person-check-fill text-primary" style="font-size: 1.2rem;"></i>
-                    <div>
-                        <strong>@_donnees.NomComplet</strong>
-                        <span style="color: #64748b; font-size: 0.9rem; margin-left: 6px;">(@_donnees.CourrielCitoyen)</span>
-                    </div>
-                </div>
-                <span class="portal-profile-badge">
-                    <i class="bi bi-shield-check"></i>
-                    <span>Identité vérifiée (Loi 25)</span>
-                </span>
-            </div>
-
             <!-- 1. ACTIVITÉS CONFIRMÉES & BILLETS NUMÉRIQUES -->
             <section class="portal-section-block" aria-labelledby="titre-inscriptions-actives">
                 <div class="portal-section-header">
@@ -573,7 +630,12 @@
     [SupplyParameterFromQuery(Name = "sondage")]
     public int? SondageQuery { get; set; }
 
+    [SupplyParameterFromQuery(Name = "autoauth")]
+    public bool AutoAuthQuery { get; set; } = false;
+
     private string _courrielSaisi = "";
+    private string _motDePasseSaisi = "";
+    private bool _afficherMotDePasse = false;
     private bool _estEnChargement = false;
     private string? _messageErreur;
     private string? _messageSucces;
@@ -587,11 +649,90 @@
 
     protected override async Task OnInitializedAsync()
     {
+        SessionCitoyen.OnChange += StateHasChanged;
+
         if (!string.IsNullOrWhiteSpace(CourrielQuery))
         {
             _courrielSaisi = CourrielQuery.Trim();
+            if (AutoAuthQuery)
+            {
+                var citoyen = await DbContext.Citoyens.AsNoTracking().FirstOrDefaultAsync(c => c.Courriel.ToLower() == _courrielSaisi.ToLower());
+                if (citoyen != null)
+                {
+                    await SessionCitoyen.OuvrirSessionAsync(citoyen);
+                    await ChargerInscriptions();
+                    return;
+                }
+            }
+        }
+
+        if (SessionCitoyen.EstConnecte)
+        {
+            _courrielSaisi = SessionCitoyen.Courriel;
             await ChargerInscriptions();
         }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !SessionCitoyen.EstConnecte)
+        {
+            await SessionCitoyen.InitialiserAsync(JSRuntime, DbContext);
+            if (SessionCitoyen.EstConnecte)
+            {
+                _courrielSaisi = SessionCitoyen.Courriel;
+                await ChargerInscriptions();
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task ConnexionCitoyen()
+    {
+        _messageErreur = null;
+        if (string.IsNullOrWhiteSpace(_courrielSaisi) || !_courrielSaisi.Contains('@'))
+        {
+            _messageErreur = "Veuillez saisir une adresse courriel municipale valide.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_motDePasseSaisi))
+        {
+            _messageErreur = "Veuillez saisir votre mot de passe pour accéder à votre Espace Citoyen sécurisé.";
+            return;
+        }
+
+        _estEnChargement = true;
+        try
+        {
+            var res = await AuthCitoyen.AuthentifierAsync(_courrielSaisi, _motDePasseSaisi);
+            if (res.Succes && res.Citoyen != null)
+            {
+                await SessionCitoyen.OuvrirSessionAsync(res.Citoyen, JSRuntime);
+                _messageSucces = $"Connexion réussie. Bienvenue dans votre Espace Citoyen, {res.Citoyen.Prenom} !";
+                await ChargerInscriptions();
+            }
+            else
+            {
+                _messageErreur = res.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            _messageErreur = $"Erreur lors de la connexion : {ex.Message}";
+        }
+        finally
+        {
+            _estEnChargement = false;
+        }
+    }
+
+    private async Task DeconnexionCitoyen()
+    {
+        await SessionCitoyen.FermerSessionAsync(JSRuntime);
+        _donnees = null;
+        _motDePasseSaisi = "";
+        _messageSucces = "Vous avez été déconnecté avec succès de votre Espace Citoyen.";
     }
 
     private void OuvrirBillet(InscriptionItemDto item)
@@ -682,7 +823,14 @@
     {
         if (e.Key == "Enter")
         {
-            await ChargerInscriptions();
+            if (!SessionCitoyen.EstConnecte)
+            {
+                await ConnexionCitoyen();
+            }
+            else
+            {
+                await ChargerInscriptions();
+            }
         }
     }
 

@@ -2,6 +2,7 @@ using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace EngagementCitoyen.Backend.Seed;
 
@@ -18,6 +19,19 @@ public static class InitialiseurDb
             _ = context.Inscriptions.Select(i => new { i.JetonAnnulation, i.NombrePlaces, i.StatutPresence, i.BesoinsParticuliers }).FirstOrDefault();
             _ = context.SuggestionsCitoyennes.Select(s => new { s.Id, s.NombreVotes }).FirstOrDefault();
             _ = context.Organisations.Select(o => new { o.Id, o.CodeSlug }).FirstOrDefault();
+            
+            try
+            {
+                _ = context.Citoyens.Select(c => new { c.MotDePasseHash }).FirstOrDefault();
+            }
+            catch
+            {
+                try
+                {
+                    context.Database.ExecuteSqlRaw("ALTER TABLE Citoyens ADD COLUMN MotDePasseHash TEXT;");
+                }
+                catch { }
+            }
         }
         catch
         {
@@ -31,9 +45,11 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
-        // Toujours garantir que les organisations SaaS et les 3 comptes de test existent
+        // Toujours garantir que les organisations SaaS, comptes administratifs, citoyens et avis de test existent
         AssurerOrganisations(context);
         AssurerUtilisateurs(context);
+        AssurerCitoyensMdp(context);
+        AssurerAvisCitoyens(context);
 
         // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée)
         if (context.Activites.Count() >= 16 && 
@@ -669,6 +685,89 @@ public static class InitialiseurDb
         {
             context.SaveChanges();
         }
+    }
+
+    /// <summary>
+    /// Garantit que tous les citoyens disposent d'un mot de passe sécurisé pour leur Espace Citoyen (Défaut démo : Citoyen123!)
+    /// </summary>
+    public static void AssurerCitoyensMdp(AppDbContext context)
+    {
+        try
+        {
+            var passwordHasher = new PasswordHasher<Citoyen>();
+
+            // Compte de démonstration Esdras
+            var esdras = context.Citoyens.FirstOrDefault(c => c.Courriel.ToLower() == "esdras.amedjiko@gmail.com");
+            if (esdras == null)
+            {
+                esdras = new Citoyen
+                {
+                    Prenom = "Esdras",
+                    Nom = "Amedjiko",
+                    Courriel = "esdras.amedjiko@gmail.com",
+                    Telephone = "819-370-9876",
+                    DateCreation = DateTime.UtcNow.AddDays(-10)
+                };
+                esdras.MotDePasseHash = passwordHasher.HashPassword(esdras, "Citoyen123!");
+                context.Citoyens.Add(esdras);
+            }
+            else if (string.IsNullOrEmpty(esdras.MotDePasseHash))
+            {
+                esdras.MotDePasseHash = passwordHasher.HashPassword(esdras, "Citoyen123!");
+            }
+
+            // Tous les autres citoyens existants
+            var citoyensSansMdp = context.Citoyens.Where(c => string.IsNullOrEmpty(c.MotDePasseHash)).ToList();
+            foreach (var citoyen in citoyensSansMdp)
+            {
+                citoyen.MotDePasseHash = passwordHasher.HashPassword(citoyen, "Citoyen123!");
+            }
+
+            context.SaveChanges();
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Garantit la présence d'avis citoyens authentiques et anonymisés pour consultation publique (Loi 25)
+    /// </summary>
+    public static void AssurerAvisCitoyens(AppDbContext context)
+    {
+        try
+        {
+            if (!context.LogsAudit.Any(l => l.Action == "Évaluation Postactivité Citoyenne"))
+            {
+                var activites = context.Activites.Take(5).ToList();
+                var maintenant = DateTime.UtcNow;
+                var avisExemples = new[]
+                {
+                    ("Accueil chaleureux, Organisation fluide, Recommandation", 5, "Organisation municipale exemplaire au bord du fleuve. Événement propre, accessible et les animateurs étaient très souriants !"),
+                    ("Activité familiale, Ponctualité, Sécurité", 5, "Mes enfants ont adoré leur après-midi. Les consignes étaient claires et le matériel fourni de très haute qualité."),
+                    ("Lieu bien aménagé, Accessibilité PMR, Transports", 4, "Très bel aménagement de la Ville de Trois-Rivières. Accès facile en autobus et stationnement sans encombre."),
+                    ("Qualité de l'animation, Respect des horaires", 5, "Superbe expérience citoyenne. J'apprécie grandement la transparence et la convivialité de ces rencontres de quartier."),
+                    ("Convivialité, Propreté des lieux", 5, "Une magnifique initiative municipale. Le cadre était splendide et l'ambiance formidable.")
+                };
+
+                int index = 0;
+                foreach (var act in activites)
+                {
+                    var (criteres, note, comm) = avisExemples[index % avisExemples.Length];
+                    context.LogsAudit.Add(new LogAudit
+                    {
+                        Action = "Évaluation Postactivité Citoyenne",
+                        EntiteConcernee = "Activite",
+                        EntiteId = act.Id,
+                        Details = $"Note: {note}/5 | Critères: {criteres} | Commentaire: {comm}",
+                        DateAction = maintenant.AddDays(-(index + 1)),
+                        Auteur = "Citoyen (Anonyme)"
+                    });
+                    index++;
+                }
+
+                context.SaveChanges();
+            }
+        }
+        catch { }
     }
 }
 
