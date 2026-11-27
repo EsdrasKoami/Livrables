@@ -563,31 +563,32 @@
                     }
 
                     <!-- SECTION AVIS ET ÉVALUATIONS CITOYENNES ANONYMISÉES (LOI 25) -->
-                    <section class="avis-citoyens-section" style="margin-top: 28px; background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: #fef9c3; color: #854d0e;">
-                                    <i class="bi bi-star-fill" style="font-size: 1.15rem;"></i>
+                    <section class="avis-citoyens-section" aria-label="Avis des citoyens">
+                        <div class="home-avis-header-wrap">
+                            <div class="home-avis-header-left">
+                                <span class="home-avis-icon-badge">
+                                    <i class="bi bi-chat-quote-fill" style="font-size: 1.35rem;"></i>
                                 </span>
-                                <div>
-                                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">
-                                        @(SessionState.EstAnglais ? "Citizen Reviews and Feedback" : "Avis et retours d'expérience citoyens")
-                                    </h3>
-                                    <span style="font-size: 0.8rem; color: #64748b;">
-                                        @(SessionState.EstAnglais ? "Strictly anonymous in accordance with Quebec Law 25" : "Strictement anonymisés conformément à la Loi 25 québécoise")
+                                <div class="home-avis-title-group">
+                                    <h3>@(SessionState.EstAnglais ? "Citizen Reviews & Feedback" : "Avis et retours d'expérience citoyens")</h3>
+                                    <span class="home-avis-subtitle">
+                                        <i class="bi bi-patch-check-fill text-success me-1"></i>
+                                        @(SessionState.EstAnglais ? "Feedback verified on-site, strictly anonymized pursuant to Law 25" : "Avis authentiques recueillis sur place et strictement anonymisés conformément à la Loi 25")
                                     </span>
                                 </div>
                             </div>
-                            <span class="badge" style="background: #f0fdf4; color: #166534; border: 1px solid #86efac; font-size: 0.82rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
-                                <i class="bi bi-shield-lock-fill"></i>
-                                <span>@(SessionState.EstAnglais ? "Verified & Anonymous (Law 25)" : "Vérifié & Anonymisé (Loi 25)")</span>
-                            </span>
+                            <div class="home-avis-header-badges">
+                                <span class="v3r-loi25-certif-badge">
+                                    <i class="bi bi-shield-check"></i>
+                                    <span>@(SessionState.EstAnglais ? "100% Anonymous (Law 25)" : "100% Anonyme (Loi 25)")</span>
+                                </span>
+                            </div>
                         </div>
 
                         @if (_avisPublics == null || !_avisPublics.Any())
                         {
-                            <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 18px; text-align: center; color: #64748b; font-size: 0.9rem;">
-                                <i class="bi bi-chat-heart d-block mb-1 fs-4 text-muted"></i>
+                            <div style="background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 24px; text-align: center; color: #64748b;">
+                                <i class="bi bi-chat-heart d-block mb-2 fs-3 text-muted"></i>
                                 @(SessionState.EstAnglais 
                                     ? "No reviews published yet for this activity. Be the first to share your experience after attending!" 
                                     : "Aucun avis publié pour le moment pour cette activité. Soyez le premier à partager votre expérience après y avoir assisté !")
@@ -595,45 +596,65 @@
                         }
                         else
                         {
-                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="home-avis-grid">
                                 @foreach (var avis in _avisPublics)
                                 {
-                                    <div class="avis-card-item" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
-                                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-                                            <div style="display: flex; align-items: center; gap: 8px;">
-                                                <span style="color: #eab308; display: inline-flex; gap: 2px;">
-                                                    @for (int s = 1; s <= 5; s++)
-                                                    {
-                                                        <i class="bi @(s <= avis.Note ? "bi-star-fill" : "bi-star")" style="font-size: 0.95rem;"></i>
-                                                    }
+                                    <article class="v3r-avis-card">
+                                        <div>
+                                            <div class="v3r-avis-card-top">
+                                                <div class="v3r-avis-stars-wrap">
+                                                    <div class="v3r-avis-stars" aria-label="@avis.Note étoiles sur 5">
+                                                        @for (int s = 1; s <= 5; s++)
+                                                        {
+                                                            <i class="bi @(s <= avis.Note ? "bi-star-fill" : "bi-star")"></i>
+                                                        }
+                                                    </div>
+                                                    <span class="v3r-avis-rating-pill">@avis.Note.0 / 5</span>
+                                                </div>
+                                                <span class="v3r-avis-date">
+                                                    <i class="bi bi-calendar3"></i>
+                                                    @avis.DateAction.ToString("d MMMM yyyy")
                                                 </span>
-                                                <strong style="color: #0f172a; font-size: 0.9rem;">@avis.Note/5</strong>
                                             </div>
-                                            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #64748b;">
-                                                <span style="display: inline-flex; align-items: center; gap: 4px; background: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
-                                                    <i class="bi bi-person-fill-lock"></i>
-                                                    @avis.AuteurAnonyme
-                                                </span>
-                                                <span>@avis.DateAction.ToString("d MMMM yyyy")</span>
+
+                                            @if (!string.IsNullOrWhiteSpace(avis.Criteres))
+                                            {
+                                                <div class="v3r-avis-criteres-list">
+                                                    @foreach (var cr in avis.Criteres.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                                    {
+                                                        <span class="v3r-avis-critere-tag">
+                                                            <i class="bi bi-check2"></i>
+                                                            <span>@cr</span>
+                                                        </span>
+                                                    }
+                                                </div>
+                                            }
+
+                                            <div class="v3r-avis-quote-box">
+                                                <p class="v3r-avis-quote-text">« @avis.Commentaire »</p>
                                             </div>
                                         </div>
 
-                                        @if (!string.IsNullOrWhiteSpace(avis.Criteres))
-                                        {
-                                            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
-                                                @foreach (var cr in avis.Criteres.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                                                {
-                                                    <span style="background: #e0f2fe; color: #0369a1; border-radius: 12px; font-size: 0.78rem; padding: 2px 8px; font-weight: 500;">
-                                                        <i class="bi bi-check2 me-1"></i>@cr
-                                                    </span>
-                                                }
+                                        <footer class="v3r-avis-card-footer">
+                                            <div class="v3r-avis-author-box">
+                                                <div class="v3r-avis-avatar" aria-hidden="true">
+                                                    <i class="bi bi-person-fill"></i>
+                                                </div>
+                                                <div class="v3r-avis-author-meta">
+                                                    <div class="v3r-avis-author-name-row">
+                                                        <span class="v3r-avis-author-label">Citoyen vérifié</span>
+                                                        <span class="v3r-avis-loi25-pill">
+                                                            <i class="bi bi-shield-lock-fill"></i> Anonyme
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        }
-
-                                        <p style="margin: 0; color: #334155; font-size: 0.88rem; line-height: 1.5; font-style: italic;">
-                                            « @avis.Commentaire »
-                                        </p>
-                                    </div>
+                                            <span class="v3r-avis-badge-presence">
+                                                <i class="bi bi-patch-check-fill"></i>
+                                                <span>Présence validée</span>
+                                            </span>
+                                        </footer>
+                                    </article>
                                 }
                             </div>
                         }

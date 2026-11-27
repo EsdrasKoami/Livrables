@@ -14385,3 +14385,468 @@ html[data-text-size="extra-grand"],
 .dark-theme .admin-back-link {
     color: #78C6E0 !important;
 }
+
+/* ==========================================================================
+   SECTION & CARDS D'AVIS CITOYENS ANONYMISÉS (LOI 25)
+   Design institutionnel moderne, responsive et accessible (WCAG 2.1 AA)
+   ========================================================================== */
+
+.home-avis-section,
+.avis-citoyens-section {
+    margin-top: 40px;
+    margin-bottom: 36px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 28px 32px;
+    box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.05);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.home-avis-header-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.home-avis-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.home-avis-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #b45309;
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.15);
+    flex-shrink: 0;
+}
+
+.home-avis-title-group h2,
+.home-avis-title-group h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.home-avis-subtitle {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.home-avis-header-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.v3r-score-global-badge {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.v3r-loi25-certif-badge {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #86efac;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.1);
+}
+
+/* Grille fluide adaptative */
+.home-avis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 22px;
+}
+
+/* CARTE INDIVIDUELLE D'AVIS */
+.v3r-avis-card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+}
+
+.v3r-avis-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0076D5 0%, #68B545 100%);
+    opacity: 0.95;
+}
+
+.v3r-avis-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.1);
+    border-color: #93c5fd;
+}
+
+/* En-tête de la carte (Étoiles + Score + Date) */
+.v3r-avis-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.v3r-avis-stars-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.v3r-avis-stars {
+    color: #f59e0b;
+    display: inline-flex;
+    gap: 3px;
+    font-size: 1rem;
+}
+
+.v3r-avis-rating-pill {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.4;
+}
+
+.v3r-avis-date {
+    font-size: 0.8rem;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+}
+
+/* Titre de l'activité */
+.v3r-avis-activite-titre {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0076D5;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.v3r-avis-activite-titre i {
+    color: #68B545;
+    font-size: 1rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Badges de critères */
+.v3r-avis-criteres-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.v3r-avis-critere-tag {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.v3r-avis-critere-tag i {
+    color: #0284c7;
+    font-size: 0.8rem;
+}
+
+/* Citation / Témoignage */
+.v3r-avis-quote-box {
+    background: #f8fafc;
+    border-left: 3.5px solid #0076D5;
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    margin: 0 0 16px 0;
+    position: relative;
+}
+
+.v3r-avis-quote-text {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.55;
+    font-style: italic;
+    word-break: break-word;
+}
+
+/* Footer structuré anti-collision */
+.v3r-avis-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.v3r-avis-author-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.v3r-avis-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0076D5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.v3r-avis-author-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.v3r-avis-author-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.v3r-avis-author-label {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+.v3r-avis-loi25-pill {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.v3r-avis-badge-presence {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 3px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* THÈME SOMBRE */
+.dark-theme .home-avis-section,
+.dark-theme .avis-citoyens-section {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+}
+
+.dark-theme .home-avis-header-wrap {
+    border-bottom-color: #334155 !important;
+}
+
+.dark-theme .home-avis-title-group h2,
+.dark-theme .home-avis-title-group h3 {
+    color: #f8fafc !important;
+}
+
+.dark-theme .home-avis-subtitle {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .v3r-score-global-badge {
+    background: #451a03 !important;
+    color: #fde68a !important;
+    border-color: #78350f !important;
+}
+
+.dark-theme .v3r-loi25-certif-badge {
+    background: #064e3b !important;
+    color: #a7f3d0 !important;
+    border-color: #059669 !important;
+}
+
+.dark-theme .v3r-avis-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark-theme .v3r-avis-card:hover {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark-theme .v3r-avis-activite-titre {
+    color: #38bdf8 !important;
+}
+
+.dark-theme .v3r-avis-quote-box {
+    background: #1e293b !important;
+    border-left-color: #38bdf8 !important;
+}
+
+.dark-theme .v3r-avis-quote-text {
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .v3r-avis-card-footer {
+    border-top-color: #334155 !important;
+}
+
+.dark-theme .v3r-avis-author-label {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .v3r-avis-avatar {
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+    color: #ffffff !important;
+    border-color: #1e293b !important;
+}
+
+.dark-theme .v3r-avis-loi25-pill {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #94a3b8 !important;
+}
+
+.dark-theme .v3r-avis-critere-tag {
+    background: #032a4a !important;
+    border-color: #075985 !important;
+    color: #7dd3fc !important;
+}
+
+.dark-theme .v3r-avis-badge-presence {
+    background: #064e3b !important;
+    border-color: #059669 !important;
+    color: #a7f3d0 !important;
+}
+
+/* THÈME CONTRASTE ÉLEVÉ (WCAG AAA) */
+.high-contrast-theme .home-avis-section,
+.high-contrast-theme .avis-citoyens-section {
+    background: #000000 !important;
+    border: 3px solid #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-card {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-activite-titre {
+    color: #ffcc00 !important;
+}
+
+.high-contrast-theme .v3r-avis-quote-box {
+    background: #000000 !important;
+    border: 2px solid #ffffff !important;
+    border-left: 5px solid #ffcc00 !important;
+}
+
+.high-contrast-theme .v3r-avis-quote-text {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-author-label {
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-loi25-pill {
+    background: #000000 !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-critere-tag {
+    background: #000000 !important;
+    border: 1.5px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.high-contrast-theme .v3r-avis-badge-presence {
+    background: #000000 !important;
+    border: 1.5px solid #ffcc00 !important;
+    color: #ffcc00 !important;
+}
