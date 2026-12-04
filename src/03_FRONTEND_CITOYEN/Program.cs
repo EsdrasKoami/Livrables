@@ -7,6 +7,10 @@ using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Seed;
 using EngagementCitoyen.Backend.BackgroundJobs;
 using EngagementCitoyen.Web.Admin.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.Security.Claims;
 
 using EngagementCitoyen.Frontend.Services;
 using Microsoft.AspNetCore.Components;
@@ -16,6 +20,48 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "V3R.Admin.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+
+        options.LoginPath = "/admin/connexion";
+        options.AccessDeniedPath = "/admin/connexion";
+
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    // Consultation administrative.
+    options.AddPolicy("ConsultationAdmin", policy =>
+        policy.RequireRole(
+            "Admin",
+            "Gestionnaire",
+            "Moderateur",
+            "ResponsableActivite"));
+
+    // Gestion des activités.
+    options.AddPolicy("GestionActivites", policy =>
+        policy.RequireRole("Admin", "Gestionnaire"));
+
+    // Administration complète.
+    options.AddPolicy("AdministrationComplete", policy =>
+        policy.RequireRole("Admin"));
+});
+
+builder.Services.AddCascadingAuthenticationState();
+
 
 // Étape 2 : Configuration du CORS pour autoriser les clients Blazor et externes
 builder.Services.AddCors(options =>
@@ -111,10 +157,64 @@ app.UseHttpsRedirection();
 app.UseCors("AllowBlazorClient");
 
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseAntiforgery();
+
+
+app.MapPost("/admin/auth/connexion",
+    async (
+        HttpContext httpContext,
+        ServiceAuthentificationAdmin authentification,
+        RequeteConnexionAdmin requete) =>
+    {
+        var resultat = await authentification.AuthentifierAsync(
+            requete.Courriel,
+            requete.MotDePasse);
+
+        if (!resultat.Valide)
+        {
+            return Results.Unauthorized();
+        }
+
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, resultat.Identifiant),
+            new Claim(ClaimTypes.Name, resultat.Identifiant),
+            new Claim(ClaimTypes.Role, resultat.Role)
+        };
+
+        var identity = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var utilisateur = new ClaimsPrincipal(identity);
+
+        await httpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            utilisateur,
+            new AuthenticationProperties
+            {
+                IsPersistent = false
+            });
+
+        return Results.Ok(new
+        {
+            Courriel = resultat.Identifiant,
+            Role = resultat.Role
+        });
+    })
+    .AllowAnonymous();
+
 
 app.MapControllers();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+public record RequeteConnexionAdmin(
+    string Courriel,
+    string MotDePasse);
