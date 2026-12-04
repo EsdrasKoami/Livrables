@@ -1,3 +1,5 @@
+using System.Security.Claims;
+
 namespace EngagementCitoyen.Web.Admin.Services;
 
 public class SessionAdminService
@@ -27,27 +29,38 @@ public class SessionAdminService
         _ => "Gestionnaire"
     };
 
-    public void OuvrirSession(string courriel, string? role = null)
+
+    public void ChargerDepuisIdentite(ClaimsPrincipal utilisateur)
     {
-        EstConnecte = true;
-        Courriel = courriel;
-        if (!string.IsNullOrWhiteSpace(role))
-        {
-            Role = role;
-        }
-        else if (courriel.Contains("admin", StringComparison.OrdinalIgnoreCase))
-        {
-            Role = "Admin";
-        }
-        else if (courriel.Contains("moderateur", StringComparison.OrdinalIgnoreCase))
-        {
-            Role = "Moderateur";
-        }
+        FermerSession();
+
+        if (utilisateur.Identity?.IsAuthenticated != true)
+            return;
+
+        var courriel = utilisateur
+            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrWhiteSpace(courriel))
+            return;
+
+        string role;
+
+        if (utilisateur.IsInRole("Admin"))
+            role = "Admin";
+        else if (utilisateur.IsInRole("Gestionnaire"))
+            role = "Gestionnaire";
+        else if (utilisateur.IsInRole("Moderateur"))
+            role = "Moderateur";
+        else if (utilisateur.IsInRole("ResponsableActivite"))
+            role = "ResponsableActivite";
         else
-        {
-            Role = "Gestionnaire";
-        }
+            return;
+
+        Courriel = courriel;
+        Role = role;
+        EstConnecte = true;
     }
+
 
     public void FermerSession()
     {

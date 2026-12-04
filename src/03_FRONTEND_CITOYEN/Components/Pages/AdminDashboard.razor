@@ -8,7 +8,9 @@
 @using EngagementCitoyen.Backend.Services
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components.Authorization
 
+@inject AuthenticationStateProvider AuthStateProvider
 @inject SessionAdminService SessionAdminService
 @inject ServiceAdminActivites ServiceAdminActivites
 @inject ServiceParametresFonctionnalites ParametresService
@@ -887,20 +889,26 @@ else
     }
 
     // Chargement des statistiques
+
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        SessionAdminService.ChargerDepuisIdentite(authState.User);
+
         await ParametresService.ChargerEtatAsync();
 
         if (SessionAdminService.EstConnecte)
         {
             activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
             await ChargerStatistiquesAvanceesAsync();
+
             if (ongletActif == "scanner")
             {
                 await RechercherBilletsGuichetAsync();
             }
         }
     }
+
 
     private async Task ChangerOnglet(string onglet)
     {
@@ -1027,52 +1035,35 @@ else
         catch { }
     }
 
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             try
             {
-                var savedTheme = await JS.InvokeAsync<string?>("sessionStateStorage.get", "v3r_mode_sombre");
+                var savedTheme = await JS.InvokeAsync<string?>(
+                    "sessionStateStorage.get",
+                    "v3r_mode_sombre");
+
                 if (savedTheme == "true")
                 {
                     _estModeSombre = true;
                     StateHasChanged();
                 }
             }
-            catch { }
-        }
-
-        if (firstRender && !SessionAdminService.EstConnecte != true)
-        {
-            try
-            {
-                var saved = await JS.InvokeAsync<string?>(
-                    "sessionStorage.getItem",
-                    "v3r_admin_session");
-
-                if (!string.IsNullOrEmpty(saved))
-                {
-                    SessionAdminService.OuvrirSession(saved);
-
-                    activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
-                    await ChargerStatistiquesAvanceesAsync();
-                    if (ongletActif == "scanner")
-                    {
-                        await RechercherBilletsGuichetAsync();
-                    }
-
-                    StateHasChanged();
-                    return;
-                }
-            }
             catch
             {
             }
+        }
 
-            Navigation.NavigateTo("/admin/connexion");
+        if (firstRender && !SessionAdminService.EstConnecte)
+        {
+            Navigation.NavigateTo("/admin/connexion", forceLoad: true);
+            return;
         }
     }
+
 
     // Déconnexion du gestionnaire
     private async Task SeDeconnecter()

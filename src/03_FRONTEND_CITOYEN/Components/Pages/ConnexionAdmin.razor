@@ -4,8 +4,6 @@
 @using EngagementCitoyen.Web.Admin.Services
 @using EngagementCitoyen.Backend.Services
 
-@inject ServiceAuthentificationAdmin ServiceAuthentificationAdmin
-@inject SessionAdminService SessionAdminService
 @inject ServiceParametresFonctionnalites ParametresService
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
@@ -164,6 +162,7 @@
         };
     }
 
+
     private async Task SeConnecter()
     {
         try
@@ -171,37 +170,32 @@
             _chargement = true;
             message = string.Empty;
 
-            var auth = await ServiceAuthentificationAdmin.AuthentifierAsync(
+            bool succes = await JSRuntime.InvokeAsync<bool>(
+                "v3rConnexionAdmin",
                 connexion.Courriel,
                 connexion.MotDePasse);
 
-            if (auth.Valide)
+            if (succes)
             {
-                SessionAdminService.OuvrirSession(auth.Identifiant, auth.Role);
-
-                try
-                {
-                    await JSRuntime.InvokeVoidAsync("sessionStorage.setItem", "v3r_admin_session", auth.Identifiant);
-                    await JSRuntime.InvokeVoidAsync("sessionStorage.setItem", "v3r_admin_role", auth.Role);
-                }
-                catch { }
-
-                Navigation.NavigateTo("/admin");
+                // Recharge Blazor pour récupérer l'identité du cookie.
+                Navigation.NavigateTo("/admin", forceLoad: true);
             }
             else
             {
-                message = "Courriel ou mot de passe invalide. Utilisez les boutons de test ci-dessus.";
+                message = "Courriel ou mot de passe invalide.";
             }
         }
         catch (Exception ex)
         {
-            message = $"Erreur lors de la connexion : {ex.Message}";
+            Console.Error.WriteLine($"Connexion administrative : {ex}");
+            message = "Une erreur est survenue pendant la connexion.";
         }
         finally
         {
             _chargement = false;
         }
     }
+
 
     public class ConnexionModel
     {

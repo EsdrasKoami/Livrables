@@ -7,7 +7,9 @@
 @using EngagementCitoyen.Backend.Services
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components.Authorization
 
+@inject AuthenticationStateProvider AuthStateProvider
 @inject SessionAdminService SessionAdminService
 @inject ServiceParametresFonctionnalites ParametresService
 @inject AppDbContext DbContext
@@ -268,8 +270,12 @@ else
             || p.Description.Contains(_recherche.Trim(), StringComparison.OrdinalIgnoreCase)
             || p.Cle.Contains(_recherche.Trim(), StringComparison.OrdinalIgnoreCase));
 
+
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        SessionAdminService.ChargerDepuisIdentite(authState.User);
+
         if (DarkParam == true)
         {
             _estModeSombre = true;
@@ -284,6 +290,7 @@ else
             _chargement = false;
         }
     }
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -301,22 +308,10 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte != true)
+        if (firstRender && !SessionAdminService.EstConnecte)
         {
-            try
-            {
-                var saved = await JS.InvokeAsync<string?>("sessionStorage.getItem", "v3r_admin_session");
-                if (!string.IsNullOrEmpty(saved))
-                {
-                    SessionAdminService.OuvrirSession(saved);
-                    await ChargerDonneesAsync();
-                    StateHasChanged();
-                    return;
-                }
-            }
-            catch { }
-
-            Navigation.NavigateTo("/admin/connexion");
+            Navigation.NavigateTo("/admin/connexion", forceLoad: true);
+            return;
         }
     }
 

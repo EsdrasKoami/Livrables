@@ -8,7 +8,9 @@
 @using EngagementCitoyen.Backend.Services
 @using Microsoft.JSInterop
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Authorization
 
+@inject AuthenticationStateProvider AuthStateProvider
 @inject SessionAdminService SessionAdminService
 @inject ServiceAdminActivites ServiceAdminActivites
 @inject ServiceParametresFonctionnalites ParametresService
@@ -799,8 +801,12 @@ else
     private bool chargementParticipants = false;
     private string? erreurParticipants;
 
+
     protected override async Task OnInitializedAsync()
     {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        SessionAdminService.ChargerDepuisIdentite(authState.User);
+
         await ParametresService.ChargerEtatAsync();
 
         if (DarkParam == true)
@@ -810,9 +816,11 @@ else
 
         if (SessionAdminService.EstConnecte)
         {
-            activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
+            activites = await ServiceAdminActivites
+                .ObtenirToutesLesActivitesAsync();
         }
     }
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -835,12 +843,9 @@ else
         {
             try
             {
-                var saved = await JS.InvokeAsync<string?>("sessionStorage.getItem", "v3r_admin_session");
-                if (!string.IsNullOrEmpty(saved))
+                if (firstRender && !SessionAdminService.EstConnecte)
                 {
-                    SessionAdminService.OuvrirSession(saved);
-                    activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
-                    StateHasChanged();
+                    Navigation.NavigateTo("/admin/connexion", forceLoad: true);
                     return;
                 }
             }
