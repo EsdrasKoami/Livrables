@@ -23,7 +23,9 @@ public class ParametresFonctionnalitesTests
 
         var liste = await service.ObtenirTousAsync();
 
+        Assert.Equal(31, liste.Count);
         Assert.Equal(ServiceParametresFonctionnalites.ObtenirCatalogueParDefaut().Count, liste.Count);
+        Assert.Equal(liste.Count, liste.Select(x => x.Cle).Distinct().Count());
         Assert.All(liste, item => Assert.True(item.EstActive));
     }
 
@@ -65,13 +67,15 @@ public class ParametresFonctionnalitesTests
     {
         using var context = CreerContexte(Guid.NewGuid().ToString());
         var service = new ServiceParametresFonctionnalites(context);
-        await service.ObtenirTousAsync();
+        var catalogue = await service.ObtenirTousAsync();
+        var attendu = catalogue.Count(c => c.Categorie == "Espace Citoyen");
 
         var nbModifies = await service.DefinirEtatGlobalAsync(false, "Espace Citoyen", "gestionnaire@v3r.net");
 
-        Assert.Equal(2, nbModifies);
+        Assert.Equal(attendu, nbModifies);
         Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.EspaceCitoyen));
         Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.SondagesEvaluations));
+        Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.RappelCourrielCitoyen));
         Assert.True(service.EstActive(ServiceParametresFonctionnalites.Cles.CarteInteractive));
     }
 
@@ -104,5 +108,24 @@ public class ParametresFonctionnalitesTests
         var res = await service.BasculerAsync("CleInexistante", false, "admin@v3r.net");
 
         Assert.False(res.Succes);
+    }
+
+    [Fact]
+    public async Task DefinirEtatGlobalAsync_AdministrationEtAjoutsProf_DesactiveUniquementAdmin()
+    {
+        using var context = CreerContexte(Guid.NewGuid().ToString());
+        var service = new ServiceParametresFonctionnalites(context);
+        var catalogue = await service.ObtenirTousAsync();
+        var nbAdmin = catalogue.Count(c => c.Categorie == "Administration");
+
+        var nbModifies = await service.DefinirEtatGlobalAsync(false, "Administration", "admin@v3r.net");
+
+        Assert.Equal(nbAdmin, nbModifies);
+        Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.TableauDeBordKpiAdmin));
+        Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.PointagePresenceTerrain));
+        Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.RecurrenceEtRessourcesAdmin));
+        Assert.False(service.EstActive(ServiceParametresFonctionnalites.Cles.ModeSombreAdmin));
+        Assert.True(service.EstActive(ServiceParametresFonctionnalites.Cles.InfosRassemblementAcces));
+        Assert.True(service.EstActive(ServiceParametresFonctionnalites.Cles.ActivitesSimilaires));
     }
 }

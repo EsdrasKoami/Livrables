@@ -36,6 +36,17 @@ public class ServiceParametresFonctionnalites
 
         public const string GuichetScannerAdmin = "GuichetScannerAdmin";
         public const string ExportCsvParticipants = "ExportCsvParticipants";
+        public const string TableauDeBordKpiAdmin = "TableauDeBordKpiAdmin";
+        public const string PointagePresenceTerrain = "PointagePresenceTerrain";
+        public const string SuiviListesAttenteAdmin = "SuiviListesAttenteAdmin";
+        public const string RecurrenceEtRessourcesAdmin = "RecurrenceEtRessourcesAdmin";
+        public const string AnnulationDouceAuditAdmin = "AnnulationDouceAuditAdmin";
+        public const string ModeSombreAdmin = "ModeSombreAdmin";
+        public const string ComptesDemoMultiRolesAdmin = "ComptesDemoMultiRolesAdmin";
+
+        public const string InfosRassemblementAcces = "InfosRassemblementAcces";
+        public const string ActivitesSimilaires = "ActivitesSimilaires";
+        public const string RappelCourrielCitoyen = "RappelCourrielCitoyen";
     }
 
     public static event Action? OnParametresModifiesGlobale;
@@ -261,6 +272,106 @@ public class ServiceParametresFonctionnalites
             Categorie = "Administration",
             IconeCss = "bi-file-earmark-spreadsheet-fill",
             OrdreAffichage = 21,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.InfosRassemblementAcces,
+            Nom = "Fiche logistique : rassemblement, stationnement & STTR (Ajout No 14)",
+            Description = "Affiche l'encadré détaillé du point de rassemblement, des places PMR et des circuits d'autobus STTR sur chaque fiche.",
+            Categorie = "Portail Citoyen",
+            IconeCss = "bi-bus-front-fill",
+            OrdreAffichage = 22,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.ActivitesSimilaires,
+            Nom = "Suggestions « D'autres activités similaires à découvrir »",
+            Description = "Propose automatiquement des activités citoyennes connexes en bas de chaque fiche d'activité.",
+            Categorie = "Portail Citoyen",
+            IconeCss = "bi-stars",
+            OrdreAffichage = 23,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.RappelCourrielCitoyen,
+            Nom = "Bouton d'envoi de rappel par courriel",
+            Description = "Permet aux citoyens de se renvoyer un courriel mémo avec l'heure, le lieu et le billet depuis Mon Espace Citoyen.",
+            Categorie = "Espace Citoyen",
+            IconeCss = "bi-envelope-paper-fill",
+            OrdreAffichage = 24,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.TableauDeBordKpiAdmin,
+            Nom = "Tableau de bord analytique (KPIs, jauge et Top 5)",
+            Description = "Affiche les indicateurs avancés, la jauge globale d'occupation, le Top 5 des activités et la répartition thématique.",
+            Categorie = "Administration",
+            IconeCss = "bi-bar-chart-line-fill",
+            OrdreAffichage = 25,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.PointagePresenceTerrain,
+            Nom = "Pointage d'assiduité terrain 1-clic (Présent / Retard / Absent)",
+            Description = "Active les boutons d'émargement rapide dans la liste des participants et au guichet d'accueil (Ajout No 30).",
+            Categorie = "Administration",
+            IconeCss = "bi-person-check-fill",
+            OrdreAffichage = 26,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.SuiviListesAttenteAdmin,
+            Nom = "Suivi consolidé des files d'attente FIFO côté gestionnaire",
+            Description = "Affiche l'onglet Listes d'attente & Présences dans l'administration ainsi que l'onglet File d'attente par activité.",
+            Categorie = "Administration",
+            IconeCss = "bi-hourglass-split",
+            OrdreAffichage = 27,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.RecurrenceEtRessourcesAdmin,
+            Nom = "Programmation récurrente et gestion des salles (Ajouts No 11 & No 13)",
+            Description = "Affiche les options de séries récurrentes et d'allocation de salles municipales lors de la création ou modification.",
+            Categorie = "Administration",
+            IconeCss = "bi-calendar2-week-fill",
+            OrdreAffichage = 28,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.AnnulationDouceAuditAdmin,
+            Nom = "Annulation douce avec conservation d'audit (vs suppression directe)",
+            Description = "Recommande l'annulation traçable des activités comportant des inscrits au lieu d'une suppression définitive.",
+            Categorie = "Administration",
+            IconeCss = "bi-shield-check",
+            OrdreAffichage = 29,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.ModeSombreAdmin,
+            Nom = "Commutateur Mode Sombre dans l'espace gestionnaire",
+            Description = "Affiche le bouton lune/soleil permettant aux gestionnaires de basculer l'administration en thème sombre.",
+            Categorie = "Administration",
+            IconeCss = "bi-moon-fill",
+            OrdreAffichage = 30,
+            EstActive = true
+        },
+        new()
+        {
+            Cle = Cles.ComptesDemoMultiRolesAdmin,
+            Nom = "Boutons de connexion rapide multi-rôles (Admin / Gestionnaire / Modérateur)",
+            Description = "Affiche l'encadré de sélection rapide des rôles de démonstration sur la page de connexion gestionnaire.",
+            Categorie = "Administration",
+            IconeCss = "bi-person-badge",
+            OrdreAffichage = 31,
             EstActive = true
         }
     };

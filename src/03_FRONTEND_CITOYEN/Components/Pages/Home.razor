@@ -1162,11 +1162,11 @@
                     }
 
                     <!-- D'AUTRES ACTIVITÉS SIMILAIRES SUGGÉRÉES EN BAS DE LA DESCRIPTION -->
-                    @{
-                        var similaires = ObtenirActivitesSimilaires(_activiteDetail);
-                    }
-                    @if (similaires.Any())
+                    @if (F(ServiceParametresFonctionnalites.Cles.ActivitesSimilaires))
                     {
+                        var similaires = ObtenirActivitesSimilaires(_activiteDetail);
+                        @if (similaires.Any())
+                        {
                         <div class="similaires-box-section">
                             <h4 style="margin: 0 0 12px 0; font-size: 1.1rem; color: #1e293b; font-weight: 800;">
                                 @(SessionState.EstAnglais ? "Other similar activities to discover:" : "D'autres activités similaires à découvrir :")
@@ -1192,6 +1192,7 @@
                                 }
                             </div>
                         </div>
+                        }
                     }
                 </div>
 

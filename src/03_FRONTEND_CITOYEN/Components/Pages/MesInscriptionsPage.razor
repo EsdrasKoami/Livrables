@@ -307,10 +307,13 @@
                                         </a>
                                     }
 
-                                    <button type="button" class="btn-portal-action btn-rappel" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer une fiche mémo par courriel avec consignes d'accès">
-                                        <i class="bi bi-bell"></i>
-                                        <span>Rappel</span>
-                                    </button>
+                                    @if (F(ServiceParametresFonctionnalites.Cles.RappelCourrielCitoyen))
+                                    {
+                                        <button type="button" class="btn-portal-action btn-rappel" @onclick="() => EnvoyerRappelCourriel(item)" title="M'envoyer une fiche mémo par courriel avec consignes d'accès">
+                                            <i class="bi bi-bell"></i>
+                                            <span>Rappel</span>
+                                        </button>
+                                    }
 
                                     @if (item.StatutPresence != "Présent" && item.StatutPresence != "Present" && F(ServiceParametresFonctionnalites.Cles.DesinscriptionAutonome))
                                     {

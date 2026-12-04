@@ -20,147 +20,15 @@
 
 @if (SessionAdminService.EstConnecte)
 {
-    <div class="admin-shell @(_estModeSombre ? "dark-theme" : "")">
-        <!-- Barre de navigation supérieure Administrateur -->
-        <header class="admin-navbar">
-            <div class="admin-navbar-brand">
-                <a href="/" title="Retour au portail citoyen">
-                    <div class="admin-logo-badge">
-                        <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-nav-logo" />
-                    </div>
-                </a>
-                <div class="admin-brand-info">
-                    <span class="admin-brand-title">Espace Gestionnaire</span>
-                    <span class="admin-brand-badge">Ville de Trois-Rivières</span>
-                </div>
-            </div>
-
-            <div class="admin-navbar-user">
-                <!-- Bouton de bascule Mode Sombre / Mode Clair -->
-                <button type="button"
-                        class="btn-admin-theme-toggle"
-                        @onclick="BasculerModeSombre"
-                        title="@(_estModeSombre ? "Passer en mode clair" : "Passer en mode sombre")"
-                        aria-label="Basculer le thème visuel">
-                    @if (_estModeSombre)
-                    {
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #fbbf24;">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                        <span>Mode clair</span>
-                    }
-                    else
-                    {
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #93c5fd;">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                        <span>Mode sombre</span>
-                    }
-                </button>
-
-                <span class="admin-user-pill" title="Gestionnaire connecté">
-                    <span class="user-icon">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </span>
-                    <span class="user-email">@SessionAdminService.Courriel</span>
-                </span>
-                <a href="/" class="btn-vue-citoyenne" title="Consulter la vue citoyenne">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <span>Vue Citoyen</span>
-                </a>
-                <button type="button" class="btn-deconnexion" @onclick="SeDeconnecter" title="Se déconnecter de l'administration">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Déconnexion</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Barre d'onglets de navigation Administrateur (Multi-onglets élégants) -->
-        <nav class="admin-tab-nav" aria-label="Navigation principale de l'espace gestionnaire">
-            <div class="admin-tab-container">
-                <button type="button"
-                        class="admin-tab-btn @(ongletActif == "dashboard" ? "active" : "")"
-                        @onclick='() => ChangerOnglet("dashboard")'>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span>Tableau de bord</span>
-                </button>
-
-                <button type="button"
-                        class="admin-tab-btn @(ongletActif == "scanner" ? "active" : "")"
-                        @onclick='() => ChangerOnglet("scanner")'>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                        <path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"></path>
-                        <path d="M12 7v10"></path>
-                    </svg>
-                    <span>Guichet & Contrôle d'accès</span>
-                    <span class="admin-tab-badge">Billets</span>
-                </button>
-
-                <a href="/admin/activites"
-                   class="admin-tab-btn"
-                   title="Accéder au catalogue complet et à la gestion des activités">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                    </svg>
-                    <span>Catalogue d'activités</span>
-                    <span class="admin-tab-count">@activites.Count</span>
-                </a>
-
-                <button type="button"
-                        class="admin-tab-btn @(ongletActif == "attente" ? "active" : "")"
-                        @onclick='() => ChangerOnglet("attente")'>
-                    <i class="bi bi-clock-history"></i>
-                    <span>Listes d'attente & Présences</span>
-                    @if (TotalEnAttente > 0)
-                    {
-                        <span class="admin-tab-count warning">@TotalEnAttente</span>
-                    }
-                </button>
-
-                <button type="button"
-                        class="admin-tab-btn @(ongletActif == "sondages" ? "active" : "")"
-                        @onclick='() => ChangerOnglet("sondages")'>
-                    <i class="bi bi-star-half"></i>
-                    <span>Sondages & Retours</span>
-                    @if (_recapEvaluations != null && _recapEvaluations.TotalEvaluations > 0)
-                    {
-                        <span class="admin-tab-count success">@_recapEvaluations.NoteMoyenne.ToString("F1") ★</span>
-                    }
-                </button>
-
-                <a href="/admin/parametres"
-                   class="admin-tab-btn"
-                   title="Activer ou désactiver les fonctionnalités du portail">
-                    <i class="bi bi-sliders"></i>
-                    <span>Paramétrage</span>
-                </a>
-            </div>
-        </nav>
+    <div class="admin-shell @(_estModeSombre && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ModeSombreAdmin) ? "dark-theme" : "")">
+        <AdminNavbar OngletActif="@ongletActif"
+                     EstModeSombre="@_estModeSombre"
+                     OnBasculerModeSombre="BasculerModeSombre"
+                     OnDeconnexion="SeDeconnecter"
+                     OnChangerOnglet="ChangerOnglet"
+                     ActivitesCount="@activites.Count"
+                     TotalEnAttente="@TotalEnAttente"
+                     NoteMoyenne="@(_recapEvaluations != null && _recapEvaluations.TotalEvaluations > 0 ? _recapEvaluations.NoteMoyenne.ToString("F1") : null)" />
 
         <main class="admin-main-container">
             @if (ongletActif == "dashboard")
@@ -173,6 +41,49 @@
                     </div>
                 </div>
 
+                @if (!ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.TableauDeBordKpiAdmin))
+                {
+                    <!-- VUE SIMPLIFIÉE (Module KPIs avancés désactivé dans Paramétrage) -->
+                    <section class="admin-kpis-grid" aria-label="Aperçu essentiel de l'activité">
+                        <div class="admin-kpi-card">
+                            <div class="kpi-icon" style="background: rgba(0, 118, 213, 0.1); color: #0076D5;">
+                                <i class="bi bi-calendar2-event fs-4"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value">@activites.Count</span>
+                                <span class="kpi-label">Activités répertoriées</span>
+                            </div>
+                        </div>
+
+                        <div class="admin-kpi-card">
+                            <div class="kpi-icon" style="background: rgba(104, 181, 69, 0.1); color: #2e7d32;">
+                                <i class="bi bi-people-fill fs-4"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value">@TotalInscriptions</span>
+                                <span class="kpi-label">Inscriptions confirmées</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="admin-stats-box" style="margin-top: 16px; text-align: center; padding: 32px;">
+                        <i class="bi bi-sliders" style="font-size: 2rem; color: #0076D5;"></i>
+                        <h2 style="margin: 10px 0 6px 0; font-size: 1.15rem;">Mode gestionnaire essentiel actif</h2>
+                        <p style="color: #64748b; max-width: 560px; margin: 0 auto 16px auto;">
+                            Les indicateurs analytiques avancés (jauge d'occupation, Top 5 et répartition thématique) sont actuellement désactivés dans le module de paramétrage.
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                            <a href="/admin/activites" class="btn-primaire" style="text-decoration: none;">
+                                <i class="bi bi-journal-text me-1"></i> Gérer le catalogue
+                            </a>
+                            <a href="/admin/parametres" class="btn-secondaire" style="text-decoration: none;">
+                                <i class="bi bi-sliders me-1"></i> Paramétrage des fonctions
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
                 <!-- GRILLE DE KPIS PRINCIPAUX -->
                 <section class="admin-kpis-grid" aria-label="Statistiques clés de participation">
                     <div class="admin-kpi-card">
@@ -368,6 +279,7 @@
                         </div>
                     </div>
                 </section>
+                }
             }
             else if (ongletActif == "scanner")
             {
@@ -578,7 +490,9 @@
                                     @billet.MessageValidation
                                 </span>
 
-                                <div style="display: flex; gap: 8px;">
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    @if (ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.PointagePresenceTerrain))
+                                    {
                                     <button type="button"
                                             class="btn-primaire"
                                             style="background: #16a34a; border-color: #16a34a; padding: 8px 16px; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;"
@@ -601,6 +515,13 @@
                                             @onclick='() => PointerPresenceBilletAsync(billet, "Absent")'>
                                         Absent
                                     </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary" style="font-size: 0.8rem; padding: 6px 10px;">
+                                            <i class="bi bi-lock me-1"></i>Pointage terrain désactivé
+                                        </span>
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -610,6 +531,19 @@
             }
             else if (ongletActif == "attente")
             {
+                @if (!ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SuiviListesAttenteAdmin))
+                {
+                    <div class="admin-stats-box" style="text-align: center; padding: 40px;">
+                        <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
+                        <h2 style="margin: 12px 0 8px 0;">Suivi des listes d'attente désactivé</h2>
+                        <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
+                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                        </a>
+                    </div>
+                }
+                else
+                {
                 <!-- 3. SUIVI DES LISTES D'ATTENTE & ÉMARGEMENT TERRAIN -->
                 <div class="admin-welcome-section">
                     <div>
@@ -634,6 +568,8 @@
                             <div class="kpi-box-waitlist-desc">Citoyens en attente d'une place libérée (FIFO)</div>
                         </div>
 
+                        @if (ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.PointagePresenceTerrain))
+                        {
                         <div class="kpi-box-present">
                             <div class="kpi-box-present-title">Participants pointés présents</div>
                             <div class="kpi-box-present-val">@TotalPresents</div>
@@ -651,21 +587,39 @@
                             <div class="kpi-box-retard-val">@TotalRetards</div>
                             <div class="kpi-box-retard-desc">Pointages après le début de la séance</div>
                         </div>
+                        }
                     </div>
 
-                    <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
-                        <button type="button" class="btn-secondaire" @onclick='() => ChangerOnglet("scanner")'>
-                            <i class="bi bi-qr-code-scan me-1"></i> Ouvrir le guichet de scan
-                        </button>
+                    <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
+                        @if (ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.GuichetScannerAdmin))
+                        {
+                            <button type="button" class="btn-secondaire" @onclick='() => ChangerOnglet("scanner")'>
+                                <i class="bi bi-qr-code-scan me-1"></i> Ouvrir le guichet de scan
+                            </button>
+                        }
                         <a href="/admin/activites" class="btn-primaire" style="font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="bi bi-people-fill"></i>
                             Gérer les participants par activité
                         </a>
                     </div>
                 </div>
+                }
             }
             else if (ongletActif == "sondages")
             {
+                @if (!ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SondagesEvaluations))
+                {
+                    <div class="admin-stats-box" style="text-align: center; padding: 40px;">
+                        <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
+                        <h2 style="margin: 12px 0 8px 0;">Sondages & Satisfaction désactivés</h2>
+                        <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
+                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                        </a>
+                    </div>
+                }
+                else
+                {
                 <!-- 4. SONDAGES & SATISFACTION CITOYENNE -->
                 <div class="admin-welcome-section">
                     <div>
@@ -755,6 +709,7 @@
                         </div>
                     }
                 </div>
+                }
             }
         </main>
     </div>

@@ -1,0 +1,439 @@
+@using EngagementCitoyen.Web.Admin.Services
+@using EngagementCitoyen.Backend.Services
+
+@inject SessionAdminService SessionAdminService
+@inject ServiceParametresFonctionnalites ParametresService
+
+<!-- Barre de navigation supérieure Administrateur (Desktop & Mobile responsive) -->
+<header class="admin-navbar">
+    <div class="admin-navbar-brand">
+        <a href="/" title="Retour au portail citoyen">
+            <div class="admin-logo-badge">
+                <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-nav-logo" />
+            </div>
+        </a>
+        <div class="admin-brand-info">
+            <span class="admin-brand-title">Espace Gestionnaire</span>
+            <span class="admin-brand-badge">Ville de Trois-Rivières</span>
+        </div>
+    </div>
+
+    <div class="admin-navbar-actions-wrap">
+        <div class="admin-navbar-user">
+            @if (ModeSombreAutorise)
+            {
+                <button type="button"
+                        class="btn-admin-theme-toggle"
+                        @onclick="BasculerModeSombre"
+                        title="@(EstModeSombre ? "Passer en mode clair" : "Passer en mode sombre")"
+                        aria-label="Basculer le thème visuel">
+                    @if (EstModeSombre)
+                    {
+                        <i class="bi bi-sun-fill" style="color: #fbbf24;"></i>
+                        <span>Mode clair</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-moon-stars-fill" style="color: #93c5fd;"></i>
+                        <span>Mode sombre</span>
+                    }
+                </button>
+            }
+
+            <span class="admin-user-pill" title="Gestionnaire connecté">
+                <span class="user-icon">
+                    <i class="bi bi-person-circle"></i>
+                </span>
+                <span class="user-email">@SessionAdminService.Courriel</span>
+            </span>
+
+            <a href="/" class="btn-vue-citoyenne" title="Consulter la vue citoyenne">
+                <i class="bi bi-eye"></i>
+                <span>Vue Citoyen</span>
+            </a>
+
+            <button type="button" class="btn-deconnexion" @onclick="Deconnecter" title="Se déconnecter de l'administration">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Déconnexion</span>
+            </button>
+        </div>
+
+        <!-- Contrôles compacts sur mobile (< 900px) -->
+        <div class="admin-mobile-controls">
+            @if (ModeSombreAutorise)
+            {
+                <button type="button"
+                        class="btn-admin-mobile-icon"
+                        @onclick="BasculerModeSombre"
+                        title="@(EstModeSombre ? "Passer en mode clair" : "Passer en mode sombre")"
+                        aria-label="Basculer le thème visuel">
+                    <i class="bi @(EstModeSombre ? "bi-sun-fill" : "bi-moon-stars-fill")"></i>
+                </button>
+            }
+
+            <button type="button"
+                    class="admin-mobile-burger-btn @(_menuMobileOuvert ? "is-open" : "")"
+                    @onclick="BasculerMenuMobile"
+                    aria-expanded="@_menuMobileOuvert.ToString().ToLowerInvariant()"
+                    aria-controls="admin-mobile-drawer"
+                    aria-label="@(_menuMobileOuvert ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation")">
+                <i class="bi @(_menuMobileOuvert ? "bi-x-lg" : "bi-list")"></i>
+                <span>@(_menuMobileOuvert ? "Fermer" : "Menu")</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Tiroir de navigation mobile (< 900px) -->
+@if (_menuMobileOuvert)
+{
+    <div id="admin-mobile-drawer" class="admin-mobile-drawer" role="navigation" aria-label="Menu mobile de l'espace gestionnaire">
+        <div class="admin-mobile-drawer-user">
+            <i class="bi bi-person-badge-fill"></i>
+            <span class="user-email">@SessionAdminService.Courriel</span>
+        </div>
+
+        <div class="admin-mobile-drawer-links">
+            @if (OnChangerOnglet.HasDelegate)
+            {
+                <button type="button"
+                        class="admin-mobile-nav-item @(OngletActif == "dashboard" ? "active" : "")"
+                        @onclick='() => SelectionnerOngletMobile("dashboard")'>
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Tableau de bord</span>
+                </button>
+            }
+            else
+            {
+                <a href="/admin?tab=dashboard"
+                   class="admin-mobile-nav-item @(OngletActif == "dashboard" ? "active" : "")"
+                   @onclick="FermerMenuMobile">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            }
+
+            @if (GuichetAutorise)
+            {
+                @if (OnChangerOnglet.HasDelegate)
+                {
+                    <button type="button"
+                            class="admin-mobile-nav-item @(OngletActif == "scanner" ? "active" : "")"
+                            @onclick='() => SelectionnerOngletMobile("scanner")'>
+                        <i class="bi bi-qr-code-scan"></i>
+                        <span>Guichet & Contrôle d'accès</span>
+                        <span class="admin-tab-badge">Billets</span>
+                    </button>
+                }
+                else
+                {
+                    <a href="/admin?tab=scanner"
+                       class="admin-mobile-nav-item @(OngletActif == "scanner" ? "active" : "")"
+                       @onclick="FermerMenuMobile">
+                        <i class="bi bi-qr-code-scan"></i>
+                        <span>Guichet & Contrôle d'accès</span>
+                        <span class="admin-tab-badge">Billets</span>
+                    </a>
+                }
+            }
+
+            <a href="/admin/activites"
+               class="admin-mobile-nav-item @(OngletActif == "activites" ? "active" : "")"
+               @onclick="FermerMenuMobile">
+                <i class="bi bi-journal-text"></i>
+                <span>Catalogue d'activités</span>
+                @if (ActivitesCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ActivitesCount.Value</span>
+                }
+            </a>
+
+            @if (AttenteAutorisee)
+            {
+                @if (OnChangerOnglet.HasDelegate)
+                {
+                    <button type="button"
+                            class="admin-mobile-nav-item @(OngletActif == "attente" ? "active" : "")"
+                            @onclick='() => SelectionnerOngletMobile("attente")'>
+                        <i class="bi bi-clock-history"></i>
+                        <span>Listes d'attente & Présences</span>
+                        @if (TotalEnAttente > 0)
+                        {
+                            <span class="admin-tab-count warning">@TotalEnAttente</span>
+                        }
+                    </button>
+                }
+                else
+                {
+                    <a href="/admin?tab=attente"
+                       class="admin-mobile-nav-item @(OngletActif == "attente" ? "active" : "")"
+                       @onclick="FermerMenuMobile">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Listes d'attente & Présences</span>
+                        @if (TotalEnAttente > 0)
+                        {
+                            <span class="admin-tab-count warning">@TotalEnAttente</span>
+                        }
+                    </a>
+                }
+            }
+
+            @if (SondagesAutorises)
+            {
+                @if (OnChangerOnglet.HasDelegate)
+                {
+                    <button type="button"
+                            class="admin-mobile-nav-item @(OngletActif == "sondages" ? "active" : "")"
+                            @onclick='() => SelectionnerOngletMobile("sondages")'>
+                        <i class="bi bi-star-half"></i>
+                        <span>Sondages & Retours</span>
+                        @if (!string.IsNullOrEmpty(NoteMoyenne))
+                        {
+                            <span class="admin-tab-count success">@NoteMoyenne ★</span>
+                        }
+                    </button>
+                }
+                else
+                {
+                    <a href="/admin?tab=sondages"
+                       class="admin-mobile-nav-item @(OngletActif == "sondages" ? "active" : "")"
+                       @onclick="FermerMenuMobile">
+                        <i class="bi bi-star-half"></i>
+                        <span>Sondages & Retours</span>
+                    </a>
+                }
+            }
+
+            <a href="/admin/parametres"
+               class="admin-mobile-nav-item @(OngletActif == "parametres" ? "active" : "")"
+               @onclick="FermerMenuMobile">
+                <i class="bi bi-sliders"></i>
+                <span>Paramétrage</span>
+                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                }
+            </a>
+        </div>
+
+        <div class="admin-mobile-drawer-footer">
+            <a href="/" class="admin-mobile-footer-link" @onclick="FermerMenuMobile">
+                <i class="bi bi-eye"></i>
+                <span>Vue Citoyen</span>
+            </a>
+            <button type="button" class="admin-mobile-footer-logout" @onclick="DeconnecterDepuisMobile">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Déconnexion</span>
+            </button>
+        </div>
+    </div>
+}
+
+<!-- Barre d'onglets de navigation Administrateur (Desktop >= 900px) -->
+<nav class="admin-tab-nav" aria-label="Navigation principale de l'espace gestionnaire">
+    <div class="admin-tab-container">
+        @if (OnChangerOnglet.HasDelegate)
+        {
+            <button type="button"
+                    class="admin-tab-btn @(OngletActif == "dashboard" ? "active" : "")"
+                    @onclick='() => OnChangerOnglet.InvokeAsync("dashboard")'>
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Tableau de bord</span>
+            </button>
+        }
+        else
+        {
+            <a href="/admin?tab=dashboard"
+               class="admin-tab-btn @(OngletActif == "dashboard" ? "active" : "")"
+               title="Retourner au tableau de bord principal">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Tableau de bord</span>
+            </a>
+        }
+
+        @if (GuichetAutorise)
+        {
+            @if (OnChangerOnglet.HasDelegate)
+            {
+                <button type="button"
+                        class="admin-tab-btn @(OngletActif == "scanner" ? "active" : "")"
+                        @onclick='() => OnChangerOnglet.InvokeAsync("scanner")'>
+                    <i class="bi bi-qr-code-scan"></i>
+                    <span>Guichet & Contrôle d'accès</span>
+                    <span class="admin-tab-badge">Billets</span>
+                </button>
+            }
+            else
+            {
+                <a href="/admin?tab=scanner"
+                   class="admin-tab-btn @(OngletActif == "scanner" ? "active" : "")"
+                   title="Ouvrir le guichet de contrôle d'accès">
+                    <i class="bi bi-qr-code-scan"></i>
+                    <span>Guichet & Contrôle d'accès</span>
+                    <span class="admin-tab-badge">Billets</span>
+                </a>
+            }
+        }
+
+        @if (OngletActif == "activites")
+        {
+            <button type="button"
+                    class="admin-tab-btn active"
+                    title="Catalogue d'activités (page active)">
+                <i class="bi bi-journal-text"></i>
+                <span>Catalogue d'activités</span>
+                @if (ActivitesCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ActivitesCount.Value</span>
+                }
+            </button>
+        }
+        else
+        {
+            <a href="/admin/activites"
+               class="admin-tab-btn"
+               title="Accéder au catalogue complet et à la gestion des activités">
+                <i class="bi bi-journal-text"></i>
+                <span>Catalogue d'activités</span>
+                @if (ActivitesCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ActivitesCount.Value</span>
+                }
+            </a>
+        }
+
+        @if (AttenteAutorisee)
+        {
+            @if (OnChangerOnglet.HasDelegate)
+            {
+                <button type="button"
+                        class="admin-tab-btn @(OngletActif == "attente" ? "active" : "")"
+                        @onclick='() => OnChangerOnglet.InvokeAsync("attente")'>
+                    <i class="bi bi-clock-history"></i>
+                    <span>Listes d'attente & Présences</span>
+                    @if (TotalEnAttente > 0)
+                    {
+                        <span class="admin-tab-count warning">@TotalEnAttente</span>
+                    }
+                </button>
+            }
+            else
+            {
+                <a href="/admin?tab=attente"
+                   class="admin-tab-btn @(OngletActif == "attente" ? "active" : "")"
+                   title="Consulter les listes d'attente et pointages terrain">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Listes d'attente & Présences</span>
+                </a>
+            }
+        }
+
+        @if (SondagesAutorises)
+        {
+            @if (OnChangerOnglet.HasDelegate)
+            {
+                <button type="button"
+                        class="admin-tab-btn @(OngletActif == "sondages" ? "active" : "")"
+                        @onclick='() => OnChangerOnglet.InvokeAsync("sondages")'>
+                    <i class="bi bi-star-half"></i>
+                    <span>Sondages & Retours</span>
+                    @if (!string.IsNullOrEmpty(NoteMoyenne))
+                    {
+                        <span class="admin-tab-count success">@NoteMoyenne ★</span>
+                    }
+                </button>
+            }
+            else
+            {
+                <a href="/admin?tab=sondages"
+                   class="admin-tab-btn @(OngletActif == "sondages" ? "active" : "")"
+                   title="Consulter la satisfaction et avis citoyens">
+                    <i class="bi bi-star-half"></i>
+                    <span>Sondages & Retours</span>
+                </a>
+            }
+        }
+
+        @if (OngletActif == "parametres")
+        {
+            <button type="button"
+                    class="admin-tab-btn active"
+                    title="Configurer l'activation des fonctionnalités (page active)">
+                <i class="bi bi-sliders"></i>
+                <span>Paramétrage</span>
+                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                }
+            </button>
+        }
+        else
+        {
+            <a href="/admin/parametres"
+               class="admin-tab-btn"
+               title="Activer ou désactiver les fonctionnalités du portail">
+                <i class="bi bi-sliders"></i>
+                <span>Paramétrage</span>
+                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                {
+                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                }
+            </a>
+        }
+    </div>
+</nav>
+
+@code {
+    [Parameter] public string OngletActif { get; set; } = "dashboard";
+    [Parameter] public bool EstModeSombre { get; set; }
+    [Parameter] public EventCallback OnBasculerModeSombre { get; set; }
+    [Parameter] public EventCallback OnDeconnexion { get; set; }
+    [Parameter] public EventCallback<string> OnChangerOnglet { get; set; }
+
+    [Parameter] public int? ActivitesCount { get; set; }
+    [Parameter] public int TotalEnAttente { get; set; }
+    [Parameter] public string? NoteMoyenne { get; set; }
+    [Parameter] public int? ParametresActivesCount { get; set; }
+    [Parameter] public int? ParametresTotalCount { get; set; }
+
+    private bool _menuMobileOuvert = false;
+
+    private bool ModeSombreAutorise => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ModeSombreAdmin);
+    private bool GuichetAutorise => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.GuichetScannerAdmin);
+    private bool AttenteAutorisee => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SuiviListesAttenteAdmin);
+    private bool SondagesAutorises => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SondagesEvaluations);
+
+    private void BasculerMenuMobile() => _menuMobileOuvert = !_menuMobileOuvert;
+    private void FermerMenuMobile() => _menuMobileOuvert = false;
+
+    private async Task SelectionnerOngletMobile(string onglet)
+    {
+        _menuMobileOuvert = false;
+        if (OnChangerOnglet.HasDelegate)
+        {
+            await OnChangerOnglet.InvokeAsync(onglet);
+        }
+    }
+
+    private async Task BasculerModeSombre()
+    {
+        if (OnBasculerModeSombre.HasDelegate)
+        {
+            await OnBasculerModeSombre.InvokeAsync();
+        }
+    }
+
+    private async Task Deconnecter()
+    {
+        if (OnDeconnexion.HasDelegate)
+        {
+            await OnDeconnexion.InvokeAsync();
+        }
+    }
+
+    private async Task DeconnecterDepuisMobile()
+    {
+        _menuMobileOuvert = false;
+        await Deconnecter();
+    }
+}

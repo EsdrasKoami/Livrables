@@ -26,7 +26,10 @@ else
                 <th scope="col">Places</th>
                 <th scope="col">Besoins particuliers</th>
                 <th scope="col">Date d'inscription</th>
-                <th scope="col" style="min-width: 220px;">Pointage terrain (No 30)</th>
+                @if (PointageActif)
+                {
+                    <th scope="col" style="min-width: 220px;">Pointage terrain (No 30)</th>
+                }
             </tr>
         </thead>
 
@@ -67,6 +70,8 @@ else
                             @participant.DateInscription.ToString("yyyy-MM-dd HH:mm")
                         </span>
                     </td>
+                    @if (PointageActif)
+                    {
                     <td>
                         <div class="btn-group-presence" style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
                             <button type="button" 
@@ -102,6 +107,7 @@ else
                             </button>
                         </div>
                     </td>
+                    }
                 </tr>
             }
         </tbody>
@@ -153,6 +159,9 @@ else
 
     [Parameter]
     public EventCallback<(int InscriptionId, string NouveauStatut)> OnChangerPresence { get; set; }
+
+    [Parameter]
+    public bool PointageActif { get; set; } = true;
 
     private async Task ChangerPresence(ParticipantAdmin participant, string nouveauStatut)
     {
