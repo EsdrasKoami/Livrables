@@ -1,9 +1,11 @@
 @using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Backend.Services
 @inject SessionStateService SessionState
+@inject ServiceParametresFonctionnalites ParametresService
 @inject IJSRuntime JSRuntime
 @implements IDisposable
 
-@if (DoitAfficher)
+@if (DoitAfficher && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.BanniereTemoinsLoi25))
 {
     <aside class="cookie-consent-overlay @(SessionState.ModeSombre ? "dark-theme" : "") @(SessionState.ContrasteEleve ? "high-contrast-theme" : "") @(SessionState.AfficherGestionnaireCookies ? "mode-manuel-ouvert" : "")"
            role="dialog"

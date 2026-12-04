@@ -43,6 +43,7 @@ builder.Services.AddScoped<ServiceAuthentificationCitoyen>();
 builder.Services.AddScoped<ServiceAuthentificationAdmin>();
 builder.Services.AddScoped<SessionAdminService>();
 builder.Services.AddScoped<ServiceAdminActivites>();
+builder.Services.AddScoped<ServiceParametresFonctionnalites>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<ICsvService, CsvService>();
 

@@ -11,6 +11,7 @@
 
 @inject SessionAdminService SessionAdminService
 @inject ServiceAdminActivites ServiceAdminActivites
+@inject ServiceParametresFonctionnalites ParametresService
 @inject ICsvService CsvService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
@@ -144,6 +145,13 @@
                    title="Consulter la satisfaction et avis citoyens">
                     <i class="bi bi-star-half"></i>
                     <span>Sondages & Retours</span>
+                </a>
+
+                <a href="/admin/parametres"
+                   class="admin-tab-btn"
+                   title="Activer ou désactiver les fonctionnalités du portail">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
                 </a>
             </div>
         </nav>
@@ -410,7 +418,7 @@
                                     }
                                 }
                             </div>
-                            @if (participants.Count > 0)
+                            @if (participants.Count > 0 && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ExportCsvParticipants))
                             {
                                 <button type="button" class="btn-export-csv" @onclick="ExporterCsvParticipants" title="Télécharger la feuille de présence (Prénom, Nom conforme Loi 25)">
                                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
@@ -475,7 +483,7 @@
             </div>
 
             <div class="modal-pied">
-                @if (participants.Count > 0 && !chargementParticipants)
+                @if (participants.Count > 0 && !chargementParticipants && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ExportCsvParticipants))
                 {
                     <button type="button" class="btn-export-csv" @onclick="ExporterCsvParticipants">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
@@ -912,6 +920,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        await ParametresService.ChargerEtatAsync();
+
         if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
         {
             SessionAdminService.OuvrirSession("admin.culture@v3r.net");

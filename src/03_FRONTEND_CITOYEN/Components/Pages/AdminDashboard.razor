@@ -5,11 +5,13 @@
 @using EngagementCitoyen.Web.Admin.Models
 @using EngagementCitoyen.Web.Models
 @using EngagementCitoyen.Backend.Data
+@using EngagementCitoyen.Backend.Services
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
 
 @inject SessionAdminService SessionAdminService
 @inject ServiceAdminActivites ServiceAdminActivites
+@inject ServiceParametresFonctionnalites ParametresService
 @inject AppDbContext DbContext
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
@@ -150,6 +152,13 @@
                         <span class="admin-tab-count success">@_recapEvaluations.NoteMoyenne.ToString("F1") ★</span>
                     }
                 </button>
+
+                <a href="/admin/parametres"
+                   class="admin-tab-btn"
+                   title="Activer ou désactiver les fonctionnalités du portail">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
+                </a>
             </div>
         </nav>
 
@@ -362,6 +371,19 @@
             }
             else if (ongletActif == "scanner")
             {
+                @if (!ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.GuichetScannerAdmin))
+                {
+                    <div class="admin-stats-box" style="text-align: center; padding: 40px;">
+                        <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
+                        <h2 style="margin: 12px 0 8px 0;">Guichet & Contrôle d'accès désactivé</h2>
+                        <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
+                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                        </a>
+                    </div>
+                }
+                else
+                {
                 <!-- 2. GUICHET DE CONTRÔLE D'ACCÈS & RECHERCHE DES BILLETS PAR NOM/PASS -->
                 <div class="admin-welcome-section">
                     <div>
@@ -583,6 +605,7 @@
                             </div>
                         </div>
                     }
+                }
                 }
             }
             else if (ongletActif == "attente")
@@ -914,6 +937,8 @@ else
     // Chargement des statistiques
     protected override async Task OnInitializedAsync()
     {
+        await ParametresService.ChargerEtatAsync();
+
         if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
         {
             SessionAdminService.OuvrirSession("admin.culture@v3r.net");

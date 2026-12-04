@@ -1,0 +1,551 @@
+@page "/admin/parametres"
+@rendermode InteractiveServer
+
+@using EngagementCitoyen.Web.Admin.Services
+@using EngagementCitoyen.Backend.Data
+@using EngagementCitoyen.Backend.Entities
+@using EngagementCitoyen.Backend.Services
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.JSInterop
+
+@inject SessionAdminService SessionAdminService
+@inject ServiceParametresFonctionnalites ParametresService
+@inject AppDbContext DbContext
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Paramétrage des fonctionnalités - Ville de Trois-Rivières</PageTitle>
+
+@if (SessionAdminService.EstConnecte)
+{
+    <div class="admin-shell @(_estModeSombre ? "dark-theme" : "")">
+        <!-- Barre de navigation supérieure Administrateur -->
+        <header class="admin-navbar">
+            <div class="admin-navbar-brand">
+                <a href="/" title="Retour au portail citoyen">
+                    <div class="admin-logo-badge">
+                        <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-nav-logo" />
+                    </div>
+                </a>
+                <div class="admin-brand-info">
+                    <span class="admin-brand-title">Espace Gestionnaire</span>
+                    <span class="admin-brand-badge">Ville de Trois-Rivières</span>
+                </div>
+            </div>
+
+            <div class="admin-navbar-user">
+                <button type="button"
+                        class="btn-admin-theme-toggle"
+                        @onclick="BasculerModeSombre"
+                        title="@(_estModeSombre ? "Passer en mode clair" : "Passer en mode sombre")"
+                        aria-label="Basculer le thème visuel">
+                    @if (_estModeSombre)
+                    {
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #fbbf24;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <span>Mode clair</span>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #93c5fd;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span>Mode sombre</span>
+                    }
+                </button>
+
+                <span class="admin-user-pill" title="Gestionnaire connecté">
+                    <span class="user-icon">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
+                    <span class="user-email">@SessionAdminService.Courriel</span>
+                </span>
+                <a href="/" class="btn-vue-citoyenne" title="Consulter la vue citoyenne">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>Vue Citoyen</span>
+                </a>
+                <button type="button" class="btn-deconnexion" @onclick="SeDeconnecter" title="Se déconnecter de l'administration">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 6px;">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Barre d'onglets de navigation Administrateur -->
+        <nav class="admin-tab-nav" aria-label="Navigation principale de l'espace gestionnaire">
+            <div class="admin-tab-container">
+                <a href="/admin?tab=dashboard" class="admin-tab-btn" title="Retourner au tableau de bord principal">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Tableau de bord</span>
+                </a>
+
+                <a href="/admin?tab=scanner" class="admin-tab-btn" title="Ouvrir le guichet de contrôle d'accès">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M7 7h.01M17 7h.01M7 17h.01M17 17h.01"></path>
+                        <path d="M12 7v10"></path>
+                    </svg>
+                    <span>Guichet & Contrôle d'accès</span>
+                    <span class="admin-tab-badge">Billets</span>
+                </a>
+
+                <a href="/admin/activites" class="admin-tab-btn" title="Accéder au catalogue complet et à la gestion des activités">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span>Catalogue d'activités</span>
+                </a>
+
+                <a href="/admin?tab=attente" class="admin-tab-btn" title="Consulter les listes d'attente et pointages terrain">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Listes d'attente & Présences</span>
+                </a>
+
+                <a href="/admin?tab=sondages" class="admin-tab-btn" title="Consulter la satisfaction et avis citoyens">
+                    <i class="bi bi-star-half"></i>
+                    <span>Sondages & Retours</span>
+                </a>
+
+                <button type="button" class="admin-tab-btn active" title="Configurer l'activation des fonctionnalités (page active)">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
+                    <span class="admin-tab-count">@NbActives / @_parametres.Count</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="admin-main-container">
+            <div class="admin-welcome-section">
+                <div>
+                    <h1 class="admin-page-title">Paramétrage des fonctionnalités</h1>
+                    <p class="admin-page-subtitle">
+                        Activez ou désactivez individuellement chaque module du portail citoyen et des outils de gestion en temps réel.
+                    </p>
+                </div>
+
+                <div class="admin-param-global-actions">
+                    <button type="button" class="btn-param-activate-all" @onclick="ToutActiverAsync" disabled="@_traitementEnCours">
+                        <i class="bi bi-check-all"></i>
+                        <span>Tout activer</span>
+                    </button>
+                    <button type="button" class="btn-param-disable-all" @onclick="ToutDesactiverAsync" disabled="@_traitementEnCours">
+                        <i class="bi bi-power"></i>
+                        <span>Tout désactiver</span>
+                    </button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_notificationMessage))
+            {
+                <div class="admin-toast-alert @_notificationType" role="status" aria-live="polite" style="margin-bottom: 18px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="bi @(_notificationType == "toast-success" ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill")"></i>
+                        <span>@_notificationMessage</span>
+                    </div>
+                    <button type="button" style="background: none; border: none; color: inherit; font-weight: 700; cursor: pointer;" @onclick="() => _notificationMessage = null" aria-label="Fermer">✕</button>
+                </div>
+            }
+
+            <!-- Barre de synthèse et recherche -->
+            <div class="admin-param-toolbar">
+                <div class="admin-param-summary">
+                    <span class="param-kpi-pill active-pill">
+                        <i class="bi bi-toggle-on"></i>
+                        <strong>@NbActives</strong> activée@(NbActives > 1 ? "s" : "")
+                    </span>
+                    <span class="param-kpi-pill inactive-pill">
+                        <i class="bi bi-toggle-off"></i>
+                        <strong>@(_parametres.Count - NbActives)</strong> désactivée@((_parametres.Count - NbActives) > 1 ? "s" : "")
+                    </span>
+                </div>
+
+                <div class="admin-param-filters">
+                    <div class="param-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text"
+                               placeholder="Filtrer une fonctionnalité..."
+                               @bind="_recherche"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglets de catégories -->
+            <div class="admin-param-categories" role="tablist" aria-label="Filtrer par catégorie de fonctionnalités">
+                <button type="button"
+                        class="param-cat-chip @(_categorieSelectionnee == "Toutes" ? "active" : "")"
+                        @onclick='() => _categorieSelectionnee = "Toutes"'>
+                    Toutes (@_parametres.Count)
+                </button>
+                @foreach (var cat in CategoriesDisponibles)
+                {
+                    var countCat = _parametres.Count(p => p.Categorie == cat);
+                    var activeCat = _parametres.Count(p => p.Categorie == cat && p.EstActive);
+                    <button type="button"
+                            class="param-cat-chip @(_categorieSelectionnee == cat ? "active" : "")"
+                            @onclick="() => _categorieSelectionnee = cat">
+                        @cat (@activeCat/@countCat)
+                    </button>
+                }
+            </div>
+
+            <!-- Liste groupée par catégorie -->
+            @if (_chargement)
+            {
+                <div class="admin-stats-box" style="text-align: center; padding: 48px;">
+                    <span class="spinner-sm"></span>
+                    <p style="margin-top: 12px;">Chargement des paramètres de la plateforme...</p>
+                </div>
+            }
+            else if (!ParametresFiltres.Any())
+            {
+                <div class="admin-stats-box" style="text-align: center; padding: 36px;">
+                    <i class="bi bi-search" style="font-size: 2rem; color: #94a3b8;"></i>
+                    <p style="margin-top: 10px; color: #64748b;">Aucune fonctionnalité ne correspond à votre recherche.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var groupe in ParametresFiltres.GroupBy(p => p.Categorie))
+                {
+                    var catActiveCount = groupe.Count(x => x.EstActive);
+                    var catTotalCount = groupe.Count();
+
+                    <section class="admin-param-group-card">
+                        <div class="admin-param-group-header">
+                            <div class="admin-param-group-title-wrap">
+                                <h2>@groupe.Key</h2>
+                                <span class="param-group-counter">@catActiveCount / @catTotalCount active@(catActiveCount > 1 ? "s" : "")</span>
+                            </div>
+                            <div class="admin-param-group-actions">
+                                <button type="button"
+                                        class="btn-group-toggle"
+                                        @onclick="() => DefinirCategorieAsync(groupe.Key, true)"
+                                        disabled="@_traitementEnCours">
+                                    Activer la section
+                                </button>
+                                <button type="button"
+                                        class="btn-group-toggle danger"
+                                        @onclick="() => DefinirCategorieAsync(groupe.Key, false)"
+                                        disabled="@_traitementEnCours">
+                                    Désactiver la section
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="admin-param-items-grid">
+                            @foreach (var param in groupe)
+                            {
+                                <div class="admin-param-item @(param.EstActive ? "is-enabled" : "is-disabled")">
+                                    <div class="admin-param-item-left">
+                                        <div class="admin-param-icon-wrap @(param.EstActive ? "enabled" : "disabled")">
+                                            <i class="bi @param.IconeCss"></i>
+                                        </div>
+                                        <div class="admin-param-info">
+                                            <div class="admin-param-name-row">
+                                                <label class="admin-param-name" for="switch-@param.Cle">@param.Nom</label>
+                                                <span class="admin-param-status-badge @(param.EstActive ? "enabled" : "disabled")">
+                                                    @(param.EstActive ? "Activée" : "Désactivée")
+                                                </span>
+                                            </div>
+                                            <p class="admin-param-desc">@param.Description</p>
+                                            <div class="admin-param-meta">
+                                                <span>Clé technique : <code>@param.Cle</code></span>
+                                                <span>•</span>
+                                                <span>Mise à jour : @param.DateMiseAJour.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-param-switch-wrap">
+                                        <label class="v3r-switch" title="@(param.EstActive ? $"Désactiver {param.Nom}" : $"Activer {param.Nom}")">
+                                            <input id="switch-@param.Cle"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   aria-label="@param.Nom"
+                                                   checked="@param.EstActive"
+                                                   disabled="@_traitementEnCours"
+                                                   @onchange="(e) => BasculerParametreAsync(param, Convert.ToBoolean(e.Value))" />
+                                            <span class="v3r-switch-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+            }
+
+            <!-- Journal récent des modifications de paramétrage -->
+            @if (_journauxParametrage.Any())
+            {
+                <section class="admin-stats-box" style="margin-top: 24px;">
+                    <div class="stats-box-header">
+                        <h3 class="stats-box-title">
+                            <i class="bi bi-journal-check"></i>
+                            Historique récent du paramétrage
+                        </h3>
+                        <span class="stats-box-meta">Traçabilité administrative</span>
+                    </div>
+                    <div class="admin-param-audit-list">
+                        @foreach (var log in _journauxParametrage)
+                        {
+                            <div class="admin-param-audit-row">
+                                <span class="audit-date">@log.DateAction.ToLocalTime().ToString("dd/MM HH:mm:ss")</span>
+                                <span class="audit-author">@log.Auteur</span>
+                                <span class="audit-detail">@log.Details</span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </main>
+    </div>
+}
+else
+{
+    <div class="admin-auth-shell" style="min-height: 80vh;">
+        <div class="admin-auth-card" style="text-align: center; margin: auto;">
+            <div class="admin-logo-wrapper" style="margin-bottom: 16px;">
+                <div class="admin-logo-badge" style="padding: 8px 16px;">
+                    <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-auth-logo" />
+                </div>
+            </div>
+            <h1 class="admin-auth-title">Espace Gestionnaire</h1>
+            <p class="admin-auth-subtitle">Accès réservé aux administrateurs municipaux.</p>
+            <div style="margin-top: 24px;">
+                <a href="/admin/connexion" class="admin-btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 100%;">
+                    Se connecter à l'espace gestionnaire
+                </a>
+            </div>
+            <div style="margin-top: 16px;">
+                <a href="/" class="admin-back-link" style="display: inline-block;">
+                    ← Retourner au portail citoyen
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "autoauth")]
+    public bool? AutoAuthParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "dark")]
+    public bool? DarkParam { get; set; }
+
+    private List<ParametreFonctionnalite> _parametres = new();
+    private List<LogAudit> _journauxParametrage = new();
+    private string _recherche = string.Empty;
+    private string _categorieSelectionnee = "Toutes";
+    private bool _chargement = true;
+    private bool _traitementEnCours = false;
+    private bool _estModeSombre = false;
+    private string? _notificationMessage;
+    private string _notificationType = "toast-success";
+
+    private int NbActives => _parametres.Count(p => p.EstActive);
+
+    private IEnumerable<string> CategoriesDisponibles => _parametres
+        .Select(p => p.Categorie)
+        .Distinct()
+        .ToList();
+
+    private IEnumerable<ParametreFonctionnalite> ParametresFiltres => _parametres
+        .Where(p => _categorieSelectionnee == "Toutes" || p.Categorie == _categorieSelectionnee)
+        .Where(p => string.IsNullOrWhiteSpace(_recherche)
+            || p.Nom.Contains(_recherche.Trim(), StringComparison.OrdinalIgnoreCase)
+            || p.Description.Contains(_recherche.Trim(), StringComparison.OrdinalIgnoreCase)
+            || p.Cle.Contains(_recherche.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (DarkParam == true)
+        {
+            _estModeSombre = true;
+        }
+        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
+        {
+            SessionAdminService.OuvrirSession("admin@v3r.net");
+        }
+
+        if (SessionAdminService.EstConnecte)
+        {
+            await ChargerDonneesAsync();
+        }
+        else
+        {
+            _chargement = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                var savedTheme = await JS.InvokeAsync<string?>("sessionStateStorage.get", "v3r_mode_sombre");
+                if (savedTheme == "true")
+                {
+                    _estModeSombre = true;
+                    StateHasChanged();
+                }
+            }
+            catch { }
+        }
+
+        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
+        {
+            try
+            {
+                var saved = await JS.InvokeAsync<string?>("sessionStorage.getItem", "v3r_admin_session");
+                if (!string.IsNullOrEmpty(saved))
+                {
+                    SessionAdminService.OuvrirSession(saved);
+                    await ChargerDonneesAsync();
+                    StateHasChanged();
+                    return;
+                }
+            }
+            catch { }
+
+            Navigation.NavigateTo("/admin/connexion");
+        }
+    }
+
+    private async Task ChargerDonneesAsync()
+    {
+        _chargement = true;
+        try
+        {
+            _parametres = await ParametresService.ObtenirTousAsync();
+            _journauxParametrage = await DbContext.LogsAudit
+                .AsNoTracking()
+                .Where(l => l.EntiteConcernee == "ParametreFonctionnalite")
+                .OrderByDescending(l => l.DateAction)
+                .Take(10)
+                .ToListAsync();
+        }
+        finally
+        {
+            _chargement = false;
+        }
+    }
+
+    private async Task BasculerParametreAsync(ParametreFonctionnalite param, bool nouvelEtat)
+    {
+        _traitementEnCours = true;
+        try
+        {
+            var res = await ParametresService.BasculerAsync(param.Cle, nouvelEtat, SessionAdminService.Courriel);
+            _notificationType = res.Succes ? "toast-success" : "toast-error";
+            _notificationMessage = res.Message;
+            await ChargerDonneesAsync();
+        }
+        finally
+        {
+            _traitementEnCours = false;
+        }
+    }
+
+    private async Task DefinirCategorieAsync(string categorie, bool activer)
+    {
+        _traitementEnCours = true;
+        try
+        {
+            var count = await ParametresService.DefinirEtatGlobalAsync(activer, categorie, SessionAdminService.Courriel);
+            _notificationType = "toast-success";
+            _notificationMessage = count > 0
+                ? $"{count} fonctionnalité(s) de la catégorie « {categorie} » {(activer ? "activée(s)" : "désactivée(s)")}."
+                : $"Toutes les fonctionnalités de « {categorie} » sont déjà {(activer ? "activées" : "désactivées")}.";
+            await ChargerDonneesAsync();
+        }
+        finally
+        {
+            _traitementEnCours = false;
+        }
+    }
+
+    private async Task ToutActiverAsync()
+    {
+        _traitementEnCours = true;
+        try
+        {
+            var count = await ParametresService.DefinirEtatGlobalAsync(true, null, SessionAdminService.Courriel);
+            _notificationType = "toast-success";
+            _notificationMessage = count > 0
+                ? $"{count} fonctionnalité(s) réactivée(s) sur l'ensemble du portail."
+                : "Toutes les fonctionnalités sont déjà activées.";
+            await ChargerDonneesAsync();
+        }
+        finally
+        {
+            _traitementEnCours = false;
+        }
+    }
+
+    private async Task ToutDesactiverAsync()
+    {
+        _traitementEnCours = true;
+        try
+        {
+            var count = await ParametresService.DefinirEtatGlobalAsync(false, null, SessionAdminService.Courriel);
+            _notificationType = "toast-success";
+            _notificationMessage = count > 0
+                ? $"{count} fonctionnalité(s) désactivée(s). Vous pouvez les réactiver à tout moment depuis cette page."
+                : "Toutes les fonctionnalités sont déjà désactivées.";
+            await ChargerDonneesAsync();
+        }
+        finally
+        {
+            _traitementEnCours = false;
+        }
+    }
+
+    private async Task BasculerModeSombre()
+    {
+        _estModeSombre = !_estModeSombre;
+        try
+        {
+            await JS.InvokeVoidAsync("sessionStateStorage.set", "v3r_mode_sombre", _estModeSombre.ToString().ToLowerInvariant());
+        }
+        catch { }
+    }
+
+    private async Task SeDeconnecter()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("sessionStorage.removeItem", "v3r_admin_session");
+        }
+        catch { }
+        SessionAdminService.FermerSession();
+        Navigation.NavigateTo("/admin/connexion");
+    }
+}

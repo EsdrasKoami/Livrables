@@ -1,13 +1,15 @@
 @using EngagementCitoyen.Web.Models
 @using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Backend.Services
 @inject SessionStateService SessionState
+@inject ServiceParametresFonctionnalites ParametresService
 
 <article class="carte @(Activite.InscriptionsNonOuvertes ? "carte-lointaine" : "")" role="article" aria-labelledby="titre-act-@Activite.Id">
     <header class="carte-img-container">
         <img src="@Activite.ImageUrl"
              alt="@(SessionState.EstAnglais ? $"Photo of {Activite.ObtenirTitre(true)}" : $"Photo illustrant l'activité {Activite.ObtenirTitre(false)}")"
              class="carte-img" />
-        @if (LocalisationPartagee && Activite.DistanceKm <= 15)
+        @if (LocalisationPartagee && Activite.DistanceKm <= 15 && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.GeolocalisationProximite))
         {
             <span class="badge-en-haut-proximite" role="status" aria-label="@(SessionState.EstAnglais ? "Activity nearby your location" : "Activité à proximité de votre localisation")">
                 @(SessionState.EstAnglais ? "Nearby" : "À proximité")
@@ -84,7 +86,7 @@
                     @onclick="() => OnDetails.InvokeAsync(Activite)">
                 @(SessionState.EstAnglais ? "Learn more" : "En savoir plus")
             </button>
-            @if (Activite.InscriptionsNonOuvertes)
+            @if (Activite.InscriptionsNonOuvertes && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ExportCalendrierIcs))
             {
                 <div class="calendar-picker-wrapper">
                     <button type="button"
@@ -129,15 +131,30 @@
                     }
                 </div>
             }
+            else if (!ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes))
+            {
+                <span class="badge-inscriptions-suspendues" style="font-size: 0.8rem; color: #64748b; font-weight: 600;">
+                    @(SessionState.EstAnglais ? "Registrations paused" : "Inscriptions suspendues")
+                </span>
+            }
             else if (Activite.EstComplete)
             {
-                <button type="button"
-                        class="btn-primaire btn-waitlist-carte"
-                        aria-label="@(SessionState.EstAnglais ? $"Join waitlist for {Activite.ObtenirTitre(true)}" : $"Rejoindre la liste d'attente pour {Activite.ObtenirTitre(false)}")"
-                        @onclick="() => OnInscription.InvokeAsync(Activite)">
-                    <i class="bi bi-clock-history" aria-hidden="true"></i>
-                    <span>@(SessionState.EstAnglais ? "Waitlist" : "Liste d'attente")</span>
-                </button>
+                @if (ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ListeAttenteFifo))
+                {
+                    <button type="button"
+                            class="btn-primaire btn-waitlist-carte"
+                            aria-label="@(SessionState.EstAnglais ? $"Join waitlist for {Activite.ObtenirTitre(true)}" : $"Rejoindre la liste d'attente pour {Activite.ObtenirTitre(false)}")"
+                            @onclick="() => OnInscription.InvokeAsync(Activite)">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                        <span>@(SessionState.EstAnglais ? "Waitlist" : "Liste d'attente")</span>
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn-primaire" disabled aria-disabled="true" style="opacity: 0.6; cursor: not-allowed;">
+                        @(SessionState.EstAnglais ? "Full" : "Complet")
+                    </button>
+                }
             }
             else
             {

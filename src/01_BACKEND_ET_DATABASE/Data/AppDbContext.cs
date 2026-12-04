@@ -30,6 +30,9 @@ public class AppDbContext : DbContext
     // 7. SaaS Multi-organisations / Multi-tenant
     public DbSet<Organisation> Organisations => Set<Organisation>();
 
+    // 8. Paramétrage dynamique des fonctionnalités (Feature Flags)
+    public DbSet<ParametreFonctionnalite> ParametresFonctionnalites => Set<ParametreFonctionnalite>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -42,6 +45,11 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<LogAudit>().ToTable("LogsAudit");
         modelBuilder.Entity<SuggestionCitoyenne>().ToTable("SuggestionsCitoyennes");
         modelBuilder.Entity<Organisation>().ToTable("Organisations");
+        modelBuilder.Entity<ParametreFonctionnalite>().ToTable("ParametresFonctionnalites");
+
+        modelBuilder.Entity<ParametreFonctionnalite>()
+            .HasIndex(p => p.Cle)
+            .IsUnique();
 
         // SaaS : Index unique sur le slug d'organisation
         modelBuilder.Entity<Organisation>()

@@ -45,11 +45,12 @@ public static class InitialiseurDb
             context.Database.EnsureCreated();
         }
 
-        // Toujours garantir que les organisations SaaS, comptes administratifs, citoyens et avis de test existent
+        // Toujours garantir que les organisations SaaS, comptes administratifs, citoyens, avis et paramètres existent
         AssurerOrganisations(context);
         AssurerUtilisateurs(context);
         AssurerCitoyensMdp(context);
         AssurerAvisCitoyens(context);
+        AssurerParametresFonctionnalites(context);
 
         // Si les activités complètes de test existent déjà (incluant FestiVoix, une activité complète et l'activité passée)
         if (context.Activites.Count() >= 16 && 
@@ -764,6 +765,54 @@ public static class InitialiseurDb
                     index++;
                 }
 
+                context.SaveChanges();
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Crée au besoin la table ParametresFonctionnalites sur une base SQLite existante
+    /// et insère les interrupteurs par défaut manquants sans écraser les choix de l'administrateur.
+    /// </summary>
+    public static void AssurerParametresFonctionnalites(AppDbContext context)
+    {
+        try
+        {
+            if (context.Database.IsSqlite())
+            {
+                context.Database.ExecuteSqlRaw(@"
+                    CREATE TABLE IF NOT EXISTS ""ParametresFonctionnalites"" (
+                        ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_ParametresFonctionnalites"" PRIMARY KEY AUTOINCREMENT,
+                        ""Cle"" TEXT NOT NULL,
+                        ""Nom"" TEXT NOT NULL,
+                        ""Description"" TEXT NOT NULL DEFAULT '',
+                        ""Categorie"" TEXT NOT NULL DEFAULT 'Portail Citoyen',
+                        ""IconeCss"" TEXT NOT NULL DEFAULT 'bi-sliders',
+                        ""OrdreAffichage"" INTEGER NOT NULL DEFAULT 0,
+                        ""EstActive"" INTEGER NOT NULL DEFAULT 1,
+                        ""DateMiseAJour"" TEXT NOT NULL
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS ""IX_ParametresFonctionnalites_Cle"" ON ""ParametresFonctionnalites"" (""Cle"");
+                ");
+            }
+
+            var existantes = new HashSet<string>(
+                context.ParametresFonctionnalites.Select(p => p.Cle).ToList(),
+                StringComparer.OrdinalIgnoreCase);
+
+            bool ajouts = false;
+            foreach (var item in EngagementCitoyen.Backend.Services.ServiceParametresFonctionnalites.ObtenirCatalogueParDefaut())
+            {
+                if (!existantes.Contains(item.Cle))
+                {
+                    context.ParametresFonctionnalites.Add(item);
+                    ajouts = true;
+                }
+            }
+
+            if (ajouts)
+            {
                 context.SaveChanges();
             }
         }
