@@ -749,9 +749,6 @@ else
     [SupplyParameterFromQuery(Name = "search")]
     public string? SearchParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "autoauth")]
-    public bool? AutoAuthParam { get; set; }
-
     private string ongletActif = "dashboard";
     private bool _estModeSombre = false;
 
@@ -893,11 +890,6 @@ else
     protected override async Task OnInitializedAsync()
     {
         await ParametresService.ChargerEtatAsync();
-
-        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
-        {
-            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
-        }
 
         if (SessionAdminService.EstConnecte)
         {
@@ -1051,12 +1043,7 @@ else
             catch { }
         }
 
-        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
-        {
-            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
-        }
-
-        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
+        if (firstRender && !SessionAdminService.EstConnecte != true)
         {
             try
             {

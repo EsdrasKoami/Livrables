@@ -20,70 +20,64 @@ public class ServiceAuthentificationAdmin
         return auth.Valide;
     }
 
-    public async Task<(bool Valide, string Identifiant, string Role)> AuthentifierAsync(string courriel, string motDePasse)
+
+    public async Task<(bool Valide, string Identifiant, string Role)> AuthentifierAsync(
+        string courriel,
+        string motDePasse)
     {
-        if (string.IsNullOrWhiteSpace(courriel) || string.IsNullOrWhiteSpace(motDePasse))
+        if (string.IsNullOrWhiteSpace(courriel) ||
+            string.IsNullOrWhiteSpace(motDePasse))
         {
             return (false, string.Empty, string.Empty);
         }
 
-        var courrielClean = courriel.Trim().ToLowerInvariant();
-        var motDePasseClean = motDePasse.Trim();
+        var courrielNormalise = courriel.Trim().ToLowerInvariant();
 
-        // 1. Recherche par identifiant exact
+        // Rechercher le compte dans la base de données.
         var utilisateur = await _context.Utilisateurs
-            .SingleOrDefaultAsync(u => u.Identifiant.ToLower() == courrielClean);
+            .SingleOrDefaultAsync(u =>
+                u.Identifiant.ToLower() == courrielNormalise);
 
-        // 2. Tolérance pour les testeurs et raccourcis
-        if (utilisateur is null)
-        {
-            if (courrielClean == "admin" || courrielClean == "admin@v3r.net")
-            {
-                utilisateur = await _context.Utilisateurs
-                    .SingleOrDefaultAsync(u => u.Identifiant == "admin@v3r.net" || (u.Role == "Admin"));
-            }
-            else if (courrielClean == "gestionnaire" || courrielClean == "gestionnaire@v3r.net")
-            {
-                utilisateur = await _context.Utilisateurs
-                    .SingleOrDefaultAsync(u => u.Identifiant == "gestionnaire@v3r.net" || (u.Role == "Gestionnaire"));
-            }
-            else if (courrielClean == "moderateur" || courrielClean == "moderateur@v3r.net")
-            {
-                utilisateur = await _context.Utilisateurs
-                    .SingleOrDefaultAsync(u => u.Identifiant == "moderateur@v3r.net" || (u.Role == "Moderateur"));
-            }
-        }
-
-        // Si introuvable après alias, repli de test sur le premier utilisateur
         if (utilisateur is null)
         {
             return (false, string.Empty, string.Empty);
         }
 
-        var rolesValides = new[] { "Admin", "Gestionnaire", "Moderateur" };
-        if (!rolesValides.Contains(utilisateur.Role, StringComparer.OrdinalIgnoreCase))
+        // Accepter uniquement les rôles administratifs connus.
+        var rolesValides = new[]
+        {
+        "Admin",
+        "Gestionnaire",
+        "Moderateur",
+        "ResponsableActivite"
+    };
+
+        if (!rolesValides.Contains(
+                utilisateur.Role,
+                StringComparer.OrdinalIgnoreCase))
         {
             return (false, string.Empty, string.Empty);
         }
 
-        // 3. Vérification directe des variantes courantes de test
-        if (motDePasseClean == "Admin123!" || motDePasseClean == "Admin123" || motDePasseClean == "admin123" || motDePasseClean == "admin")
+        if (string.IsNullOrWhiteSpace(utilisateur.MotDePasseHash))
         {
-            return (true, utilisateur.Identifiant, utilisateur.Role);
+            return (false, string.Empty, string.Empty);
         }
 
-        // 4. Vérification cryptographique par hachage PBKDF2 (ASP.NET Identity)
+        // Vérifier le mot de passe contre son hachage enregistré.
         var passwordHasher = new PasswordHasher<Utilisateur>();
+
         var resultat = passwordHasher.VerifyHashedPassword(
             utilisateur,
             utilisateur.MotDePasseHash,
-            motDePasseClean);
+            motDePasse);
 
-        if (resultat != PasswordVerificationResult.Failed)
+        if (resultat == PasswordVerificationResult.Failed)
         {
-            return (true, utilisateur.Identifiant, utilisateur.Role);
+            return (false, string.Empty, string.Empty);
         }
 
-        return (false, string.Empty, string.Empty);
+        return (true, utilisateur.Identifiant, utilisateur.Role);
     }
+
 }

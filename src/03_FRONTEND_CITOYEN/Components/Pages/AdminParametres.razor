@@ -240,8 +240,6 @@ else
 }
 
 @code {
-    [SupplyParameterFromQuery(Name = "autoauth")]
-    public bool? AutoAuthParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "dark")]
     public bool? DarkParam { get; set; }
@@ -276,10 +274,6 @@ else
         {
             _estModeSombre = true;
         }
-        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
-        {
-            SessionAdminService.OuvrirSession("admin@v3r.net");
-        }
 
         if (SessionAdminService.EstConnecte)
         {
@@ -307,7 +301,7 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
+        if (firstRender && !SessionAdminService.EstConnecte != true)
         {
             try
             {

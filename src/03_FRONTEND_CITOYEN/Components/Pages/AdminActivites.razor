@@ -654,8 +654,6 @@ else
 }
 
 @code {
-    [SupplyParameterFromQuery(Name = "autoauth")]
-    public bool? AutoAuthParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "dark")]
     public bool? DarkParam { get; set; }
@@ -805,11 +803,6 @@ else
     {
         await ParametresService.ChargerEtatAsync();
 
-        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
-        {
-            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
-        }
-
         if (DarkParam == true)
         {
             _estModeSombre = true;
@@ -823,12 +816,6 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (AutoAuthParam == true && !SessionAdminService.EstConnecte)
-        {
-            SessionAdminService.OuvrirSession("admin.culture@v3r.net");
-            activites = await ServiceAdminActivites.ObtenirToutesLesActivitesAsync();
-            StateHasChanged();
-        }
 
         if (firstRender && DarkParam != true)
         {
@@ -844,7 +831,7 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte && AutoAuthParam != true)
+        if (firstRender && !SessionAdminService.EstConnecte != true)
         {
             try
             {
