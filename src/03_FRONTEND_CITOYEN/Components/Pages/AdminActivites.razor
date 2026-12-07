@@ -839,20 +839,13 @@ else
             catch { }
         }
 
-        if (firstRender && !SessionAdminService.EstConnecte != true)
-        {
-            try
-            {
-                if (firstRender && !SessionAdminService.EstConnecte)
-                {
-                    Navigation.NavigateTo("/admin/connexion", forceLoad: true);
-                    return;
-                }
-            }
-            catch { }
 
-            Navigation.NavigateTo("/admin/connexion");
+        if (firstRender && !SessionAdminService.EstConnecte)
+        {
+            Navigation.NavigateTo("/admin/connexion", forceLoad: true);
+            return;
         }
+
 
 
         if (SessionAdminService.EstConnecte && ouvertureDepuisLienEnAttente && ActiviteAModifier.HasValue)

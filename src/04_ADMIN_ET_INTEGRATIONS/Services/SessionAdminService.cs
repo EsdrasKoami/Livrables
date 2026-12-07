@@ -10,17 +10,26 @@ public class SessionAdminService
 
     public string Role { get; private set; } = "Gestionnaire";
 
-    public bool EstAdmin => string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
+    public bool EstAdmin =>
+        EstConnecte &&
+        string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
 
-    public bool EstGestionnaire => string.Equals(Role, "Gestionnaire", StringComparison.OrdinalIgnoreCase) || EstAdmin;
+    public bool EstGestionnaire =>
+        EstConnecte &&
+        (string.Equals(Role, "Gestionnaire", StringComparison.OrdinalIgnoreCase)
+         || EstAdmin);
 
-    public bool EstModerateur => string.Equals(Role, "Moderateur", StringComparison.OrdinalIgnoreCase);
+    public bool EstModerateur =>
+        EstConnecte &&
+        (string.Equals(Role, "Moderateur", StringComparison.OrdinalIgnoreCase)
+         || string.Equals(Role, "ResponsableActivite", StringComparison.OrdinalIgnoreCase));
 
     public bool PeutSupprimer => EstAdmin;
 
-    public bool PeutModifier => EstAdmin || string.Equals(Role, "Gestionnaire", StringComparison.OrdinalIgnoreCase);
+    public bool PeutModifier => EstAdmin || EstGestionnaire;
 
-    public bool PeutExporter => EstAdmin || string.Equals(Role, "Gestionnaire", StringComparison.OrdinalIgnoreCase);
+    public bool PeutExporter => EstConnecte;
+
 
     public string RoleAffichage => Role switch
     {

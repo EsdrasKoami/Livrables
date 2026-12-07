@@ -5,6 +5,7 @@ using EngagementCitoyen.Web.Admin.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using System.Security.Claims;
 
 namespace EngagementCitoyen.Tests;
 
@@ -180,15 +181,32 @@ public class AdminServicesTests
         var session = new SessionAdminService();
 
         Assert.False(session.EstConnecte);
-        Assert.Equal(string.Empty, session.Courriel);
 
-        session.OuvrirSession("gestionnaire@v3r.net");
+        var claims = new[]
+        {
+        new Claim(ClaimTypes.NameIdentifier, "gestionnaire@v3r.net"),
+        new Claim(ClaimTypes.Role, "Gestionnaire")
+    };
+
+        var utilisateur = new ClaimsPrincipal(
+            new ClaimsIdentity(claims, "TestAuth"));
+
+        session.ChargerDepuisIdentite(utilisateur);
+
         Assert.True(session.EstConnecte);
         Assert.Equal("gestionnaire@v3r.net", session.Courriel);
+        Assert.True(session.EstGestionnaire);
+        Assert.False(session.EstAdmin);
 
         session.FermerSession();
+
         Assert.False(session.EstConnecte);
-        Assert.Equal(string.Empty, session.Courriel);
+        Assert.False(session.PeutModifier);
+
+        session.ChargerDepuisIdentite(
+            new ClaimsPrincipal(new ClaimsIdentity()));
+
+        Assert.False(session.EstConnecte);
     }
 
     [Fact]
