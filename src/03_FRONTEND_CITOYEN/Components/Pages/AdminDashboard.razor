@@ -9,6 +9,8 @@
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = "ConsultationAdmin")]
 
 @inject AuthenticationStateProvider AuthStateProvider
 @inject SessionAdminService SessionAdminService

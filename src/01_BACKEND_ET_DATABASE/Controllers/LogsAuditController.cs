@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EngagementCitoyen.Backend.Controllers;
 
+[Authorize(Policy = "AdministrationComplete")]
 [ApiController]
 [Route("api/audit")]
 [Route("api/auditlogs")]

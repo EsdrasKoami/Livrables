@@ -8,6 +8,8 @@
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Policy = "AdministrationComplete")]
 
 @inject AuthenticationStateProvider AuthStateProvider
 @inject SessionAdminService SessionAdminService

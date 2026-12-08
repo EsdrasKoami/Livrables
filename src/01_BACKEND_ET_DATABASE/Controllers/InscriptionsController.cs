@@ -7,6 +7,7 @@ using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
 using Microsoft.Extensions.Logging;
 using EngagementCitoyen.Backend.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EngagementCitoyen.Backend.Controllers;
 
@@ -485,6 +486,7 @@ public class InscriptionsController : ControllerBase
     }
 
     // GET: api/inscriptions/5 (ou api/registrations/5)
+    [Authorize(Policy = "ConsultationAdmin")]
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -524,6 +526,7 @@ public class InscriptionsController : ControllerBase
     }
 
     // GET: api/inscriptions/activite/5
+    [Authorize(Policy = "ConsultationAdmin")]
     [HttpGet("activite/{activiteId:int}")]
     [ProducesResponseType(typeof(List<ReponseInscriptionDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenirParActivite(int activiteId)
@@ -868,6 +871,7 @@ public class InscriptionsController : ControllerBase
     /// Contrôle d'accès et vérification de billet numérique sécurisé (Ajout No 29 - Priorité Moyenne-Élevée).
     /// Vérifie la validité du passe sans exposer directement les données personnelles sensibles du citoyen (conforme Loi 25).
     /// </summary>
+    [Authorize(Policy = "ConsultationAdmin")]
     [HttpGet("billet/{jeton}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -947,6 +951,8 @@ public class InscriptionsController : ControllerBase
     /// Pointage en temps réel des présences par les organisateurs sur le terrain (Ajout No 30 - Priorité Moyenne).
     /// Permet de marquer un citoyen comme Présent, Absent, Retard ou Inscrit.
     /// </summary>
+    [Authorize(Policy = "ConsultationAdmin")]
+    [ValidateAntiForgeryToken]
     [HttpPatch("{id:int}/presence")]
     [HttpPost("{id:int}/presence")]
     [ProducesResponseType(typeof(ReponseInscriptionDto), StatusCodes.Status200OK)]

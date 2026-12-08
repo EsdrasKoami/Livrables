@@ -5,6 +5,7 @@ using EngagementCitoyen.Backend.Data;
 using EngagementCitoyen.Backend.DTOs;
 using EngagementCitoyen.Backend.Entities;
 using EngagementCitoyen.Backend.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EngagementCitoyen.Backend.Controllers;
 
@@ -207,6 +208,8 @@ public class ActivitesController : ControllerBase
 
     // PUT: api/activites/5/annuler (et api/activities/5/cancel)
     // Section 5 : Annulation d'activité avec journalisation obligatoire dans LogsAudit
+    [Authorize(Policy = "GestionActivites")]
+    [ValidateAntiForgeryToken]
     [HttpPut("{id:int}/annuler")]
     [HttpPut("{id:int}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -237,6 +240,8 @@ public class ActivitesController : ControllerBase
 
     // PUT: api/activites/5
     // Section 5 : Modification d'activité avec vérification de capacité et journalisation LogsAudit
+    [Authorize(Policy = "GestionActivites")]
+    [ValidateAntiForgeryToken]
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -288,6 +293,8 @@ public class ActivitesController : ControllerBase
 
     // DELETE: api/activites/5
     // Section 5 : Suppression définitive d'activité avec purge en cascade et journalisation LogsAudit
+    [Authorize(Policy = "AdministrationComplete")]
+    [ValidateAntiForgeryToken]
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
