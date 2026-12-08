@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 
 using EngagementCitoyen.Frontend.Services;
 using Microsoft.AspNetCore.Components;
@@ -106,6 +107,11 @@ builder.Services.AddScoped<ActiviteApiClient>();
 builder.Services.AddHostedService<TacheNettoyageReservations>();
 builder.Services.AddHostedService<TacheRetentionLoi25>();
 
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+});
+
 
 var app = builder.Build();
 
@@ -164,15 +170,52 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 
+app.MapGet("/admin/auth/csrf",
+    (HttpContext context, IAntiforgery antiforgery) =>
+    {
+        context.Response.Headers.CacheControl = "no-store";
+
+        var tokens = antiforgery.GetAndStoreTokens(context);
+
+        return Results.Ok(new
+        {
+            token = tokens.RequestToken
+        });
+    })
+    .AllowAnonymous();
+
+app.MapPost("/admin/auth/deconnexion",
+    async (HttpContext context, IAntiforgery antiforgery) =>
+    {
+        if (!await antiforgery.IsRequestValidAsync(context))
+        {
+            return Results.BadRequest(
+                "Jeton de sécurité invalide.");
+        }
+
+        await context.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        return Results.Ok();
+    })
+    .AllowAnonymous();
+
+
 app.MapPost("/admin/auth/connexion",
     async (
         HttpContext httpContext,
+        IAntiforgery antiforgery,
         ServiceAuthentificationAdmin authentification,
         RequeteConnexionAdmin requete) =>
     {
         var resultat = await authentification.AuthentifierAsync(
             requete.Courriel,
             requete.MotDePasse);
+
+        if (!await antiforgery.IsRequestValidAsync(httpContext))
+        {
+            return Results.BadRequest("Jeton de sécurité invalide.");
+        }
 
         if (!resultat.Valide)
         {

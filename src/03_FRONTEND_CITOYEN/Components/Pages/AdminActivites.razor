@@ -1108,17 +1108,34 @@ else
         }
     }
 
+
     private async Task SeDeconnecter()
     {
         try
         {
-            await JS.InvokeVoidAsync("sessionStorage.removeItem", "v3r_admin_session");
-        }
-        catch { }
+            bool succes = await JS.InvokeAsync<bool>(
+                "v3rDeconnexionAdmin");
 
-        SessionAdminService.FermerSession();
-        Navigation.NavigateTo("/admin/connexion");
+            if (!succes)
+            {
+                Console.Error.WriteLine(
+                    "La déconnexion serveur a échoué.");
+                return;
+            }
+
+            SessionAdminService.FermerSession();
+
+            Navigation.NavigateTo(
+                "/admin/connexion",
+                forceLoad: true);
+        }
+        catch (JSException ex)
+        {
+            Console.Error.WriteLine(
+                $"Erreur pendant la déconnexion : {ex.Message}");
+        }
     }
+
 
     public async ValueTask DisposeAsync()
     {

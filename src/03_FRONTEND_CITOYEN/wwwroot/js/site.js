@@ -1335,3 +1335,57 @@ window.v3rConnexionAdmin = async function (courriel, motDePasse) {
 };
 
 
+window.v3rObtenirJetonCsrf = async function () {
+    const response = await fetch("/admin/auth/csrf", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("Impossible d'obtenir le jeton CSRF.");
+    }
+
+    const data = await response.json();
+
+    if (!data.token) {
+        throw new Error("Jeton CSRF manquant.");
+    }
+
+    return data.token;
+};
+
+window.v3rConnexionAdmin = async function (courriel, motDePasse) {
+    const token = await window.v3rObtenirJetonCsrf();
+
+    const response = await fetch("/admin/auth/connexion", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": token
+        },
+        body: JSON.stringify({
+            courriel: courriel,
+            motDePasse: motDePasse
+        })
+    });
+
+    return response.ok;
+};
+
+window.v3rDeconnexionAdmin = async function () {
+    const token = await window.v3rObtenirJetonCsrf();
+
+    const response = await fetch("/admin/auth/deconnexion", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "X-CSRF-TOKEN": token
+        },
+        cache: "no-store"
+    });
+
+    return response.ok;
+};
+
