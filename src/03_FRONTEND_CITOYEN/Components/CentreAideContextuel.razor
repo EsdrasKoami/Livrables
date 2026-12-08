@@ -1,0 +1,279 @@
+@rendermode InteractiveServer
+@implements IDisposable
+@using System.Globalization
+@using System.Text
+@using Microsoft.AspNetCore.Components.Routing
+@using EngagementCitoyen.Web.Services
+@inject NavigationManager Navigation
+@inject SessionStateService SessionState
+
+@* Ajout fonctionnel No 74 : rubrique d'aide contextuelle, consultable au clavier.
+   Documentation en code (v1.0), sans exemple ni donnée personnelle réelle. *@
+<div class="aide-v3r">
+    @if (!_ouvert)
+    {
+        <button class="aide-v3r-declencheur" type="button"
+                @onclick="Ouvrir"
+                aria-expanded="false"
+                aria-controls="aide-v3r-panneau"
+                aria-label="@(Anglais ? "Open contextual help" : "Ouvrir l'aide contextuelle")">
+            <span aria-hidden="true">?</span>
+            @(Anglais ? "Help" : "Aide")
+        </button>
+    }
+    else
+    {
+        <section id="aide-v3r-panneau" class="aide-v3r-panneau"
+                 role="region" aria-labelledby="aide-v3r-titre"
+                 @onkeydown="GererClavier">
+            <div class="aide-v3r-entete">
+                <div>
+                    <h2 id="aide-v3r-titre">@(Anglais ? "Contextual help" : "Aide contextuelle")</h2>
+                    <p>@(Anglais ? "Help adapted to this page" : "Conseils adaptés à cette page")</p>
+                </div>
+                <button class="aide-v3r-fermer" type="button" @onclick="Fermer"
+                        aria-label="@(Anglais ? "Close help" : "Fermer l'aide")">×</button>
+            </div>
+
+            <div class="aide-v3r-contenu">
+                <label for="aide-v3r-recherche">
+                    @(Anglais ? "Search in help" : "Rechercher une procédure")
+                </label>
+                <input id="aide-v3r-recherche" type="search"
+                       placeholder="@(Anglais ? "e.g. registration, ticket" : "Ex. : inscription, billet")"
+                       @bind="_recherche" @bind:event="oninput" autocomplete="off" />
+
+                @if (string.IsNullOrWhiteSpace(_recherche))
+                {
+                    <p class="aide-v3r-contexte">
+                        @(Anglais ? "Recommended for this screen" : "Recommandé pour cet écran")
+                    </p>
+                }
+                else
+                {
+                    <p class="aide-v3r-contexte" role="status">
+                        @RubriquesVisibles.Count @(Anglais ? "matching topic(s)" : "rubrique(s) trouvée(s)")
+                    </p>
+                }
+
+                @if (RubriquesVisibles.Count == 0)
+                {
+                    <p role="status">@(Anglais ? "No matching topics. Try a different word." : "Aucun résultat. Essaie un autre mot-clé.")</p>
+                }
+                else
+                {
+                    @foreach (var rubrique in RubriquesVisibles)
+                    {
+                        <details class="aide-v3r-rubrique" @key="rubrique.Id">
+                            <summary>@(Anglais ? rubrique.TitreEn : rubrique.TitreFr)</summary>
+                            <p>@(Anglais ? rubrique.ExplicationEn : rubrique.ExplicationFr)</p>
+                            <p class="aide-v3r-exemple">
+                                <strong>@(Anglais ? "Example:" : "Exemple :")</strong>
+                                @(Anglais ? rubrique.ExempleEn : rubrique.ExempleFr)
+                            </p>
+                            <a href="@rubrique.Chemin">
+                                @(Anglais ? rubrique.LienEn : rubrique.LienFr)
+                            </a>
+                        </details>
+                    }
+                }
+            </div>
+            <footer class="aide-v3r-pied">
+                <span>@(Anglais ? "Documentation version 1.0" : "Documentation version 1.0")</span>
+                <a href="/">@(Anglais ? "Activity portal" : "Portail des activités")</a>
+            </footer>
+        </section>
+    }
+</div>
+
+@code {
+    private bool _ouvert;
+    private string _recherche = string.Empty;
+    private string _contexte = "accueil";
+    private bool Anglais => SessionState.EstAnglais;
+
+    private sealed record Rubrique(
+        string Id,
+        string TitreFr, string TitreEn,
+        string ExplicationFr, string ExplicationEn,
+        string ExempleFr, string ExempleEn,
+        string Chemin, string LienFr, string LienEn,
+        string[] Contextes);
+
+    // Contenu éditorial versionné avec le projet, sans données de véritables citoyens.
+    private static readonly Rubrique[] ToutesLesRubriques =
+    [
+        new("catalogue", "Trouver une activité", "Find an activity",
+            "Parcours le catalogue, choisis une activité et ouvre sa fiche pour lire les conditions et connaître les places disponibles.",
+            "Browse the catalogue, select an activity and open its details to check requirements and availability.",
+            "Tu souhaites participer à une activité : ouvre sa fiche avant de t'inscrire.",
+            "To participate, open the activity details before registering.",
+            "/", "Voir le catalogue", "Browse activities", ["accueil", "activite"]),
+
+        new("inscription", "Comment s'inscrire ?", "How to register",
+            "Sur la fiche d'une activité, clique sur S'inscrire, remplis les renseignements demandés et suis les étapes de validation du courriel.",
+            "Open an activity, choose Register, fill out the requested fields and complete email validation.",
+            "Si le courriel de validation n'est pas reçu, vérifie le dossier des courriels indésirables.",
+            "If the validation email is missing, check your spam folder.",
+            "/", "Choisir une activité", "Choose an activity", ["accueil", "activite", "inscription", "validation"]),
+
+        new("groupe", "Inscrire plusieurs personnes", "Register a group",
+            "Pendant l'inscription, indique le nombre de places souhaité. Le formulaire permet une démarche pour plusieurs personnes, selon la capacité disponible.",
+            "During registration, select the number of places. One registration can include several participants, subject to availability.",
+            "Pour une famille de trois, indique trois places plutôt que de créer trois demandes distinctes.",
+            "For a family of three, select three places instead of submitting three separate registrations.",
+            "/", "Parcourir les activités", "Browse activities", ["inscription", "activite"]),
+
+        new("attente", "Comprendre la liste d'attente", "Understanding the waitlist",
+            "Lorsqu'une activité est complète, rejoins la liste d'attente si elle est offerte. Le système traite les places libérées dans l'ordre de la file.",
+            "When an activity is full, join the waitlist if available. Openings are processed in queue order.",
+            "Une annulation peut libérer une place et permettre à la prochaine personne en attente de s'inscrire.",
+            "A cancellation may free a spot for the next person in the queue.",
+            "/mon-espace", "Consulter mon espace", "Open My Space", ["accueil", "activite", "inscription", "espace"]),
+
+        new("billet", "Retrouver un billet", "Find your ticket",
+            "Dans Mon Espace, connecte-toi avec ton compte citoyen pour consulter tes inscriptions et tes billets, lorsque le module est activé.",
+            "Sign in to My Space to review your registrations and tickets when this feature is enabled.",
+            "Après confirmation de l'inscription, retrouve le billet associé dans ton espace personnel.",
+            "After confirming registration, find its ticket in your personal space.",
+            "/mon-espace", "Ouvrir Mon Espace", "Open My Space", ["espace", "validation", "inscription"]),
+
+        new("annulation", "Annuler une inscription", "Cancel a registration",
+            "Utilise le lien d'annulation reçu par courriel ou les options proposées dans Mon Espace. La place libérée pourra être proposée à une autre personne.",
+            "Use the cancellation link in your email or the options in My Space. The released spot can be offered to someone else.",
+            "Si tu ne peux plus participer, annule plutôt que de conserver inutilement ta place.",
+            "If you cannot attend, cancel rather than holding the spot.",
+            "/mon-espace", "Consulter mes inscriptions", "View my registrations", ["espace", "desinscription", "validation"]),
+
+        new("agenda", "Ajouter une activité au calendrier", "Add an activity to your calendar",
+            "Lorsqu'une activité propose un fichier .ics, télécharge-le puis ouvre-le dans ton application de calendrier.",
+            "If an activity offers an .ics file, download it and open it in your calendar application.",
+            "Le fichier contient les détails de la séance; il ne représente pas un abonnement synchronisé.",
+            "The file contains event details; it is not a continuously synchronized subscription.",
+            "/", "Trouver une activité", "Find an activity", ["accueil", "activite", "espace"]),
+
+        new("admin-login", "Connexion administrative", "Admin sign-in",
+            "Choisis un compte de démonstration pour remplir le formulaire, puis clique sur Se connecter. Les boutons ne contournent pas la vérification du mot de passe.",
+            "Choose a demo account to fill out the form, then click Sign in. These buttons do not bypass password verification.",
+            "Le compte Gestionnaire ne doit pas accéder aux paramètres réservés à l'Administrateur.",
+            "A Manager account must not access Administrator-only settings.",
+            "/admin/connexion", "Ouvrir la connexion", "Open sign-in", ["admin-connexion"]),
+
+        new("admin-roles", "Permissions administratives", "Admin permissions",
+            "Les rôles contrôlent les opérations autorisées : consulter, gérer les activités ou administrer les paramètres. Un bouton masqué ne remplace pas un contrôle d'autorisation serveur.",
+            "Roles limit allowed operations: viewing, managing activities or changing settings. Hiding a button is not a substitute for server-side authorization.",
+            "Un Modérateur peut consulter le tableau de bord, mais ne doit pas supprimer une activité.",
+            "A Moderator may view the dashboard but must not delete an activity.",
+            "/admin", "Tableau de bord", "Dashboard", ["admin", "admin-activites", "admin-parametres"]),
+
+        new("admin-activites", "Gérer une activité", "Manage an activity",
+            "Depuis la gestion des activités, utilise le formulaire pour modifier les renseignements, ou l'action d'annulation si ton rôle l'autorise.",
+            "On the activities management page, use the form to edit details or cancel an activity if your role allows it.",
+            "Vérifie la date et la capacité avant d'enregistrer une modification.",
+            "Check the date and capacity before saving changes.",
+            "/admin/activites", "Gestion des activités", "Manage activities", ["admin", "admin-activites"]),
+
+        new("admin-presence", "Enregistrer une présence", "Record attendance",
+            "Au guichet administratif, ouvre la liste des participants et utilise le contrôle de présence prévu pour marquer leur statut.",
+            "In the admin check-in interface, open the participants list and use the attendance control to record their status.",
+            "Pour un participant arrivé en retard, sélectionne le statut correspondant plutôt que Présent.",
+            "For a late arrival, choose the matching status instead of Present.",
+            "/admin", "Ouvrir le tableau de bord", "Open dashboard", ["admin", "admin-activites"]),
+
+        new("admin-parametres", "Paramètres et modules", "Settings and modules",
+            "Les paramètres permettent d'activer ou désactiver certains modules. Ces opérations sont réservées aux comptes autorisés.",
+            "Settings let authorized accounts enable or disable selected modules.",
+            "Désactiver un module retire ses fonctions de l'interface, sans remplacer les permissions serveur.",
+            "Disabling a module hides its functionality but does not replace server-side authorization.",
+            "/admin/parametres", "Ouvrir les paramètres", "Open settings", ["admin-parametres"])
+    ];
+
+    protected override void OnInitialized()
+    {
+        _contexte = DeterminerContexte();
+        Navigation.LocationChanged += QuandLocalisationChange;
+        SessionState.OnChange += QuandSessionChange;
+    }
+
+    private void Ouvrir() => _ouvert = true;
+    private void Fermer()
+    {
+        _ouvert = false;
+        _recherche = string.Empty;
+    }
+
+    private void GererClavier(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Fermer();
+    }
+
+    private string DeterminerContexte()
+    {
+        var route = Navigation.ToBaseRelativePath(Navigation.Uri)
+            .Split('?', '#')[0].Trim('/').ToLowerInvariant();
+
+        if (route == "admin/connexion") return "admin-connexion";
+        if (route.StartsWith("admin/parametres")) return "admin-parametres";
+        if (route.StartsWith("admin/activites")) return "admin-activites";
+        if (route.StartsWith("admin")) return "admin";
+        if (route.StartsWith("inscription/")) return "inscription";
+        if (route.StartsWith("activites/")) return "activite";
+        if (route.StartsWith("validation")) return "validation";
+        if (route.StartsWith("desinscription")) return "desinscription";
+        if (route is "mon-espace" or "mes-inscriptions") return "espace";
+        return "accueil";
+    }
+
+    private IReadOnlyList<Rubrique> RubriquesVisibles
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(_recherche))
+            {
+                var terme = Normaliser(_recherche);
+                return ToutesLesRubriques
+                    .Where(r => Normaliser(string.Join(" ", new[]
+                    {
+                        r.TitreFr, r.TitreEn, r.ExplicationFr,
+                        r.ExplicationEn, r.ExempleFr, r.ExempleEn
+                    })).Contains(terme, StringComparison.Ordinal))
+                    .ToArray();
+            }
+
+            var dansContexte = ToutesLesRubriques
+                .Where(r => r.Contextes.Contains(_contexte, StringComparer.Ordinal))
+                .ToArray();
+            return dansContexte.Length > 0 ? dansContexte : ToutesLesRubriques.Take(3).ToArray();
+        }
+    }
+
+    private static string Normaliser(string texte)
+    {
+        var normalise = texte.Normalize(NormalizationForm.FormD);
+        var resultat = new StringBuilder(normalise.Length);
+        foreach (var caractere in normalise)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(caractere) != UnicodeCategory.NonSpacingMark)
+                resultat.Append(char.ToLowerInvariant(caractere));
+        }
+        return resultat.ToString().Normalize(NormalizationForm.FormC).Trim();
+    }
+
+    private void QuandLocalisationChange(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            _contexte = DeterminerContexte();
+            _recherche = string.Empty;
+            StateHasChanged();
+        });
+    }
+
+    private void QuandSessionChange() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= QuandLocalisationChange;
+        SessionState.OnChange -= QuandSessionChange;
+    }
+}

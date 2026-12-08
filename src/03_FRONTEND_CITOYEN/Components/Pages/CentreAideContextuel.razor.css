@@ -1,0 +1,91 @@
+/* Ajout No 74 — aide contextuelle; styles isolés au composant. */
+.aide-v3r {
+    position: fixed;
+    z-index: 1100;
+    left: 18px;
+    bottom: 18px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #172b47;
+}
+
+.aide-v3r-declencheur {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border: 2px solid #bcd6ed;
+    border-radius: 30px;
+    background: #004b82;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0, 30, 70, .22);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aide-v3r-declencheur span {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+}
+
+.aide-v3r-panneau {
+    width: min(380px, calc(100vw - 28px));
+    max-height: min(600px, calc(100dvh - 30px));
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    color: #172b47;
+    border: 1px solid #b5cada;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 30, 70, .25);
+}
+
+.aide-v3r-entete {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px;
+    background: #004b82;
+    color: white;
+}
+
+.aide-v3r-entete h2 { margin: 0; font-size: 19px; font-weight: 750; color: white; }
+.aide-v3r-entete p { margin: 3px 0 0; font-size: 12px; color: #eaf4ff; }
+.aide-v3r-fermer { border: 1px solid #e0ecf8; color: white; background: transparent;
+    border-radius: 6px; font-size: 23px; width: 34px; height: 34px; cursor: pointer; }
+
+.aide-v3r-contenu { padding: 15px; overflow-y: auto; overscroll-behavior: contain; }
+.aide-v3r-contenu label { display: block; font-weight: 700; margin-bottom: 7px; }
+.aide-v3r-contenu input { width: 100%; min-height: 39px; padding: 8px 10px;
+    border: 1px solid #7694af; border-radius: 7px; color: #172b47; background: white; }
+.aide-v3r-contexte { margin: 15px 0 9px; color: #44617e; font-size: 12px; font-weight: 650; }
+.aide-v3r-rubrique { border: 1px solid #d1dde9; border-radius: 8px; margin-bottom: 9px; background: #f8fbff; }
+.aide-v3r-rubrique summary { padding: 11px 12px; font-weight: 700; cursor: pointer; }
+.aide-v3r-rubrique p { margin: 0; padding: 0 12px 9px; }
+.aide-v3r-exemple { color: #4a6276; font-size: 13px; }
+.aide-v3r-rubrique a { display: inline-block; padding: 2px 12px 13px; color: #004b82; font-weight: 700; text-decoration: underline; }
+.aide-v3r-pied { display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 11px 15px; border-top: 1px solid #d1dde9; font-size: 12px; color: #4a6276; }
+.aide-v3r-pied a { color: #004b82; }
+
+.aide-v3r button:focus-visible, .aide-v3r a:focus-visible,
+.aide-v3r summary:focus-visible, .aide-v3r input:focus-visible {
+    outline: 3px solid #e7a54b;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .aide-v3r { left: 10px; bottom: 10px; }
+    .aide-v3r-panneau { max-height: calc(100dvh - 20px); }
+}
+
+@media (forced-colors: active) {
+    .aide-v3r-panneau, .aide-v3r-rubrique, .aide-v3r-declencheur { border: 2px solid CanvasText; }
+}
