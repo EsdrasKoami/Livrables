@@ -500,7 +500,7 @@
                                     <EditForm Model="@_formModel" OnValidSubmit="ConfirmerInscription" class="form-en-longueur">
                                         <DataAnnotationsValidator />
 
-                                        @if (SessionCitoyen.EstConnecte)
+                                        @if (SessionCitoyen.EstConnecte && F(ServiceParametresFonctionnalites.Cles.EspaceCitoyen))
                                         {
                                             <div style="background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                                                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -952,7 +952,7 @@
         if (firstRender)
         {
             await SessionState.InitialiserAsync(JSRuntime);
-            if (!SessionCitoyen.EstConnecte)
+            if (F(ServiceParametresFonctionnalites.Cles.EspaceCitoyen) && !SessionCitoyen.EstConnecte)
             {
                 await SessionCitoyen.InitialiserAsync(JSRuntime, DbContext);
                 if (SessionCitoyen.EstConnecte)

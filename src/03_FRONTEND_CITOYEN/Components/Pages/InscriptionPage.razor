@@ -1430,7 +1430,7 @@
         if (firstRender)
         {
             await SessionState.InitialiserAsync(JSRuntime);
-            if (!SessionCitoyen.EstConnecte)
+            if (F(ServiceParametresFonctionnalites.Cles.EspaceCitoyen) && !SessionCitoyen.EstConnecte)
             {
                 await SessionCitoyen.InitialiserAsync(JSRuntime, DbContext);
                 if (SessionCitoyen.EstConnecte)
