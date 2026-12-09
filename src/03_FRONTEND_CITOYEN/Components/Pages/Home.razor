@@ -2196,25 +2196,43 @@
         _userLongitude = SessionState.UserLongitude;
     }
 
+    private bool _disposed = false;
+    private readonly SemaphoreSlim _paramSyncLock = new(1, 1);
+
     private void OnParametresGlobauxChanges()
     {
+        if (_disposed) return;
+
         InvokeAsync(async () =>
         {
-            await ParametresService.ChargerEtatAsync(forcerRechargement: true);
-            StateHasChanged();
+            if (_disposed) return;
+            await _paramSyncLock.WaitAsync();
+            try
+            {
+                if (_disposed) return;
+                await ParametresService.ChargerEtatAsync(forcerRechargement: true);
+                StateHasChanged();
+            }
+            finally
+            {
+                _paramSyncLock.Release();
+            }
         });
     }
 
     private void OnSessionStateChanged()
     {
+        if (_disposed) return;
         InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
+        _disposed = true;
         SessionState.OnChange -= OnSessionStateChanged;
         SessionCitoyen.OnChange -= OnSessionStateChanged;
         ServiceParametresFonctionnalites.OnParametresModifiesGlobale -= OnParametresGlobauxChanges;
+        _paramSyncLock.Dispose();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -2846,7 +2864,7 @@
 
 
 
-    private async Task DemarrerInscription(ActiviteAffichage act)
+    private void DemarrerInscription(ActiviteAffichage act)
     {
         if (act == null || act.EstPassee)
         {

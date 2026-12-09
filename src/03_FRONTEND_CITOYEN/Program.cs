@@ -88,14 +88,30 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddCascadingAuthenticationState();
 
 
-// Étape 2 : Configuration du CORS pour autoriser les clients Blazor et externes
+// Étape 2 : Configuration du CORS pour autoriser uniquement les origines locales et tunnels autorisés
+var originesConfigurees = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowBlazorClient", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.SetIsOriginAllowed(origin =>
+        {
+            if (originesConfigurees.Contains(origin, StringComparer.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+            {
+                return false;
+            }
+
+            return uri.IsLoopback
+                || uri.Host.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+        })
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
     });
 });
 
@@ -161,7 +177,10 @@ try
         System.Diagnostics.Process.Start(psi);
     }
 }
-catch { }
+catch (Exception ex)
+{
+    app.Logger.LogWarning(ex, "Impossible de démarrer cloudflared.exe automatiquement.");
+}
 
 // Initialisation de la base de données et des données de seed
 using (var scope = app.Services.CreateScope())

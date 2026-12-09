@@ -19,15 +19,34 @@ public class InscriptionsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IEmailService? _emailService;
     private readonly ILogger<InscriptionsController>? _logger;
+    private readonly ServiceParametresFonctionnalites? _parametresService;
 
     public InscriptionsController(
         AppDbContext context,
         IEmailService? emailService = null,
-        ILogger<InscriptionsController>? logger = null)
+        ILogger<InscriptionsController>? logger = null,
+        ServiceParametresFonctionnalites? parametresService = null)
     {
         _context = context;
         _emailService = emailService;
         _logger = logger;
+        _parametresService = parametresService;
+    }
+
+    private async Task<IActionResult?> VerifierFonctionnaliteActiveAsync(string cle, string messageDesactivation)
+    {
+        if (_parametresService == null)
+        {
+            return null;
+        }
+
+        await _parametresService.ChargerEtatAsync();
+        if (!_parametresService.EstActive(cle))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = messageDesactivation });
+        }
+
+        return null;
     }
 
     // POST: api/inscriptions/activites/5/reserver (ou api/registrations/activities/5/hold)
@@ -39,6 +58,10 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ReserverPlace(int id)
     {
+        var refus = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes,
+            "Les inscriptions en ligne sont actuellement désactivées par l'administration.");
+        if (refus != null) return refus;
         var activite = await _context.Activites
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == id);
@@ -108,6 +131,19 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ConfirmerInscription([FromBody] ConfirmationInscriptionDto request)
     {
+        var refus = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes,
+            "Les inscriptions en ligne sont actuellement désactivées par l'administration.");
+        if (refus != null) return refus;
+
+        if (request is { NombrePlaces: > 1 })
+        {
+            var refusGroupe = await VerifierFonctionnaliteActiveAsync(
+                ServiceParametresFonctionnalites.Cles.InscriptionGroupeFamille,
+                "L'inscription familiale ou de groupe est actuellement désactivée.");
+            if (refusGroupe != null) return refusGroupe;
+        }
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
@@ -350,6 +386,19 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> InscrireDirectement([FromBody] DemandeInscriptionDto request)
     {
+        var refus = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes,
+            "Les inscriptions en ligne sont actuellement désactivées par l'administration.");
+        if (refus != null) return refus;
+
+        if (request is { NombrePlaces: > 1 })
+        {
+            var refusGroupe = await VerifierFonctionnaliteActiveAsync(
+                ServiceParametresFonctionnalites.Cles.InscriptionGroupeFamille,
+                "L'inscription familiale ou de groupe est actuellement désactivée.");
+            if (refusGroupe != null) return refusGroupe;
+        }
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
@@ -576,6 +625,11 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> AnnulerInscription(string jetonAnnulation)
     {
+        var refus = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.DesinscriptionAutonome,
+            "La désinscription autonome en ligne est actuellement désactivée.");
+        if (refus != null) return refus;
+
         if (string.IsNullOrWhiteSpace(jetonAnnulation))
         {
             return BadRequest(new { message = "Le jeton d'annulation est obligatoire." });
@@ -661,6 +715,16 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RejoindreListeAttente(int id, [FromBody] DemandeInscriptionDto request)
     {
+        var refusInscr = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes,
+            "Les inscriptions en ligne sont actuellement désactivées par l'administration.");
+        if (refusInscr != null) return refusInscr;
+
+        var refusAttente = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.ListeAttenteFifo,
+            "La liste d'attente est actuellement désactivée par l'administration.");
+        if (refusAttente != null) return refusAttente;
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
@@ -775,6 +839,7 @@ public class InscriptionsController : ControllerBase
     /// Permet à un citoyen de consulter l'ensemble de ses inscriptions actives,
     /// ses positions en liste d'attente et son historique simplement en renseignant son courriel.
     /// </summary>
+    [Authorize(Policy = "ConsultationAdmin")]
     [HttpGet("mes-inscriptions")]
     [HttpGet("my-registrations")]
     [ProducesResponseType(typeof(MesInscriptionsDto), StatusCodes.Status200OK)]
@@ -924,6 +989,11 @@ public class InscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SoumettreEvaluation(int id, [FromBody] EvaluationPostActiviteDto request)
     {
+        var refus = await VerifierFonctionnaliteActiveAsync(
+            ServiceParametresFonctionnalites.Cles.SondagesEvaluations,
+            "Les sondages et évaluations postactivité sont actuellement désactivés.");
+        if (refus != null) return refus;
+
         var inscription = await _context.Inscriptions
             .Include(i => i.Activite)
             .FirstOrDefaultAsync(i => i.Id == id);

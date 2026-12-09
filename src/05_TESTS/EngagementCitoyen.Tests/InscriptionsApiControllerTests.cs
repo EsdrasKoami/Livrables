@@ -261,4 +261,36 @@ public class InscriptionsApiControllerTests
         var confirmResult = await controller.ConfirmerInscription(confirmDto);
         Assert.IsType<NotFoundObjectResult>(confirmResult);
     }
+
+    [Fact]
+    public async Task FeatureFlagsDesactives_BloqueEndpointsInscriptions_AvecHttp403()
+    {
+        var db = CreerContexteEnMemoire(nameof(FeatureFlagsDesactives_BloqueEndpointsInscriptions_AvecHttp403));
+        db.Activites.Add(new Activite
+        {
+            Id = 99,
+            Titre = "Activité Test Flag",
+            Description = "Description",
+            Lieu = "Trois-Rivières",
+            CapaciteMax = 10,
+            DateHeure = DateTime.UtcNow.AddDays(5),
+            DateFin = DateTime.UtcNow.AddDays(5).AddHours(2),
+            Statut = StatutActivite.Ouverte
+        });
+        await db.SaveChangesAsync();
+
+        var parametres = new EngagementCitoyen.Backend.Services.ServiceParametresFonctionnalites(db);
+        await parametres.BasculerAsync(EngagementCitoyen.Backend.Services.ServiceParametresFonctionnalites.Cles.InscriptionsOuvertes, false, "admin@v3r.net");
+        await parametres.BasculerAsync(EngagementCitoyen.Backend.Services.ServiceParametresFonctionnalites.Cles.DesinscriptionAutonome, false, "admin@v3r.net");
+
+        var controller = new InscriptionsController(db, parametresService: parametres);
+
+        var resHold = await controller.ReserverPlace(99);
+        var objHold = Assert.IsType<ObjectResult>(resHold);
+        Assert.Equal(403, objHold.StatusCode);
+
+        var resCancel = await controller.AnnulerInscription("jeton-test");
+        var objCancel = Assert.IsType<ObjectResult>(resCancel);
+        Assert.Equal(403, objCancel.StatusCode);
+    }
 }

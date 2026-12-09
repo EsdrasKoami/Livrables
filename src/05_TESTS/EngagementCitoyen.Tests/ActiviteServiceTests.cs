@@ -83,12 +83,12 @@ public class ActiviteServiceTests
 
         service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111");
         
-        var beforeCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
+        var beforeCount = db.Inscriptions.Count(i => i.Citoyen != null && i.Citoyen.Courriel == "jean.dupont@v3r.ca");
         
         // Idempotence : Ne lève pas d'erreur lorsque autoriserIdempotence est activé
         service.Inscrire(1, "Jean Dupont", "jean.dupont@v3r.ca", "819-555-1111", autoriserIdempotence: true);
         
-        var afterCount = db.Inscriptions.Count(i => i.Citoyen.Courriel == "jean.dupont@v3r.ca");
+        var afterCount = db.Inscriptions.Count(i => i.Citoyen != null && i.Citoyen.Courriel == "jean.dupont@v3r.ca");
         Assert.Equal(1, beforeCount);
         Assert.Equal(1, afterCount);
     }
