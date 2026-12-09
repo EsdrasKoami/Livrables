@@ -37,7 +37,7 @@ def add_footer_and_header(doc, doc_title):
     footer = section.footer
     fp = footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    frun = fp.add_run("Génie Logiciel / Projet d'Intégration I (A2026) — Auteurs : E. Amedjiko, J. Beausoleil, Émile, L. Keren | Novembre 2026")
+    frun = fp.add_run("Génie Logiciel / Projet d'Intégration I (A2026) — Équipe TriNova V3R : E. Amedjiko, K. L. Bombo, É. R. Ntefack, J. Beausoleil | Décembre 2026")
     frun.font.name = 'Calibri'
     frun.font.size = Pt(8.5)
     frun.font.color.rgb = RGBColor(120, 120, 120)
@@ -165,8 +165,8 @@ def convert_md_to_docx(md_path, docx_path, doc_title):
             run.font.size = Pt(8)
             run.font.color.rgb = RGBColor(200, 200, 200)
         # Image markdown: ![caption](path)
-        img_match = re.match(r'!\[(.*?)\]\((.*?)\)', line.strip())
-        if img_match:
+        elif re.match(r'!\[(.*?)\]\((.*?)\)', line.strip()):
+            img_match = re.match(r'!\[(.*?)\]\((.*?)\)', line.strip())
             caption = img_match.group(1)
             img_rel = img_match.group(2)
             md_dir = os.path.dirname(md_path)
@@ -264,6 +264,10 @@ def process_table(doc, rows):
 
     for r_idx, row in enumerate(parsed):
         is_header = (r_idx == 0)
+        trPr = table.rows[r_idx]._tr.get_or_add_trPr()
+        trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+        if is_header:
+            trPr.append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
         for c_idx in range(col_count):
             val = row[c_idx] if c_idx < len(row) else ""
             cell = table.cell(r_idx, c_idx)
