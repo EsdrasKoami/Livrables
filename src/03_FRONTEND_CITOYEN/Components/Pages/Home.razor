@@ -1880,6 +1880,8 @@
 
     private bool _doitInitialiserCarte = false;
 
+    private bool _defilementInscriptionEnAttente = false;
+
 
 
     // Cache local des activités pour éviter les appels DB répétés à chaque re-render
@@ -2268,16 +2270,20 @@
 
             _doitInitialiserMiniCarte = false;
 
-            try
 
+            if (!_defilementInscriptionEnAttente)
             {
 
-                await JSRuntime.InvokeVoidAsync("window.defilerHautPage");
+                try
 
+                {
+
+                    await JSRuntime.InvokeVoidAsync("window.defilerHautPage");
+
+                }
+
+                catch { }
             }
-
-            catch { }
-
 
 
             await Task.Delay(100);
@@ -2326,6 +2332,24 @@
 
             }
 
+        }
+
+
+        if (_defilementInscriptionEnAttente)
+        {
+            _defilementInscriptionEnAttente = false;
+
+            try
+            {
+                await JSRuntime.InvokeVoidAsync(
+                    "window.defilerVersElement",
+                    "formulaire-inscription");
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(
+                    $"Erreur de défilement : {ex.Message}");
+            }
         }
 
     }
@@ -2859,15 +2883,11 @@
             _formModel.Courriel = SessionCitoyen.Courriel;
             _formModel.Telephone = SessionCitoyen.Telephone;
         }
-        _doitInitialiserMiniCarte = true;
-        StateHasChanged();
 
-        await Task.Delay(50);
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("window.defilerVersElement", "formulaire-inscription");
-        }
-        catch { }
+        _doitInitialiserMiniCarte = true;
+        _defilementInscriptionEnAttente = true;
+
+        StateHasChanged();
     }
 
     private void ConfirmerInscriptionDetail()

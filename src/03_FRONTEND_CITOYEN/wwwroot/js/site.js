@@ -1389,3 +1389,28 @@ window.v3rDeconnexionAdmin = async function () {
     return response.ok;
 };
 
+
+window.defilerVersElement = function (elementId) {
+    const element = document.getElementById(elementId);
+
+    if (!element) {
+        console.warn("Élément introuvable :", elementId);
+        return false;
+    }
+
+    // Évite que le menu supérieur masque le formulaire.
+    element.style.scrollMarginTop = "85px";
+
+    // Respecte les préférences d'accessibilité.
+    const mouvementReduit = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    element.scrollIntoView({
+        behavior: mouvementReduit ? "auto" : "smooth",
+        block: "start"
+    });
+
+    return true;
+};
+
