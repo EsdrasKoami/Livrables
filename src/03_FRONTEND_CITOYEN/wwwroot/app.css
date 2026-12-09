@@ -335,7 +335,7 @@ h1, h2, h3, h4, h5, h6,
     }
 
     .hero-banner {
-        padding: 24px 16px 20px 16px;
+        padding: 14px 14px 12px 14px;
     }
 }
 
@@ -2137,7 +2137,7 @@ h1, h2, h3, h4, h5, h6,
 
     .hero-banner {
 
-        padding: 24px 14px 20px 14px;
+        padding: 14px 14px 12px 14px;
 
     }
 
@@ -2145,7 +2145,7 @@ h1, h2, h3, h4, h5, h6,
 
     .hero-title {
 
-        font-size: 1.7rem;
+        font-size: 1.45rem;
 
         line-height: 1.2;
 
@@ -2715,56 +2715,173 @@ h1, h2, h3, h4, h5, h6,
 
 
 
-@media (max-width: 680px) {
+.recherche-ligne-principale {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+}
 
+.recherche-actions-secondaires {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-filtres-mobile {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #ffffff;
+    color: #003366;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0 12px;
+    height: 42px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-filtres-mobile.active {
+    background: #eff6ff;
+    border-color: #0076D5;
+    color: #0076D5;
+}
+
+.mobile-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #003366;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.mobile-active-filter-chip {
+    display: none;
+}
+
+.filtres-avances-zone {
+    display: block;
+}
+
+@media (max-width: 768px) {
     .recherche-et-vue-ligne {
-
         flex-direction: column;
-
         align-items: stretch;
-
-        gap: 10px;
-
+        gap: 8px;
+        margin-bottom: 10px;
     }
 
-
+    .recherche-ligne-principale {
+        width: 100%;
+        min-width: 0;
+    }
 
     .recherche-box {
-
-        width: 100%;
-
-        min-width: 100%;
-
+        flex: 1;
+        min-width: 0;
+        width: auto;
     }
 
+    .btn-filtres-mobile {
+        display: inline-flex;
+    }
 
+    .recherche-actions-secondaires {
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
 
     .vue-toggle-group {
-
-        width: 100%;
-
+        flex: 1;
         display: flex;
-
+        min-width: 0;
     }
-
-
 
     .vue-toggle-btn {
-
         flex: 1;
-
     }
-
-
 
     .btn-proximite-cta {
-
-        width: 100%;
-
+        flex: 1;
         justify-content: center;
-
+        padding: 8px 10px;
+        font-size: 0.84rem;
+        white-space: nowrap;
     }
 
+    .filtres-avances-zone {
+        display: none;
+    }
+
+    .filtres-avances-zone.mobile-open {
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .mobile-active-filter-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 7px 12px;
+        margin-bottom: 12px;
+        font-size: 0.83rem;
+        color: #1e3a8a;
+    }
+
+    .dark-theme .btn-filtres-mobile {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-color: #334155;
+    }
+
+    .dark-theme .mobile-active-filter-chip {
+        background: rgba(30, 58, 138, 0.3);
+        border-color: #3b82f6;
+        color: #bfdbfe;
+    }
+}
+
+@media (max-width: 680px) {
+    .recherche-box {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+    }
+
+    .vue-toggle-group {
+        flex: 1;
+        width: auto;
+        display: flex;
+    }
+
+    .vue-toggle-btn {
+        flex: 1;
+    }
+
+    .btn-proximite-cta {
+        flex: 1;
+        width: auto;
+        justify-content: center;
+    }
 }
 
 
@@ -11368,6 +11485,9 @@ body.high-contrast .btn-creer-activite:hover {
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .date-pill:hover {

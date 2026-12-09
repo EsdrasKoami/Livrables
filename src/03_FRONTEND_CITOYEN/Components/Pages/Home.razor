@@ -183,85 +183,36 @@
 
 
             <div class="header-right-mobile">
-
-                @if (F(ServiceParametresFonctionnalites.Cles.AccessibiliteWcag))
-                {
-                <button type="button" 
-
-                        class="a11y-toggle-btn-mobile @(SessionState.ContrasteEleve ? "active" : "")" 
-
-                        @onclick="BasculerContraste" 
-
-                        title="Contraste élevé (A11y)" 
-
-                        aria-label="Contraste élevé">
-
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-
-                        <circle cx="12" cy="12" r="3"></circle>
-
-                    </svg>
-
-                </button>
-
-                <ControleTaillePolice EstMobile="true" />
-                }
-
                 @if (F(ServiceParametresFonctionnalites.Cles.ModeSombreCitoyen))
                 {
                 <button type="button" class="theme-toggle-btn-mobile" @onclick="BasculerModeSombre" title="@(SessionState.ModeSombre ? (SessionState.EstAnglais ? "Light mode" : "Mode clair") : (SessionState.EstAnglais ? "Dark mode" : "Mode sombre"))" aria-label="Basculer le mode sombre">
-
                     @if (SessionState.ModeSombre)
-
                     {
-
                         <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
                             <circle cx="12" cy="12" r="5"></circle>
-
                             <line x1="12" y1="1" x2="12" y2="3"></line>
-
                             <line x1="12" y1="21" x2="12" y2="23"></line>
-
                             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-
                             <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-
                             <line x1="1" y1="12" x2="3" y2="12"></line>
-
                             <line x1="21" y1="12" x2="23" y2="12"></line>
-
                             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-
                             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-
                         </svg>
-
                     }
-
                     else
-
                     {
-
                         <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-
                         </svg>
-
                     }
-
                 </button>
                 }
 
                 @if (F(ServiceParametresFonctionnalites.Cles.BilinguismeFrEn))
                 {
                 <button type="button" class="lang-toggle-btn-mobile" @onclick="BasculerLangue">
-
                     @(SessionState.EstAnglais ? "FR" : "EN")
-
                 </button>
                 }
 
@@ -330,45 +281,48 @@
                 </button>
 
                 <button type="button" class="drawer-btn" @onclick='() => { _vueContact = true; _vueAide = false; _activiteDetail = null; _afficherGrandeCarteLieu = false; _menuMobile = false; }'>
-
                     @(SessionState.EstAnglais ? "Contact Us" : "Nous contacter")
-
                 </button>
 
-                <div class="drawer-divider"></div>
+                @if (F(ServiceParametresFonctionnalites.Cles.EspaceCitoyen))
+                {
+                    <a href="/mes-inscriptions" class="drawer-btn" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <i class="bi @(SessionCitoyen.EstConnecte ? "bi-person-check-fill text-success" : "bi-person-circle")" aria-hidden="true"></i>
+                        <span>@(SessionCitoyen.EstConnecte ? (SessionState.EstAnglais ? $"My Space ({SessionCitoyen.Prenom})" : $"Mon Espace ({SessionCitoyen.Prenom})") : (SessionState.EstAnglais ? "My Space" : "Mon Espace"))</span>
+                    </a>
+                }
 
-                <button type="button" class="drawer-btn @(SessionState.ContrasteEleve ? "active" : "")" @onclick="BasculerContraste" style="display: flex; align-items: center; gap: 8px;">
+                @if (F(ServiceParametresFonctionnalites.Cles.AccessibiliteWcag))
+                {
+                    <div class="drawer-divider"></div>
 
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-
-                        <circle cx="12" cy="12" r="3"></circle>
-
-                    </svg>
-
-                    <span>@(SessionState.ContrasteEleve ? (SessionState.EstAnglais ? "High Contrast: ON" : "Contraste élevé : ACTIF") : (SessionState.EstAnglais ? "High Contrast: OFF" : "Contraste élevé : INACTIF"))</span>
-
-                </button>
-
-                <div class="drawer-text-size-control">
-                    <div class="drawer-text-size-label">
+                    <button type="button" class="drawer-btn @(SessionState.ContrasteEleve ? "active" : "")" @onclick="BasculerContraste" style="display: flex; align-items: center; gap: 8px;">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="4 7 4 4 20 4 20 7"></polyline>
-                            <line x1="9" y1="20" x2="15" y2="20"></line>
-                            <line x1="12" y1="4" x2="12" y2="20"></line>
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <span>@(SessionState.EstAnglais ? $"Text: {SessionState.ObtenirNomTaille(true)} ({SessionState.ObtenirPourcentageTaille()})" : $"Texte : {SessionState.ObtenirNomTaille(false)} ({SessionState.ObtenirPourcentageTaille()})")</span>
+                        <span>@(SessionState.ContrasteEleve ? (SessionState.EstAnglais ? "High Contrast: ON" : "Contraste élevé : ACTIF") : (SessionState.EstAnglais ? "High Contrast: OFF" : "Contraste élevé : INACTIF"))</span>
+                    </button>
+
+                    <div class="drawer-text-size-control">
+                        <div class="drawer-text-size-label">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                                <line x1="9" y1="20" x2="15" y2="20"></line>
+                                <line x1="12" y1="4" x2="12" y2="20"></line>
+                            </svg>
+                            <span>@(SessionState.EstAnglais ? $"Text: {SessionState.ObtenirNomTaille(true)} ({SessionState.ObtenirPourcentageTaille()})" : $"Texte : {SessionState.ObtenirNomTaille(false)} ({SessionState.ObtenirPourcentageTaille()})")</span>
+                        </div>
+                        <div class="drawer-text-size-actions">
+                            <button type="button" class="drawer-step-btn" @onclick="DiminuerTaillePolice" disabled="@SessionState.EstTailleMinimale" title="A-">A−</button>
+                            <button type="button" class="drawer-step-btn" @onclick="AugmenterTaillePolice" disabled="@SessionState.EstTailleMaximale" title="A+">A+</button>
+                            @if (!SessionState.EstTailleMinimale)
+                            {
+                                <button type="button" class="drawer-step-btn drawer-step-reset" @onclick="ReinitialiserTaillePolice" title="100%">↺ 100%</button>
+                            }
+                        </div>
                     </div>
-                    <div class="drawer-text-size-actions">
-                        <button type="button" class="drawer-step-btn" @onclick="DiminuerTaillePolice" disabled="@SessionState.EstTailleMinimale" title="A-">A−</button>
-                        <button type="button" class="drawer-step-btn" @onclick="AugmenterTaillePolice" disabled="@SessionState.EstTailleMaximale" title="A+">A+</button>
-                        @if (!SessionState.EstTailleMinimale)
-                        {
-                            <button type="button" class="drawer-step-btn drawer-step-reset" @onclick="ReinitialiserTaillePolice" title="100%">↺ 100%</button>
-                        }
-                    </div>
-                </div>
+                }
 
             </nav>
 
@@ -1224,102 +1178,102 @@
 
             <search class="recherche-et-vue-ligne" role="search" aria-label="@(SessionState.EstAnglais ? "Search and filter activities" : "Rechercher et filtrer les activités citoyennes")">
 
-                @if (F(ServiceParametresFonctionnalites.Cles.RechercheEtCategories))
-                {
-                <div class="recherche-box">
-
-                    <label for="recherche-activite-input" class="sr-only">
-
-                        @(SessionState.EstAnglais ? "Search by keyword, location, theme" : "Rechercher par mot-clé, lieu ou thématique")
-
-                    </label>
-
-                    <input id="recherche-activite-input"
-
-                           type="search"
-
-                           class="recherche-input"
-
-                           autocomplete="off"
-
-                           spellcheck="false"
-
-                           placeholder="@(SessionState.EstAnglais ? "Search by keyword, location, theme..." : "Rechercher par mot-clé, lieu, thème...")"
-
-                           value="@_rechercheTexte"
-
-                           @oninput="OnRechercheInput"
-
-                           role="searchbox"
-
-                           aria-label="@(SessionState.EstAnglais ? "Search by keyword, location, theme" : "Rechercher par mot-clé, lieu ou thématique")" />
-
-                    @if (!string.IsNullOrEmpty(_rechercheTexte))
-
+                <div class="recherche-ligne-principale">
+                    @if (F(ServiceParametresFonctionnalites.Cles.RechercheEtCategories))
                     {
-
-                        <button type="button" class="recherche-clear-btn" @onclick="EffacerRecherche" title="Effacer la recherche" aria-label="Effacer le texte saisi"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-
-                        </svg></button>
-
+                    <div class="recherche-box">
+                        <label for="recherche-activite-input" class="sr-only">
+                            @(SessionState.EstAnglais ? "Search by keyword, location, theme" : "Rechercher par mot-clé, lieu ou thématique")
+                        </label>
+                        <input id="recherche-activite-input"
+                               type="search"
+                               class="recherche-input"
+                               autocomplete="off"
+                               spellcheck="false"
+                               placeholder="@(SessionState.EstAnglais ? "Search by keyword, location, theme..." : "Rechercher par mot-clé, lieu, thème...")"
+                               value="@_rechercheTexte"
+                               @oninput="OnRechercheInput"
+                               role="searchbox"
+                               aria-label="@(SessionState.EstAnglais ? "Search by keyword, location, theme" : "Rechercher par mot-clé, lieu ou thématique")" />
+                        @if (!string.IsNullOrEmpty(_rechercheTexte))
+                        {
+                            <button type="button" class="recherche-clear-btn" @onclick="EffacerRecherche" title="Effacer la recherche" aria-label="Effacer le texte saisi"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg></button>
+                        }
+                    </div>
                     }
 
+                    @if (F(ServiceParametresFonctionnalites.Cles.FiltresAvancesDates) || F(ServiceParametresFonctionnalites.Cles.RechercheEtCategories))
+                    {
+                        <button type="button"
+                                class="btn-filtres-mobile @(_filtresMobilesOuverts || NbFiltresActifs > 0 ? "active" : "")"
+                                @onclick="() => _filtresMobilesOuverts = !_filtresMobilesOuverts"
+                                aria-expanded="@_filtresMobilesOuverts.ToString().ToLowerInvariant()"
+                                aria-controls="filtres-avances-zone">
+                            <i class="bi bi-sliders" aria-hidden="true"></i>
+                            <span>@(SessionState.EstAnglais ? "Filters" : "Filtres")</span>
+                            @if (NbFiltresActifs > 0)
+                            {
+                                <span class="mobile-filter-badge">@NbFiltresActifs</span>
+                            }
+                        </button>
+                    }
                 </div>
-                }
 
+                <div class="recherche-actions-secondaires">
+                    @if (F(ServiceParametresFonctionnalites.Cles.CarteInteractive))
+                    {
+                    <div class="vue-toggle-group">
+                        <button type="button" class="vue-toggle-btn @(!_vueCarte ? "active" : "")" @onclick="() => BasculerVue(false)" title="@(SessionState.EstAnglais ? "List View" : "Vue Liste")" aria-label="Liste">
+                            @(SessionState.EstAnglais ? "List" : "Liste")
+                        </button>
+                        <button type="button" class="vue-toggle-btn vue-toggle-pin-btn @(_vueCarte ? "active" : "")" @onclick="() => CliquerBoutonCarte()" title="@(SessionState.EstAnglais ? "Interactive Map" : "Carte interactive")" aria-label="Carte interactive">
+                            <svg class="icon-pin-fb" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                            </svg>
+                        </button>
+                    </div>
+                    }
 
-                @if (F(ServiceParametresFonctionnalites.Cles.CarteInteractive))
-                {
-                <div class="vue-toggle-group">
-
-                    <button type="button" class="vue-toggle-btn @(!_vueCarte ? "active" : "")" @onclick="() => BasculerVue(false)" title="@(SessionState.EstAnglais ? "List View" : "Vue Liste")" aria-label="Liste">
-
-                        @(SessionState.EstAnglais ? "List" : "Liste")
-
-                    </button>
-
-                    <button type="button" class="vue-toggle-btn vue-toggle-pin-btn @(_vueCarte ? "active" : "")" @onclick="() => CliquerBoutonCarte()" title="@(SessionState.EstAnglais ? "Interactive Map" : "Carte interactive")" aria-label="Carte interactive">
-
-                        <svg class="icon-pin-fb" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-
+                    @if (F(ServiceParametresFonctionnalites.Cles.GeolocalisationProximite))
+                    {
+                    <button type="button" class="btn-proximite-cta @(_filtreProximiteActif ? "active" : "")" @onclick="CliquerBoutonProximite" title="@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Click to revert to full list" : "Cliquer pour revenir à la liste complète") : (SessionState.EstAnglais ? "Find activities nearby" : "Trouver les activités à proximité"))">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="22" y1="12" x2="18" y2="12" />
+                            <line x1="6" y1="12" x2="2" y2="12" />
+                            <line x1="12" y1="6" x2="12" y2="2" />
+                            <line x1="12" y1="22" x2="12" y2="18" />
                         </svg>
-
+                        <span>@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Nearby (Active)" : "À proximité (Actif)") : (SessionState.EstAnglais ? "Activities nearby" : "Activités à proximité"))</span>
                     </button>
-
+                    }
                 </div>
-                }
-
-
-                @if (F(ServiceParametresFonctionnalites.Cles.GeolocalisationProximite))
-                {
-                <button type="button" class="btn-proximite-cta @(_filtreProximiteActif ? "active" : "")" @onclick="CliquerBoutonProximite" title="@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Click to revert to full list" : "Cliquer pour revenir à la liste complète") : (SessionState.EstAnglais ? "Find activities nearby" : "Trouver les activités à proximité"))">
-
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-                        <circle cx="12" cy="12" r="10" />
-
-                        <line x1="22" y1="12" x2="18" y2="12" />
-
-                        <line x1="6" y1="12" x2="2" y2="12" />
-
-                        <line x1="12" y1="6" x2="12" y2="2" />
-
-                        <line x1="12" y1="22" x2="12" y2="18" />
-
-                    </svg>
-
-                    <span>@(_filtreProximiteActif ? (SessionState.EstAnglais ? "Nearby (Active)" : "À proximité (Actif)") : (SessionState.EstAnglais ? "Activities nearby" : "Activités à proximité"))</span>
-
-                </button>
-                }
 
             </search>
+
+            @if (!_filtresMobilesOuverts && NbFiltresActifs > 0)
+            {
+                <div class="mobile-active-filter-chip" role="status">
+                    <span>
+                        <i class="bi bi-funnel-fill" aria-hidden="true"></i>
+                        <strong>@ActivitesFiltrees.Count()</strong> @(ActivitesFiltrees.Count() == 1 ? (SessionState.EstAnglais ? "activity" : "activité") : (SessionState.EstAnglais ? "activities" : "activités"))
+                        @if (_filtreSelectionne != "Tous")
+                        {
+                            <span>&bull; @TraductionActiviteHelper.TraduireTag(_filtreSelectionne, SessionState.EstAnglais)</span>
+                        }
+                        @if (_filtreDateMode != "toutes" || _filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue)
+                        {
+                            <span>&bull; @ObtenirTexteFiltreDateActif()</span>
+                        }
+                    </span>
+                    <button type="button" class="btn-reset-date-link" @onclick="ReinitialiserTousFiltres">
+                        @(SessionState.EstAnglais ? "Clear" : "Effacer")
+                    </button>
+                </div>
+            }
 
 
 
@@ -1349,6 +1303,7 @@
 
 
 
+            <div id="filtres-avances-zone" class="filtres-avances-zone @(_filtresMobilesOuverts ? "mobile-open" : "")">
             <!-- FILTRE D'ACTIVITÉ PAR DATE ET INTERVALLE (Exigence citoyenne & Style Google Mail) -->
             @if (F(ServiceParametresFonctionnalites.Cles.FiltresAvancesDates))
             {
@@ -1496,8 +1451,9 @@
 
                 @if (!EstPeriodeDatesInvalide && (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes"))
                 {
+                    var nbFiltrees = ActivitesFiltrees.Count();
                     <div class="filtre-date-bar-active">
-                        <span><i class="bi bi-calendar-event"></i> @ObtenirTexteFiltreDateActif() &mdash; <strong>@ActivitesFiltrees.Count()</strong> @(SessionState.EstAnglais ? "activities found" : "activités trouvées")</span>
+                        <span><i class="bi bi-calendar-event"></i> @ObtenirTexteFiltreDateActif() &mdash; <strong>@nbFiltrees</strong> @(nbFiltrees == 1 ? (SessionState.EstAnglais ? "activity found" : "activité trouvée") : (SessionState.EstAnglais ? "activities found" : "activités trouvées"))</span>
                         <button type="button" class="btn-reset-date-link" @onclick="ReinitialiserFiltreDate">
                             @(SessionState.EstAnglais ? "Show all dates" : "Afficher toutes les dates")
                         </button>
@@ -1544,6 +1500,7 @@
 
             </nav>
             }
+            </div>
 
 
 
@@ -1931,7 +1888,12 @@
     private DateTime? _filtreDateDebut = null;
     private DateTime? _filtreDateFin = null;
     private bool _afficherPanneauPeriode = false;
+    private bool _filtresMobilesOuverts = false;
     private bool EstPeriodeDatesInvalide => _filtreDateDebut.HasValue && _filtreDateFin.HasValue && _filtreDateDebut.Value.Date > _filtreDateFin.Value.Date;
+    private int NbFiltresActifs =>
+        (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes" ? 1 : 0)
+        + (_filtreSelectionne != "Tous" ? 1 : 0)
+        + (_filtreProximiteActif ? 1 : 0);
     private string _filtreDateExacteString => _filtreDateExacte?.ToString("yyyy-MM-dd") ?? string.Empty;
     private string _filtreDateDebutString => _filtreDateDebut?.ToString("yyyy-MM-dd") ?? string.Empty;
     private string _filtreDateFinString => _filtreDateFin?.ToString("yyyy-MM-dd") ?? string.Empty;
