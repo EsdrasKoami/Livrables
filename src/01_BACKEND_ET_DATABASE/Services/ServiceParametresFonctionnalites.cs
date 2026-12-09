@@ -157,7 +157,7 @@ public class ServiceParametresFonctionnalites
         new()
         {
             Cle = Cles.ListeAttenteFifo,
-            Nom = "File d'attente intelligente (FIFO)",
+            Nom = "File d'attente par ordre d'arrivée",
             Description = "Permet de rejoindre une file d'attente lorsqu'une activité est complète et d'être promu automatiquement.",
             Categorie = "Inscriptions & Billetterie",
             IconeCss = "bi-clock-history",
@@ -327,7 +327,7 @@ public class ServiceParametresFonctionnalites
         new()
         {
             Cle = Cles.SuiviListesAttenteAdmin,
-            Nom = "Suivi consolidé des files d'attente FIFO côté gestionnaire",
+            Nom = "Suivi des listes d'attente par ordre d'arrivée côté gestionnaire",
             Description = "Affiche l'onglet Listes d'attente & Présences dans l'administration ainsi que l'onglet File d'attente par activité.",
             Categorie = "Administration",
             IconeCss = "bi-hourglass-split",

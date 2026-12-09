@@ -490,7 +490,7 @@
                     <div class="card h-100 shadow-sm border-0 bg-light p-3">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <i class="bi bi-clock-history fs-4 text-warning"></i>
-                            <h2 class="h6 mb-0 fw-bold">1. Liste d'attente intelligente (FIFO)</h2>
+                            <h2 class="h6 mb-0 fw-bold">1. Liste d'attente par ordre d'arrivée</h2>
                         </div>
                         <p class="small text-secondary mb-0">
                             Lorsqu'une activité est complète, le bouton « Liste d'attente » vous permet d'obtenir un rang équitable (#1, #2...). Si un participant annule sa réservation, le système vous promeut automatiquement et vous avise par courriel.
@@ -909,7 +909,7 @@
                                     </p>
                                     <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px; line-height: 1.5;">
                                         @(SessionState.EstAnglais 
-                                            ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in FIFO order and notified at {_formModel.Courriel}." 
+                                            ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in order of arrival and notified at {_formModel.Courriel}." 
                                             : $"Dès qu'une place se libère (annulation ou délai de validation expiré), notre système vous attribuera automatiquement la place selon l'ordre chronologique d'arrivée et vous transmettra une confirmation à {_formModel.Courriel}.")
                                     </p>
 

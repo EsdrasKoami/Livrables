@@ -391,7 +391,7 @@
                                     </p>
                                     <p style="color: #475569; font-size: 0.95rem; margin-bottom: 18px; line-height: 1.5;">
                                         @(SessionState.EstAnglais 
-                                            ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in FIFO order and notified at {_formModel.Courriel}." 
+                                            ? $"If a spot becomes available (due to cancellation or unconfirmed hold), you will automatically be promoted in order of arrival and notified at {_formModel.Courriel}." 
                                             : $"Dès qu'une place se libère (annulation ou délai de validation expiré), notre système vous attribuera automatiquement la place selon l'ordre chronologique d'arrivée et vous transmettra une confirmation à {_formModel.Courriel}.")
                                     </p>
                                     <div class="waitlist-actions-group">
