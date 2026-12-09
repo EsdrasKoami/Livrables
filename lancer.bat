@@ -47,10 +47,13 @@ if not exist "%PROJET_WEB%" (
     exit /b 1
 )
 
-:: 4. Libération des processus verrouillés (ex: instance précédente en arrière-plan)
+:: 4. Libération des processus verrouillés (ex: instance précédente en arrière-plan ou port 5229 occupé)
 echo [1/3] Verification des processus existants...
 taskkill /F /IM EngagementCitoyen.Web.exe >nul 2>&1
 taskkill /F /IM cloudflared.exe >nul 2>&1
+for /f "tokens=5" %%a in ('netstat -aon 2^>nul ^| findstr ":5229 " ^| findstr "LISTENING"') do (
+    taskkill /F /PID %%a >nul 2>&1
+)
 
 :: 5. Compilation préalable robuste (Architecture universelle AnyCPU)
 echo [2/3] Verification et compilation du projet...
