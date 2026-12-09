@@ -4,22 +4,25 @@
 @using System.Text
 @using Microsoft.AspNetCore.Components.Routing
 @using EngagementCitoyen.Web.Services
+@using EngagementCitoyen.Backend.Services
 @inject NavigationManager Navigation
 @inject SessionStateService SessionState
+@inject ServiceParametresFonctionnalites ParametresService
 
 @* Ajout fonctionnel No 74 : rubrique d'aide contextuelle, consultable au clavier.
    Documentation en code (v1.1), sans exemple ni donnée personnelle réelle. *@
 
-<div class="aide-v3r @(SessionState.ContrasteEleve ? "aide-v3r-contraste" : SessionState.ModeSombre ? "aide-v3r-sombre" : "")">
+<div class="aide-v3r @(AvecAssistant ? "aide-v3r-avec-assistant" : "") @(SessionState.ContrasteEleve ? "aide-v3r-contraste" : SessionState.ModeSombre ? "aide-v3r-sombre" : "")">
     @if (!_ouvert)
     {
         <button class="aide-v3r-declencheur" type="button"
                 @onclick="Ouvrir"
                 aria-expanded="false"
                 aria-controls="aide-v3r-panneau"
+                title="@(Anglais ? "Open contextual help" : "Ouvrir l'aide contextuelle")"
                 aria-label="@(Anglais ? "Open contextual help" : "Ouvrir l'aide contextuelle")">
-            <span aria-hidden="true">?</span>
-            @(Anglais ? "Help" : "Aide")
+            <span class="aide-v3r-badge-q" aria-hidden="true">?</span>
+            <span class="aide-v3r-texte">@(Anglais ? "Help" : "Aide")</span>
         </button>
     }
     else
@@ -94,6 +97,9 @@
     private string _recherche = string.Empty;
     private string _contexte = "accueil";
     private bool Anglais => SessionState.EstAnglais;
+    private bool AvecAssistant =>
+        _contexte == "accueil" &&
+        ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.AssistantVirtuel);
 
     private sealed record Rubrique(
         string Id,

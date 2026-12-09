@@ -1,36 +1,49 @@
 /* Ajout No 74 — aide contextuelle; styles isolés au composant. */
 .aide-v3r {
     position: fixed;
-    z-index: 1100;
-    left: 18px;
-    bottom: 18px;
+    z-index: 1250;
+    right: 24px;
+    bottom: 24px;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 14px;
     line-height: 1.45;
     color: #172b47;
 }
 
+.aide-v3r.aide-v3r-avec-assistant {
+    bottom: 84px;
+}
+
 .aide-v3r-declencheur {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 11px 17px;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 16px;
     border: 2px solid #bcd6ed;
-    border-radius: 30px;
+    border-radius: 999px;
     background: #004b82;
     color: white;
     box-shadow: 0 6px 20px rgba(0, 30, 70, .22);
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.aide-v3r-declencheur span {
+.aide-v3r-declencheur:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 30, 70, .32);
+}
+
+.aide-v3r-badge-q {
     border: 1px solid currentColor;
     border-radius: 50%;
     display: inline-grid;
     place-items: center;
     width: 21px;
     height: 21px;
+    flex-shrink: 0;
 }
 
 .aide-v3r-panneau {
@@ -81,9 +94,30 @@
     outline-offset: 2px;
 }
 
-@media (max-width: 480px) {
-    .aide-v3r { left: 10px; bottom: 10px; }
-    .aide-v3r-panneau { max-height: calc(100dvh - 20px); }
+@media (max-width: 640px) {
+    .aide-v3r {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .aide-v3r.aide-v3r-avec-assistant {
+        bottom: 72px;
+    }
+
+    .aide-v3r-declencheur {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .aide-v3r-texte {
+        display: none;
+    }
+
+    .aide-v3r-panneau {
+        max-height: calc(100dvh - 20px);
+    }
 }
 
 @media (forced-colors: active) {
