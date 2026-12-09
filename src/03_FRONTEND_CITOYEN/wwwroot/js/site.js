@@ -1318,23 +1318,6 @@ window.telechargerBilletImage = function (elementId, nomFichier) {
 };
 
 
-window.v3rConnexionAdmin = async function (courriel, motDePasse) {
-    const response = await fetch("/admin/auth/connexion", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({
-            courriel: courriel,
-            motDePasse: motDePasse
-        })
-    });
-
-    return response.ok;
-};
-
-
 window.v3rObtenirJetonCsrf = async function () {
     const response = await fetch("/admin/auth/csrf", {
         method: "GET",

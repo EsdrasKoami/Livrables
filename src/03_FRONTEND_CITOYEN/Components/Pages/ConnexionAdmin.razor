@@ -3,7 +3,10 @@
 @using System.ComponentModel.DataAnnotations
 @using EngagementCitoyen.Web.Admin.Services
 @using EngagementCitoyen.Backend.Services
+@using Microsoft.AspNetCore.Components.Authorization
 
+@inject AuthenticationStateProvider AuthStateProvider
+@inject SessionAdminService SessionAdminService
 @inject ServiceParametresFonctionnalites ParametresService
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
@@ -23,6 +26,20 @@
             <h1 class="admin-auth-title">Portail Administratif Municipal</h1>
             <p class="admin-auth-subtitle">Gestion des activités, liste d'attente et inscriptions citoyennes</p>
         </div>
+
+        <!-- Information si une session est déjà active -->
+        @if (_sessionActive)
+        {
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; color: #1e3a8a;">
+                <div>
+                    <i class="bi bi-person-check-fill me-1" aria-hidden="true"></i>
+                    Session active : <strong>@_sessionCourriel</strong> (@_sessionLibelleRole)
+                </div>
+                <a href="/admin" style="font-weight: 600; color: #0284c7; text-decoration: none;">
+                    Accéder au tableau de bord →
+                </a>
+            </div>
+        }
 
         <!-- Choix des 3 rôles pour les tests / évaluateurs -->
         @if (ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.ComptesDemoMultiRolesAdmin))
@@ -85,7 +102,7 @@
                                class="admin-input"
                                type="email"
                                autocomplete="username"
-                               placeholder="gestionnaire@v3r.net"
+                               placeholder="admin@v3r.net"
                                @bind-Value="connexion.Courriel" />
                 </div>
                 <ValidationMessage For="@(() => connexion.Courriel)" class="admin-val-msg" />
@@ -136,15 +153,33 @@
 </div>
 
 @code {
-    private ConnexionModel connexion = new() { Courriel = "gestionnaire@v3r.net", MotDePasse = "Admin123!" };
+    private ConnexionModel connexion = new() { Courriel = "admin@v3r.net", MotDePasse = "Admin123!" };
     private string message = string.Empty;
     private bool _chargement = false;
-    private string _roleChoisi = "Gestionnaire";
-    private string _descriptionRole = "Gestionnaire : Création/modification des activités, annulation, gestion des participants et export CSV.";
+    private string _roleChoisi = "Admin";
+    private string _descriptionRole = "Administrateur : Accès complet (paramétrage des fonctionnalités, suppression définitive, audit et gestion complète).";
+    private bool _sessionActive = false;
+    private string _sessionCourriel = string.Empty;
+    private string _sessionLibelleRole = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         await ParametresService.ChargerEtatAsync(forcerRechargement: true);
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        SessionAdminService.ChargerDepuisIdentite(authState.User);
+        if (SessionAdminService.EstConnecte)
+        {
+            _sessionActive = true;
+            _sessionCourriel = SessionAdminService.Courriel;
+            _sessionLibelleRole = SessionAdminService.Role switch
+            {
+                "Admin" => "Administrateur",
+                "Moderateur" => "Modérateur",
+                "ResponsableActivite" => "Responsable",
+                _ => "Gestionnaire"
+            };
+        }
     }
 
     private void ChoisirRoleTest(string courriel, string role)
@@ -156,9 +191,9 @@
 
         _descriptionRole = role switch
         {
-            "Admin" => "Administrateur : Accès complet, suppression définitive, gestion de tout le système.",
-            "Moderateur" => "Modérateur : Consultation des activités et participants, modération des suggestions citoyennes (sans suppression).",
-            _ => "Gestionnaire : Création/modification des activités, annulation, gestion des participants et export CSV."
+            "Admin" => "Administrateur : Accès complet (paramétrage des fonctionnalités, suppression définitive, audit et gestion complète).",
+            "Moderateur" => "Modérateur : Consultation du tableau de bord, des listes d'attente, des sondages, des participants et pointage guichet (lecture seule sur le catalogue).",
+            _ => "Gestionnaire : Création, modification et annulation d'activités, gestion des participants et export CSV (sans suppression définitive ni paramétrage)."
         };
     }
 

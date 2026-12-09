@@ -1,0 +1,86 @@
+@page "/admin/acces-refuse"
+@rendermode InteractiveServer
+
+@using EngagementCitoyen.Web.Admin.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [AllowAnonymous]
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject SessionAdminService SessionAdminService
+
+<PageTitle>Accès restreint - Ville de Trois-Rivières</PageTitle>
+
+<div class="admin-auth-shell" style="min-height: 80vh;">
+    <div class="admin-auth-card" style="text-align: center; margin: auto; max-width: 520px;">
+        <div class="admin-logo-wrapper" style="margin-bottom: 16px;">
+            <img src="/images/logo-v3r.svg" alt="Ville de Trois-Rivières" class="admin-auth-logo" />
+        </div>
+
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: #fef3c7; color: #b45309; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 12px;">
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+        </div>
+
+        <h1 class="admin-auth-title" style="font-size: 1.5rem;">Accès restreint à l'administrateur</h1>
+
+        @if (_estConnecte)
+        {
+            <p class="admin-auth-subtitle" style="margin-top: 8px;">
+                Votre session actuelle (<strong>@_courriel</strong> — rôle <strong>@_libelleRole</strong>) ne dispose pas des autorisations requises pour accéder à cette section.
+            </p>
+            <p style="font-size: 0.9rem; color: #64748b; margin-top: 8px;">
+                Seul le rôle <strong>Administrateur</strong> peut accéder au paramétrage global et aux actions système avancées.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 24px;">
+                <a href="/admin" class="admin-btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+                    <span>Retourner au tableau de bord</span>
+                </a>
+                <a href="/admin/connexion" class="btn-secondaire" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px;">
+                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                    <span>Changer de compte administrateur</span>
+                </a>
+            </div>
+        }
+        else
+        {
+            <p class="admin-auth-subtitle" style="margin-top: 8px;">
+                Vous devez être connecté avec un compte autorisé pour consulter cette page.
+            </p>
+            <div style="margin-top: 24px;">
+                <a href="/admin/connexion" class="admin-btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                    <span>Connexion administrative</span>
+                </a>
+            </div>
+        }
+
+        <div style="margin-top: 18px;">
+            <a href="/" class="admin-back-link" style="display: inline-block;">
+                ← Retourner au portail citoyen
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool _estConnecte;
+    private string _courriel = string.Empty;
+    private string _libelleRole = "Gestionnaire";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        SessionAdminService.ChargerDepuisIdentite(authState.User);
+        _estConnecte = SessionAdminService.EstConnecte;
+        _courriel = SessionAdminService.Courriel;
+        _libelleRole = SessionAdminService.Role switch
+        {
+            "Admin" => "Administrateur",
+            "Moderateur" => "Modérateur",
+            "ResponsableActivite" => "Responsable d'activité",
+            _ => "Gestionnaire"
+        };
+    }
+}

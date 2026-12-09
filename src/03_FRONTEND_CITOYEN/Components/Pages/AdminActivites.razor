@@ -110,13 +110,16 @@
                         </button>
 
 
-                        <button type="button" class="btn-creer-activite" @onclick="OuvrirCreationActivite">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                            <span>Nouvelle activité</span>
-                        </button>
+                        @if (SessionAdminService.PeutModifier)
+                        {
+                            <button type="button" class="btn-creer-activite" @onclick="OuvrirCreationActivite">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span>Nouvelle activité</span>
+                            </button>
+                        }
                     </div>
                 </div>
 
@@ -193,26 +196,32 @@
                                                     </svg>
                                                     <span>Participants</span>
                                                 </button>
-                                                <button type="button"
-                                                        class="btn-action-admin btn-action-edit"
-                                                        title="Modifier cette activité"
-                                                        @onclick="() => OuvrirModificationActivite(activite.Id)">
-                                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                                    </svg>
-                                                    <span>Modifier</span>
-                                                </button>
-                                                <button type="button"
-                                                        class="btn-action-admin btn-action-delete"
-                                                        title="Gérer l'annulation ou suppression"
-                                                        @onclick="() => OuvrirConfirmationSuppression(activite.Id, activite.Titre, activite.InscriptionsCount, activite.EstAnnulee)">
-                                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                                    </svg>
-                                                    <span>@((activite.EstAnnulee || !ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.AnnulationDouceAuditAdmin)) ? "Supprimer" : "Annuler")</span>
-                                                </button>
+                                                @if (SessionAdminService.PeutModifier)
+                                                {
+                                                    <button type="button"
+                                                            class="btn-action-admin btn-action-edit"
+                                                            title="Modifier cette activité"
+                                                            @onclick="() => OuvrirModificationActivite(activite.Id)">
+                                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                        </svg>
+                                                        <span>Modifier</span>
+                                                    </button>
+                                                    @if (SessionAdminService.PeutSupprimer || (!activite.EstAnnulee && ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.AnnulationDouceAuditAdmin)))
+                                                    {
+                                                        <button type="button"
+                                                                class="btn-action-admin btn-action-delete"
+                                                                title="Gérer l'annulation ou suppression"
+                                                                @onclick="() => OuvrirConfirmationSuppression(activite.Id, activite.Titre, activite.InscriptionsCount, activite.EstAnnulee)">
+                                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                            </svg>
+                                                            <span>@((activite.EstAnnulee || !ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.AnnulationDouceAuditAdmin)) ? "Supprimer" : "Annuler")</span>
+                                                        </button>
+                                                    }
+                                                }
                                             </div>
                                         </td>
                                     </tr>
@@ -627,9 +636,12 @@
                         @(chargementAction ? "Traitement..." : "Annuler l'activité (Recommandé)")
                     </button>
                 }
-                <button type="button" class="btn-danger-action" @onclick="ConfirmerSuppressionDefinitive" disabled="@chargementAction">
-                    @(chargementAction ? "Suppression..." : "Supprimer définitivement")
-                </button>
+                @if (SessionAdminService.PeutSupprimer)
+                {
+                    <button type="button" class="btn-danger-action" @onclick="ConfirmerSuppressionDefinitive" disabled="@chargementAction">
+                        @(chargementAction ? "Suppression..." : "Supprimer définitivement")
+                    </button>
+                }
             </div>
         </dialog>
     </div>
@@ -850,7 +862,7 @@ else
 
 
 
-        if (SessionAdminService.EstConnecte && ouvertureDepuisLienEnAttente && ActiviteAModifier.HasValue)
+        if (SessionAdminService.EstConnecte && SessionAdminService.PeutModifier && ouvertureDepuisLienEnAttente && ActiviteAModifier.HasValue)
         {
             ouvertureDepuisLienEnAttente = false;
 
@@ -878,6 +890,13 @@ else
 
     private async Task OuvrirCreationActivite()
     {
+        if (!SessionAdminService.PeutModifier)
+        {
+            notificationMessage = "Votre rôle ne permet pas de créer une activité.";
+            notificationType = "toast-error";
+            return;
+        }
+
         modeleEdition = new ActiviteEditionModel();
         estModeCreation = true;
         erreurEdition = null;
@@ -897,6 +916,13 @@ else
 
     private async Task OuvrirModificationActivite(int activiteId)
     {
+        if (!SessionAdminService.PeutModifier)
+        {
+            notificationMessage = "Votre rôle ne permet pas de modifier une activité.";
+            notificationType = "toast-error";
+            return;
+        }
+
         erreurEdition = null;
         var act = await ServiceAdminActivites.ObtenirActivitePourEditionAsync(activiteId);
         if (act != null)
@@ -921,6 +947,12 @@ else
 
     private async Task SauvegarderActivite()
     {
+        if (!SessionAdminService.PeutModifier)
+        {
+            erreurEdition = "Action refusée : votre rôle est en lecture seule sur le catalogue.";
+            return;
+        }
+
         chargementAction = true;
         erreurEdition = null;
 
@@ -967,6 +999,13 @@ else
 
     private async Task OuvrirConfirmationSuppression(int id, string titre, int inscrits, bool estAnnulee)
     {
+        if (!SessionAdminService.PeutModifier)
+        {
+            notificationMessage = "Votre rôle ne permet pas d'annuler ou de supprimer une activité.";
+            notificationType = "toast-error";
+            return;
+        }
+
         idActiviteSuppression = id;
         titreActiviteSuppression = titre;
         inscritsActiviteSuppression = inscrits;
@@ -986,6 +1025,13 @@ else
 
     private async Task ConfirmerAnnulation()
     {
+        if (!SessionAdminService.PeutModifier)
+        {
+            notificationMessage = "Action refusée : droits insuffisants pour annuler une activité.";
+            notificationType = "toast-error";
+            return;
+        }
+
         chargementAction = true;
         try
         {
@@ -1007,6 +1053,13 @@ else
 
     private async Task ConfirmerSuppressionDefinitive()
     {
+        if (!SessionAdminService.PeutSupprimer)
+        {
+            notificationMessage = "Action refusée : seul un administrateur peut supprimer définitivement une activité.";
+            notificationType = "toast-error";
+            return;
+        }
+
         chargementAction = true;
         try
         {

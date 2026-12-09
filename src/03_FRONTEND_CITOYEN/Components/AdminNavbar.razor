@@ -40,11 +40,12 @@
                 </button>
             }
 
-            <span class="admin-user-pill" title="Gestionnaire connecté">
+            <span class="admin-user-pill" title="Session administrative connectée (@LibelleRole)">
                 <span class="user-icon">
                     <i class="bi bi-person-circle"></i>
                 </span>
                 <span class="user-email">@SessionAdminService.Courriel</span>
+                <span class="badge bg-primary-subtle text-primary-emphasis" style="font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;">@LibelleRole</span>
             </span>
 
             <a href="/" class="btn-vue-citoyenne" title="Consulter la vue citoyenne">
@@ -91,6 +92,7 @@
         <div class="admin-mobile-drawer-user">
             <i class="bi bi-person-badge-fill"></i>
             <span class="user-email">@SessionAdminService.Courriel</span>
+            <span class="badge bg-light text-dark ms-auto" style="font-size: 0.72rem; font-weight: 700;">@LibelleRole</span>
         </div>
 
         <div class="admin-mobile-drawer-links">
@@ -204,16 +206,19 @@
                 }
             }
 
-            <a href="/admin/parametres"
-               class="admin-mobile-nav-item @(OngletActif == "parametres" ? "active" : "")"
-               @onclick="FermerMenuMobile">
-                <i class="bi bi-sliders"></i>
-                <span>Paramétrage</span>
-                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
-                {
-                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
-                }
-            </a>
+            @if (SessionAdminService.EstAdmin)
+            {
+                <a href="/admin/parametres"
+                   class="admin-mobile-nav-item @(OngletActif == "parametres" ? "active" : "")"
+                   @onclick="FermerMenuMobile">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
+                    @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                    {
+                        <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                    }
+                </a>
+            }
         </div>
 
         <div class="admin-mobile-drawer-footer">
@@ -354,31 +359,34 @@
             }
         }
 
-        @if (OngletActif == "parametres")
+        @if (SessionAdminService.EstAdmin)
         {
-            <button type="button"
-                    class="admin-tab-btn active"
-                    title="Configurer l'activation des fonctionnalités (page active)">
-                <i class="bi bi-sliders"></i>
-                <span>Paramétrage</span>
-                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
-                {
-                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
-                }
-            </button>
-        }
-        else
-        {
-            <a href="/admin/parametres"
-               class="admin-tab-btn"
-               title="Activer ou désactiver les fonctionnalités du portail">
-                <i class="bi bi-sliders"></i>
-                <span>Paramétrage</span>
-                @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
-                {
-                    <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
-                }
-            </a>
+            @if (OngletActif == "parametres")
+            {
+                <button type="button"
+                        class="admin-tab-btn active"
+                        title="Configurer l'activation des fonctionnalités (page active)">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
+                    @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                    {
+                        <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                    }
+                </button>
+            }
+            else
+            {
+                <a href="/admin/parametres"
+                   class="admin-tab-btn"
+                   title="Activer ou désactiver les fonctionnalités du portail">
+                    <i class="bi bi-sliders"></i>
+                    <span>Paramétrage</span>
+                    @if (ParametresActivesCount.HasValue && ParametresTotalCount.HasValue)
+                    {
+                        <span class="admin-tab-count">@ParametresActivesCount / @ParametresTotalCount</span>
+                    }
+                </a>
+            }
         }
     </div>
 </nav>
@@ -402,6 +410,14 @@
     private bool GuichetAutorise => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.GuichetScannerAdmin);
     private bool AttenteAutorisee => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SuiviListesAttenteAdmin);
     private bool SondagesAutorises => ParametresService.EstActive(ServiceParametresFonctionnalites.Cles.SondagesEvaluations);
+
+    private string LibelleRole => SessionAdminService.Role switch
+    {
+        "Admin" => "Administrateur",
+        "Moderateur" => "Modérateur",
+        "ResponsableActivite" => "Responsable",
+        _ => "Gestionnaire"
+    };
 
     private void BasculerMenuMobile() => _menuMobileOuvert = !_menuMobileOuvert;
     private void FermerMenuMobile() => _menuMobileOuvert = false;

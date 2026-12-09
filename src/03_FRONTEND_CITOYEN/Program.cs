@@ -31,12 +31,10 @@ builder.Services
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
 
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 
         options.LoginPath = "/admin/connexion";
-        options.AccessDeniedPath = "/admin/connexion";
+        options.AccessDeniedPath = "/admin/acces-refuse";
 
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
@@ -234,14 +232,14 @@ app.MapPost("/admin/auth/connexion",
         ServiceAuthentificationAdmin authentification,
         RequeteConnexionAdmin requete) =>
     {
-        var resultat = await authentification.AuthentifierAsync(
-            requete.Courriel,
-            requete.MotDePasse);
-
         if (!await antiforgery.IsRequestValidAsync(httpContext))
         {
             return Results.BadRequest("Jeton de sécurité invalide.");
         }
+
+        var resultat = await authentification.AuthentifierAsync(
+            requete.Courriel,
+            requete.MotDePasse);
 
         if (!resultat.Valide)
         {

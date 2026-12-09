@@ -80,9 +80,12 @@
                             <a href="/admin/activites" class="btn-primaire" style="text-decoration: none;">
                                 <i class="bi bi-journal-text me-1"></i> Gérer le catalogue
                             </a>
-                            <a href="/admin/parametres" class="btn-secondaire" style="text-decoration: none;">
-                                <i class="bi bi-sliders me-1"></i> Paramétrage des fonctions
-                            </a>
+                            @if (SessionAdminService.EstAdmin)
+                            {
+                                <a href="/admin/parametres" class="btn-secondaire" style="text-decoration: none;">
+                                    <i class="bi bi-sliders me-1"></i> Paramétrage des fonctions
+                                </a>
+                            }
                         </div>
                     </div>
                 }
@@ -230,7 +233,7 @@
                                 {
                                     var pct = act.CapaciteMax > 0 ? (int)Math.Round((double)act.InscriptionsCount / act.CapaciteMax * 100) : 0;
                                     <a class="popular-item"
-                                       href="@($"/admin/activites?modifier={act.Id}")"
+                                       href="@(SessionAdminService.PeutModifier ? $"/admin/activites?modifier={act.Id}" : "/admin/activites")"
                                        title="Ouvrir l'activité : @act.Titre"
                                        style="text-decoration: none; color: inherit;">
                                         <div class="popular-info">
@@ -293,9 +296,16 @@
                         <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
                         <h2 style="margin: 12px 0 8px 0;">Guichet & Contrôle d'accès désactivé</h2>
                         <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
-                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
-                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
-                        </a>
+                        @if (SessionAdminService.EstAdmin)
+                        {
+                            <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                                <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                            </a>
+                        }
+                        else
+                        {
+                            <p style="color: #94a3b8; font-size: 0.88rem; margin-top: 8px;">Contactez un administrateur pour réactiver cette section.</p>
+                        }
                     </div>
                 }
                 else
@@ -541,9 +551,16 @@
                         <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
                         <h2 style="margin: 12px 0 8px 0;">Suivi des listes d'attente désactivé</h2>
                         <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
-                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
-                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
-                        </a>
+                        @if (SessionAdminService.EstAdmin)
+                        {
+                            <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                                <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                            </a>
+                        }
+                        else
+                        {
+                            <p style="color: #94a3b8; font-size: 0.88rem; margin-top: 8px;">Contactez un administrateur pour réactiver cette section.</p>
+                        }
                     </div>
                 }
                 else
@@ -617,9 +634,16 @@
                         <i class="bi bi-pause-circle-fill" style="font-size: 2.5rem; color: #f59e0b;"></i>
                         <h2 style="margin: 12px 0 8px 0;">Sondages & Satisfaction désactivés</h2>
                         <p style="color: #64748b;">Ce module a été désactivé dans l'onglet <strong>Paramétrage</strong>.</p>
-                        <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
-                            <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
-                        </a>
+                        @if (SessionAdminService.EstAdmin)
+                        {
+                            <a href="/admin/parametres" class="btn-param-activate-all" style="text-decoration: none; margin-top: 12px;">
+                                <i class="bi bi-sliders"></i> Ouvrir le Paramétrage
+                            </a>
+                        }
+                        else
+                        {
+                            <p style="color: #94a3b8; font-size: 0.88rem; margin-top: 8px;">Contactez un administrateur pour réactiver cette section.</p>
+                        }
                     </div>
                 }
                 else

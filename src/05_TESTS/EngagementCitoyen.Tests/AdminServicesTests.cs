@@ -281,4 +281,37 @@ public class AdminServicesTests
         var billetsActivite10 = await adminService.RechercherBilletsAsync(recherche: null, activiteId: 10);
         Assert.Equal(2, billetsActivite10.Count); // 1 confirmée + 1 annulée
     }
+
+    [Theory]
+    [InlineData("admin@v3r.net", "Admin", true, true, false, true, true)]
+    [InlineData("gestionnaire@v3r.net", "Gestionnaire", false, true, false, true, false)]
+    [InlineData("moderateur@v3r.net", "Moderateur", false, false, true, false, false)]
+    public void SessionAdminService_PermissionsParRole_SontCoherentes(
+        string courriel,
+        string role,
+        bool estAdminAttendu,
+        bool estGestionnaireAttendu,
+        bool estModerateurAttendu,
+        bool peutModifierAttendu,
+        bool peutSupprimerAttendu)
+    {
+        var session = new SessionAdminService();
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, courriel),
+            new Claim(ClaimTypes.Role, role)
+        };
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CookieAuth"));
+
+        session.ChargerDepuisIdentite(principal);
+
+        Assert.True(session.EstConnecte);
+        Assert.Equal(courriel, session.Courriel);
+        Assert.Equal(estAdminAttendu, session.EstAdmin);
+        Assert.Equal(estGestionnaireAttendu, session.EstGestionnaire);
+        Assert.Equal(estModerateurAttendu, session.EstModerateur);
+        Assert.Equal(peutModifierAttendu, session.PeutModifier);
+        Assert.Equal(peutSupprimerAttendu, session.PeutSupprimer);
+        Assert.True(session.PeutExporter);
+    }
 }

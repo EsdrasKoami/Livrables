@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
@@ -6,11 +6,39 @@
             RouteData="routeData"
             DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
-                <div style="padding: 3rem; text-align: center;">
-                    <h2>Accès non autorisé</h2>
-                    <p>Vous ne possédez pas les permissions nécessaires.</p>
-                    <a href="/admin/connexion">Connexion administrative</a>
-                </div>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="admin-auth-shell" style="min-height: 75vh;">
+                        <div class="admin-auth-card" style="text-align: center; margin: auto; max-width: 520px;">
+                            <h2 class="admin-auth-title" style="font-size: 1.45rem;">Accès restreint</h2>
+                            <p class="admin-auth-subtitle">
+                                Vous êtes connecté en tant que <strong>@context.User.Identity.Name</strong>, mais votre rôle ne permet pas d'accéder à cette section.
+                            </p>
+                            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                                <a href="/admin" class="admin-btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+                                    Retourner au tableau de bord
+                                </a>
+                                <a href="/admin/connexion" class="btn-secondaire" style="text-decoration: none; padding: 10px 16px;">
+                                    Changer de compte
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-auth-shell" style="min-height: 75vh;">
+                        <div class="admin-auth-card" style="text-align: center; margin: auto; max-width: 480px;">
+                            <h2 class="admin-auth-title" style="font-size: 1.45rem;">Connexion requise</h2>
+                            <p class="admin-auth-subtitle">Veuillez vous authentifier pour accéder à l'espace administratif.</p>
+                            <div style="margin-top: 20px;">
+                                <a href="/admin/connexion" class="admin-btn-submit" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+                                    Connexion administrative
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
             </NotAuthorized>
         </AuthorizeRouteView>
 

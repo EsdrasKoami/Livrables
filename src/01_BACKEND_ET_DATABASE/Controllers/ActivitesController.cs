@@ -179,6 +179,8 @@ public class ActivitesController : ControllerBase
 
     // POST: api/activites
     // Section 5 : Création d'activité avec journalisation obligatoire dans LogsAudit
+    [Authorize(Policy = "GestionActivites")]
+    [ValidateAntiForgeryToken]
     [HttpPost]
     [ProducesResponseType(typeof(ActiviteDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -198,7 +200,7 @@ public class ActivitesController : ControllerBase
             EntiteId = activite.Id,
             Details = $"Création de l'activité '{activite.Titre}' au lieu '{activite.Lieu}' prévue pour le {activite.DateHeure:yyyy-MM-dd HH:mm}",
             DateAction = DateTime.UtcNow,
-            Auteur = "Gestionnaire"
+            Auteur = User?.Identity?.Name ?? "Gestionnaire"
         });
 
         await _context.SaveChangesAsync();
