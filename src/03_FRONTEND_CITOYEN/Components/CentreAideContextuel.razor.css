@@ -89,3 +89,140 @@
 @media (forced-colors: active) {
     .aide-v3r-panneau, .aide-v3r-rubrique, .aide-v3r-declencheur { border: 2px solid CanvasText; }
 }
+
+
+/* MODE SOMBRE — Centre d'aide contextuel */
+
+/* Bouton flottant */
+.aide-v3r.aide-v3r-sombre .aide-v3r-declencheur,
+html.dark-theme .aide-v3r .aide-v3r-declencheur {
+    background: #172438;
+    color: #ffffff;
+    border-color: #536b88;
+}
+
+/* Panneau principal */
+.aide-v3r.aide-v3r-sombre .aide-v3r-panneau,
+html.dark-theme .aide-v3r .aide-v3r-panneau {
+    background: #151e2b;
+    color: #f1f5f9;
+    border-color: #40536b;
+}
+
+/* En-tête */
+.aide-v3r.aide-v3r-sombre .aide-v3r-entete,
+html.dark-theme .aide-v3r .aide-v3r-entete {
+    background: #0b1220;
+    color: #ffffff;
+}
+
+/* Rubriques */
+.aide-v3r.aide-v3r-sombre .aide-v3r-rubrique,
+html.dark-theme .aide-v3r .aide-v3r-rubrique {
+    background: #263448;
+    color: #f1f5f9;
+    border-color: #40536b;
+}
+
+/* Texte secondaire */
+.aide-v3r.aide-v3r-sombre .aide-v3r-contexte,
+.aide-v3r.aide-v3r-sombre .aide-v3r-exemple,
+.aide-v3r.aide-v3r-sombre .aide-v3r-pied,
+html.dark-theme .aide-v3r .aide-v3r-contexte,
+html.dark-theme .aide-v3r .aide-v3r-exemple,
+html.dark-theme .aide-v3r .aide-v3r-pied {
+    color: #c5d3e3;
+}
+
+/* Barre de recherche */
+.aide-v3r.aide-v3r-sombre .aide-v3r-contenu input,
+html.dark-theme .aide-v3r .aide-v3r-contenu input {
+    background: #0b1220;
+    color: #ffffff;
+    border-color: #64748b;
+}
+
+/* Liens */
+.aide-v3r.aide-v3r-sombre .aide-v3r-rubrique a,
+.aide-v3r.aide-v3r-sombre .aide-v3r-pied a,
+html.dark-theme .aide-v3r .aide-v3r-rubrique a,
+html.dark-theme .aide-v3r .aide-v3r-pied a {
+    color: #8bd0ff;
+}
+
+/* Pied du panneau */
+.aide-v3r.aide-v3r-sombre .aide-v3r-pied,
+html.dark-theme .aide-v3r .aide-v3r-pied {
+    border-color: #40536b;
+}
+
+
+/* Version 1.1 — Contraste élevé : l'état provient de SessionStateService.
+   Les sélecteurs html couvrent également le contraste restauré depuis localStorage
+   avant que SessionStateService soit initialisé sur une nouvelle page. */
+.aide-v3r.aide-v3r-contraste .aide-v3r-declencheur,
+html.high-contrast-theme .aide-v3r .aide-v3r-declencheur {
+    background: #000 !important;
+    color: #fff !important;
+    border: 2px solid #fff !important;
+    box-shadow: none !important;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-panneau,
+.aide-v3r.aide-v3r-contraste .aide-v3r-entete,
+.aide-v3r.aide-v3r-contraste .aide-v3r-rubrique,
+.aide-v3r.aide-v3r-contraste .aide-v3r-contenu,
+.aide-v3r.aide-v3r-contraste .aide-v3r-pied,
+html.high-contrast-theme .aide-v3r .aide-v3r-panneau,
+html.high-contrast-theme .aide-v3r .aide-v3r-entete,
+html.high-contrast-theme .aide-v3r .aide-v3r-rubrique,
+html.high-contrast-theme .aide-v3r .aide-v3r-contenu,
+html.high-contrast-theme .aide-v3r .aide-v3r-pied {
+    background: #000 !important;
+    color: #fff !important;
+    border-color: #fff !important;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-contexte,
+.aide-v3r.aide-v3r-contraste .aide-v3r-exemple,
+.aide-v3r.aide-v3r-contraste .aide-v3r-entete p,
+.aide-v3r.aide-v3r-contraste .aide-v3r-pied,
+html.high-contrast-theme .aide-v3r .aide-v3r-contexte,
+html.high-contrast-theme .aide-v3r .aide-v3r-exemple,
+html.high-contrast-theme .aide-v3r .aide-v3r-entete p,
+html.high-contrast-theme .aide-v3r .aide-v3r-pied {
+    color: #fff !important;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-contenu input,
+html.high-contrast-theme .aide-v3r .aide-v3r-contenu input {
+    background: #000 !important;
+    color: #fff !important;
+    border: 2px solid #fff !important;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-contenu input::placeholder,
+html.high-contrast-theme .aide-v3r .aide-v3r-contenu input::placeholder {
+    color: #e5e5e5 !important;
+    opacity: 1;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-fermer,
+html.high-contrast-theme .aide-v3r .aide-v3r-fermer {
+    color: #fff !important;
+    border: 2px solid #fff !important;
+    background: #000 !important;
+}
+
+.aide-v3r.aide-v3r-contraste .aide-v3r-rubrique a,
+.aide-v3r.aide-v3r-contraste .aide-v3r-pied a,
+html.high-contrast-theme .aide-v3r .aide-v3r-rubrique a,
+html.high-contrast-theme .aide-v3r .aide-v3r-pied a {
+    color: #69d2ff !important;
+}
+
+.aide-v3r.aide-v3r-contraste :focus-visible,
+html.high-contrast-theme .aide-v3r :focus-visible {
+    outline: 3px solid #ffcc00 !important;
+    outline-offset: 3px;
+}

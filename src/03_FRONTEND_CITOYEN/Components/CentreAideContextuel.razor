@@ -8,8 +8,9 @@
 @inject SessionStateService SessionState
 
 @* Ajout fonctionnel No 74 : rubrique d'aide contextuelle, consultable au clavier.
-   Documentation en code (v1.0), sans exemple ni donnée personnelle réelle. *@
-<div class="aide-v3r">
+   Documentation en code (v1.1), sans exemple ni donnée personnelle réelle. *@
+
+<div class="aide-v3r @(SessionState.ContrasteEleve ? "aide-v3r-contraste" : SessionState.ModeSombre ? "aide-v3r-sombre" : "")">
     @if (!_ouvert)
     {
         <button class="aide-v3r-declencheur" type="button"
@@ -71,7 +72,9 @@
                                 <strong>@(Anglais ? "Example:" : "Exemple :")</strong>
                                 @(Anglais ? rubrique.ExempleEn : rubrique.ExempleFr)
                             </p>
-                            <a href="@rubrique.Chemin">
+                            <a class="aide-v3r-lien" href="@rubrique.Chemin"
+                               @onclick="() => NaviguerVers(rubrique.Chemin)"
+                               @onclick:preventDefault="true">
                                 @(Anglais ? rubrique.LienEn : rubrique.LienFr)
                             </a>
                         </details>
@@ -79,7 +82,7 @@
                 }
             </div>
             <footer class="aide-v3r-pied">
-                <span>@(Anglais ? "Documentation version 1.0" : "Documentation version 1.0")</span>
+                <span>@(Anglais ? "Documentation version 1.1" : "Documentation version 1.1")</span>
                 <a href="/">@(Anglais ? "Activity portal" : "Portail des activités")</a>
             </footer>
         </section>
@@ -202,6 +205,29 @@
         _recherche = string.Empty;
     }
 
+    // Navigue vers les routes réellement définies par les composants @page du portail.
+    // Fermer le panneau évite qu'il cache la nouvelle page et que le clic semble sans effet.
+    private void NaviguerVers(string chemin)
+    {
+        if (string.IsNullOrWhiteSpace(chemin)) return;
+
+        var destination = chemin.StartsWith('/') ? chemin : $"/{chemin}";
+        var routeActuelle = "/" + Navigation.ToBaseRelativePath(Navigation.Uri)
+            .Split('?', '#')[0].Trim('/');
+
+        Fermer();
+
+        // Le portail / est aussi une page à plusieurs vues (catalogue, aide, contact).
+        // Un rechargement est nécessaire pour revenir au catalogue si l'on est déjà sur /.
+        if (string.Equals(routeActuelle, destination, StringComparison.OrdinalIgnoreCase))
+        {
+            if (destination == "/") Navigation.NavigateTo(destination, forceLoad: true);
+            return;
+        }
+
+        Navigation.NavigateTo(destination);
+    }
+
     private void GererClavier(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {
         if (e.Key == "Escape") Fermer();
@@ -265,6 +291,7 @@
         {
             _contexte = DeterminerContexte();
             _recherche = string.Empty;
+            _ouvert = false;
             StateHasChanged();
         });
     }
