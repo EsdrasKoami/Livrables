@@ -424,12 +424,13 @@
                             <label class="admin-form-label" for="edit-date-debut">Date et heure de début *</label>
                             <input id="edit-date-debut" type="datetime-local" class="admin-form-input"
                                    value="@modeleEdition.DateDebut.ToString("yyyy-MM-ddTHH:mm")"
-                                   @onchange="@((ChangeEventArgs e) => { if (DateTime.TryParse(e.Value?.ToString(), out var dt)) modeleEdition.DateDebut = dt; })" />
+                                   @onchange="@((ChangeEventArgs e) => { if (DateTime.TryParse(e.Value?.ToString(), out var dt)) { modeleEdition.DateDebut = dt; if (modeleEdition.DateFin <= dt) { modeleEdition.DateFin = dt.AddHours(2); } } })" />
                         </div>
                         <div class="admin-form-group">
                             <label class="admin-form-label" for="edit-date-fin">Date et heure de fin *</label>
                             <input id="edit-date-fin" type="datetime-local" class="admin-form-input"
                                    value="@modeleEdition.DateFin.ToString("yyyy-MM-ddTHH:mm")"
+                                   min="@modeleEdition.DateDebut.ToString("yyyy-MM-ddTHH:mm")"
                                    @onchange="@((ChangeEventArgs e) => { if (DateTime.TryParse(e.Value?.ToString(), out var dt)) modeleEdition.DateFin = dt; })" />
                         </div>
                     </div>

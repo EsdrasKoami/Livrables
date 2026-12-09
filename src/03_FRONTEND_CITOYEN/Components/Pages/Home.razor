@@ -1394,7 +1394,7 @@
                                value="@_filtreDateExacteString"
                                @onchange="OnDatePickerChange"
                                title="@(SessionState.EstAnglais ? "Filter by specific date" : "Filtrer par date spécifique")" />
-                        @if (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes")
+                        @if (!EstPeriodeDatesInvalide && (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes"))
                         {
                             <button type="button" class="btn-clear-date" @onclick="ReinitialiserFiltreDate" title="@(SessionState.EstAnglais ? "Reset date filter" : "Réinitialiser la date")" aria-label="Réinitialiser la date">
                                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1434,14 +1434,16 @@
                                 </label>
                                 <input type="date"
                                        id="filtre-date-fin"
-                                       class="date-input-control @(_filtreDateFin.HasValue ? "has-value" : "")"
+                                       class="date-input-control @(_filtreDateFin.HasValue ? "has-value" : "") @(EstPeriodeDatesInvalide ? "is-invalid" : "")"
                                        value="@_filtreDateFinString"
+                                       min="@(_filtreDateDebut.HasValue ? _filtreDateDebutString : null)"
+                                       aria-invalid="@(EstPeriodeDatesInvalide ? "true" : null)"
                                        @onchange="OnDateFinChange"
                                        aria-label="@(SessionState.EstAnglais ? "End date" : "Date de fin")" />
                             </div>
 
                             <div class="filtre-periode-actions">
-                                <button type="button" class="btn-appliquer-periode" @onclick="AppliquerPeriodePersonnalisee">
+                                <button type="button" class="btn-appliquer-periode" @onclick="AppliquerPeriodePersonnalisee" disabled="@EstPeriodeDatesInvalide">
                                     <i class="bi bi-funnel"></i>
                                     <span>@(SessionState.EstAnglais ? "Apply" : "Appliquer")</span>
                                 </button>
@@ -1454,6 +1456,22 @@
                                 }
                             </div>
                         </div>
+
+                        @if (EstPeriodeDatesInvalide)
+                        {
+                            <div class="filtre-periode-error" role="alert">
+                                <span>
+                                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                                    @(SessionState.EstAnglais
+                                        ? $"Invalid period: the end date ({_filtreDateFin!.Value:MMM d, yyyy}) cannot be earlier than the start date ({_filtreDateDebut!.Value:MMM d, yyyy})."
+                                        : $"Période invalide : la date de fin ({_filtreDateFin!.Value:d MMMM yyyy}) ne peut pas être antérieure à la date de début ({_filtreDateDebut!.Value:d MMMM yyyy}).")
+                                </span>
+                                <button type="button" class="btn-inverser-periode" @onclick="InverserPeriodeDates">
+                                    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                                    @(SessionState.EstAnglais ? "Swap dates" : "Inverser les dates")
+                                </button>
+                            </div>
+                        }
 
                         <div class="filtre-periode-quick-presets">
                             <span class="preset-label">
@@ -1476,7 +1494,7 @@
                     </div>
                 }
 
-                @if (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes")
+                @if (!EstPeriodeDatesInvalide && (_filtreDateExacte.HasValue || _filtreDateDebut.HasValue || _filtreDateFin.HasValue || _filtreDateMode != "toutes"))
                 {
                     <div class="filtre-date-bar-active">
                         <span><i class="bi bi-calendar-event"></i> @ObtenirTexteFiltreDateActif() &mdash; <strong>@ActivitesFiltrees.Count()</strong> @(SessionState.EstAnglais ? "activities found" : "activités trouvées")</span>
@@ -1913,6 +1931,7 @@
     private DateTime? _filtreDateDebut = null;
     private DateTime? _filtreDateFin = null;
     private bool _afficherPanneauPeriode = false;
+    private bool EstPeriodeDatesInvalide => _filtreDateDebut.HasValue && _filtreDateFin.HasValue && _filtreDateDebut.Value.Date > _filtreDateFin.Value.Date;
     private string _filtreDateExacteString => _filtreDateExacte?.ToString("yyyy-MM-dd") ?? string.Empty;
     private string _filtreDateDebutString => _filtreDateDebut?.ToString("yyyy-MM-dd") ?? string.Empty;
     private string _filtreDateFinString => _filtreDateFin?.ToString("yyyy-MM-dd") ?? string.Empty;
@@ -2042,7 +2061,7 @@
             var liste = ObtenirActivitesAvecCache().AsEnumerable();
 
             // 0. Filtrage par date et intervalle (Exigence citoyenne & Style Google Mail)
-            if (_filtreDateDebut.HasValue || _filtreDateFin.HasValue)
+            if (!EstPeriodeDatesInvalide && (_filtreDateDebut.HasValue || _filtreDateFin.HasValue))
             {
                 var debut = _filtreDateDebut?.Date ?? DateTime.MinValue;
                 var fin = _filtreDateFin?.Date ?? DateTime.MaxValue;
@@ -3047,9 +3066,13 @@
         var val = e.Value?.ToString();
         if (DateTime.TryParse(val, out var parsed))
         {
-            _filtreDateDebut = parsed;
+            _filtreDateDebut = parsed.Date;
             _filtreDateMode = "periode";
             _filtreDateExacte = null;
+            if (_filtreDateFin.HasValue && _filtreDateDebut.Value.Date > _filtreDateFin.Value.Date)
+            {
+                _filtreDateFin = _filtreDateDebut.Value.Date;
+            }
         }
         else
         {
@@ -3063,7 +3086,7 @@
         var val = e.Value?.ToString();
         if (DateTime.TryParse(val, out var parsed))
         {
-            _filtreDateFin = parsed;
+            _filtreDateFin = parsed.Date;
             _filtreDateMode = "periode";
             _filtreDateExacte = null;
         }
@@ -3074,16 +3097,23 @@
         if (_vueCarte) _doitInitialiserCarte = true;
     }
 
+    private void InverserPeriodeDates()
+    {
+        if (_filtreDateDebut.HasValue && _filtreDateFin.HasValue && _filtreDateDebut.Value.Date > _filtreDateFin.Value.Date)
+        {
+            (_filtreDateDebut, _filtreDateFin) = (_filtreDateFin, _filtreDateDebut);
+            if (_vueCarte) _doitInitialiserCarte = true;
+        }
+    }
+
     private void AppliquerPeriodePersonnalisee()
     {
+        if (EstPeriodeDatesInvalide)
+        {
+            return;
+        }
         _filtreDateMode = "periode";
         _filtreDateExacte = null;
-        if (_filtreDateDebut.HasValue && _filtreDateFin.HasValue && _filtreDateDebut.Value > _filtreDateFin.Value)
-        {
-            var temp = _filtreDateDebut;
-            _filtreDateDebut = _filtreDateFin;
-            _filtreDateFin = temp;
-        }
         if (_vueCarte) _doitInitialiserCarte = true;
         StateHasChanged();
     }
