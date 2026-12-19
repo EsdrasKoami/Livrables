@@ -31,13 +31,16 @@ La plateforme centralise la découverte d'activités municipales et l'inscriptio
 
 La solution `EngagementCitoyen.sln` est structurée en cinq modules découplés :
 
-```text
-src/
-├── 01_BACKEND_ET_DATABASE/        # Entités EF Core, AppDbContext, Contrôleurs REST, Tâches de fond Loi 25 & Hold
-├── 02_DESIGN_ET_ACCESSIBILITE/    # Directives ergonomiques WCAG 2.1 AA et charte visuelle
-├── 03_FRONTEND_CITOYEN/           # Application Blazor Interactive Server (.NET 8), composants UI & wwwroot
-├── 04_ADMIN_ET_INTEGRATIONS/      # Authentification Admin, service d'administration, export CSV et SMTP résilient
-└── 05_TESTS/                      # Suite automatisée xUnit (179 tests unitaires et d'intégration)
+![Architecture modulaire .NET 8 et Blazor Server](docs/images/architecture_systeme.png)
+
+```mermaid
+flowchart LR
+    C["Citoyen / Navigateur"] --> F["03_FRONTEND_CITOYEN (Blazor Server)"]
+    A["Gestionnaire Ville"] --> AD["04_ADMIN_ET_INTEGRATIONS"]
+    F --> B["01_BACKEND_ET_DATABASE (.NET 8)"]
+    AD --> B
+    B --> DB[("SQLite EngagementCitoyen.db")]
+    T["05_TESTS (179 Tests xUnit)"] --> B
 ```
 
 ---
@@ -46,108 +49,94 @@ src/
 
 Le schéma relationnel défini dans `AppDbContext.cs` s'appuie sur **8 tables** assurant l'isolation multi-locataires (SaaS), l'intégrité des réservations, la configuration dynamique et la traçabilité Loi 25 :
 
+![Schéma relationnel de la base de données SQLite — 8 tables EF Core](docs/images/schema_base_de_donnees.png)
+
 ```mermaid
 erDiagram
-    ORGANISATIONS ||--o{ ACTIVITES : "héberge"
-    ACTIVITES ||--o{ INSCRIPTIONS : "reçoit"
-    CITOYENS ||--o{ INSCRIPTIONS : "effectue"
+    ORGANISATIONS ||--o{ ACTIVITES : heberge
+    ACTIVITES ||--o{ INSCRIPTIONS : recoit
+    CITOYENS ||--o{ INSCRIPTIONS : effectue
 
     ORGANISATIONS {
         int Id PK
         string Nom
         string CodeSlug UK
-        string Description
-        string LogoUrl
-        string CouleurPrimaire
         string PlanAbonnement
         bool EstActif
-        string CourrielContact
     }
 
     ACTIVITES {
         int Id PK
-        int OrganisationId FK "Nullable, ON DELETE SET NULL"
-        string Titre "Max 100"
-        string Description
+        int OrganisationId FK
+        string Titre
         datetime DateHeure
         datetime DateFin
-        string Lieu "Max 255"
+        string Lieu
         int CapaciteMax
-        int Statut "0=Ouverte, 1=Complète, 2=Annulée, 3=Passée"
-        string ImageRef
-        string Tags
+        int Statut
         double Latitude
         double Longitude
-        string MaterielRequis
     }
 
     CITOYENS {
         int Id PK
-        string Nom "Max 100 (Anonymisé à J+30)"
-        string Prenom "Max 100 (Anonymisé à J+30)"
+        string Nom
+        string Prenom
         string Courriel UK
         string Telephone
-        string MotDePasseHash
         datetime DateCreation
     }
 
     INSCRIPTIONS {
         int Id PK
-        int ActiviteId FK "ON DELETE CASCADE"
-        int CitoyenId FK "Nullable, ON DELETE RESTRICT"
+        int ActiviteId FK
+        int CitoyenId FK
         datetime DateInscription
         datetime DateExpiration
-        int Statut "0=EnAttente, 1=Confirmée, 2=Annulée, 3=ListeAttente, 4=Expirée"
+        int Statut
         string ReservationToken UK
         string JetonAnnulation UK
-        int NombrePlaces "1 à 4"
-        string BesoinsParticuliers "PMR, allergies"
-        string StatutPresence "Inscrit, Présent, Absent, Retard"
+        int NombrePlaces
+        string StatutPresence
     }
 
     UTILISATEURS {
         int Id PK
-        string Identifiant UK "Max 150"
-        string MotDePasseHash "PBKDF2"
-        string Role "Admin, Gestionnaire, Moderateur"
+        string Identifiant UK
+        string MotDePasseHash
+        string Role
     }
 
     LOGSAUDIT {
         int Id PK
-        string Action "Max 100 (inclut évaluations anonymes)"
+        string Action
         string EntiteConcernee
         int EntiteId
-        string Details
-        datetime DateAction IX
+        datetime DateAction
         string Auteur
     }
 
     SUGGESTIONSCITOYENNES {
         int Id PK
-        string Titre "5 à 150"
-        string Description "10 à 1000"
+        string Titre
         string Categorie
         string Quartier
         int NombreVotes
-        datetime DateCreation
         bool EstApprouvee
     }
 
     PARAMETRESFONCTIONNALITES {
         int Id PK
-        string Cle UK "Max 80 (31 interrupteurs)"
-        string Nom "Max 140"
-        string Description
+        string Cle UK
+        string Nom
         string Categorie
-        string IconeCss
-        int OrdreAffichage
         bool EstActive
-        datetime DateMiseAJour
     }
 ```
 
 ### Règles de persistance et conformité Loi 25
 * **Indexation :** Index uniques sur `Organisations.CodeSlug`, `Citoyens.Courriel`, `Inscriptions.ReservationToken`, `Inscriptions.JetonAnnulation`, `Utilisateurs.Identifiant` et `ParametresFonctionnalites.Cle` ; index composite sur `Inscriptions (ActiviteId, CitoyenId)` ; index chronologique sur `LogsAudit.DateAction`.
+* **Évaluations citoyennes :** Enregistrées de manière anonyme dans `LogsAudit` (`Action = "Évaluation Postactivité Citoyenne"`) sans nom ni courriel associé.
 * **Rétention automatisée (`TacheRetentionLoi25`) :** Anonymisation irréversible des renseignements nominatifs 30 jours après la date de fin des activités.
 * **Nettoyage des réservations (`TacheNettoyageReservations`) :** Libération automatique toutes les 60 secondes des gels temporaires expirés (20 minutes) et promotion immédiate du premier citoyen en file d'attente.
 
